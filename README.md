@@ -1,4 +1,4 @@
-# Team Code Monkeys Large Group Project
+# Team Code Monkeys Major Group Project
 
 ## Team Members
 The members of the team are:
