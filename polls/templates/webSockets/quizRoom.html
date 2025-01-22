@@ -5,6 +5,47 @@
         <title>Quiz</title>
     </head>
     <body>
-        
+        <textarea id="quizLog" cols="100" rows="20"></textarea><br>
+        <input id="textInput" type="text" size="100"><br>
+        <input id="textSubmit" type="button" value="Send">
+
+        {{ hostName|json_script:"host-name" }}
+        <script>
+            const host_name = JSON.parse(document.getElementById('host-name').textContent);
+            const quizSocket = new WebSocket(
+                'ws://' +
+                window.location.host +
+                '/ws/polls/' +
+                host_name +
+                '/'
+            );
+            
+            quizSocket.onmessage = function(e){
+                const data = JSON.parse(e.data);
+                document.querySelector('#quizLog').value += (data.message + '\n');
+            };
+
+            quizSocket.onclose = function(e){
+                console.error('Connetion closed unexpectedly');
+            };
+
+            document.querySelector('#textInput').focus();
+            document.querySelector('#textInput').onkeyup = function(e){
+                if(e.key === 'Enter'){
+                    document.querySelector('#textSubmit').click();
+                }
+            };
+
+            document.querySelector('#textSubmit').onclick = function(e){
+                const messageInput = document.querySelector('#textInput');
+                const message = document.querySelector('#textInput').value;
+                
+                quizSocket.send(JSON.stringify({
+                    "message":message
+                }));
+                messageInput.value = '';
+            };
+
+        </script>
     </body>
 </html>
