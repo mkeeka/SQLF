@@ -2,6 +2,19 @@ body {
     background-color: black;
 }
 
+h1 {
+	color: white;
+	font-size: 50px;
+}
+
+p {
+	color: white;
+}
+
+form {
+	color: white;
+}
+
 .nav-link:hover {
     background-color: black;
 }
