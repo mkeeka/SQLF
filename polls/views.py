@@ -8,7 +8,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
 
-# Create your views here.
+
 class LoginProhibitedMixin:
     redirect_url = "/"
 
@@ -19,7 +19,7 @@ class LoginProhibitedMixin:
 
 
 class LoginView(LoginProhibitedMixin, View):
-    redirect_url = '/dashboard/'
+    redirect_url = '/home/'
     template_name = 'login.html'
 
     def get(self, request, *args, **kwargs):
@@ -38,17 +38,11 @@ class LoginView(LoginProhibitedMixin, View):
         form = AuthenticationForm(data=request.POST)
         return render(request, self.template_name, {'form':form})
 
+
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('home')
 
-class DashboardView(View):
-    template_name = 'dashboard.html'
-
-    def get(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return render(request, self.template_name)
-        return redirect('login')
 
 class SignupView(LoginProhibitedMixin, FormView):
     form_class = UserCreationForm
@@ -61,7 +55,17 @@ class SignupView(LoginProhibitedMixin, FormView):
         login(self.request, user)
         return super().form_valid(form)
 
+class HomeView(View):
+    template_name = 'home.html'
 
+    def get(self, request, *args, **kwargs):
+        return render(request, self.template_name)
 
+class HistoryView(View):
+    template_name = 'history.html'
 
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return render(request, self.template_name)
+        return redirect('login')
 

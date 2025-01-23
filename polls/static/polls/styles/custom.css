@@ -1,0 +1,24 @@
+body {
+    background-color: black;
+}
+
+.nav-link:hover {
+    background-color: black;
+}
+
+.nav-link {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.nav-link,
+.navbar-brand,
+.navbar-toggler {
+    color: white !important;
+}
+
+.custom-navbar {
+    background-color: rgb(22, 22, 22) !important;
+    padding-top: 0;
+    padding-bottom: 0;
+}
