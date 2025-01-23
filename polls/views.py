@@ -41,7 +41,7 @@ class LoginView(LoginProhibitedMixin, View):
 
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('home')
 
 
 class SignupView(LoginProhibitedMixin, FormView):
@@ -55,19 +55,17 @@ class SignupView(LoginProhibitedMixin, FormView):
         login(self.request, user)
         return super().form_valid(form)
 
-
 class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
         return render(request, self.template_name)
 
-
 class HistoryView(View):
     template_name = 'history.html'
 
     def get(self, request, *args, **kwargs):
-        return render(request, self.template_name)
-
-
+        if request.user.is_authenticated:
+            return render(request, self.template_name)
+        return redirect('login')
 
