@@ -1,0 +1,17 @@
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <title>PLACEHOLDER</title>
+    </head>
+    <body> 
+        Type in the name of the host<br>
+        <form method="post">
+            {% csrf_token %}
+            <input id="question" name='question' type="text" size="100"><br>
+            <button type="submit" class="btn btn-primary mt-2">Send</button>
+        </form>
+        
+    </body>
+</html>
