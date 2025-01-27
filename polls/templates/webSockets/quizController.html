@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html>
     <head>
         <meta charset="utf-8"/>
@@ -13,5 +13,53 @@
             <button type="submit" class="btn btn-primary mt-2">Send</button>
         </form>
         
+    </body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <title>Chat Room</title>
+    </head>
+    <body>
+        <h1>Welcome to the Quiz Room: {{ hostName }}</h1>
+        <div id="chatLog" style="border: 1px solid black; height: 300px; overflow-y: scroll;"></div>
+        <br>
+        <input id="messageInput" type="text" size="100" placeholder="Type your message here">
+        <button id="sendMessageButton">Send</button>
+        
+        <script>
+            const hostName = "{{ hostName }}";
+            const chatSocket = new WebSocket(
+                `ws://${window.location.host}/ws/polls/${hostName}/`
+            );
+
+            chatSocket.onmessage = function(e) {
+                const data = JSON.parse(e.data);
+                const chatLog = document.getElementById('chatLog');
+                const newMessage = document.createElement('p');
+                newMessage.textContent = data.message;
+                chatLog.appendChild(newMessage);
+                chatLog.scrollTop = chatLog.scrollHeight; // Auto-scroll to bottom
+            };
+
+            chatSocket.onclose = function(e) {
+                console.error('Chat socket closed unexpectedly.');
+            };
+
+            document.querySelector('#sendMessageButton').onclick = function(e) {
+                const messageInputDom = document.querySelector('#messageInput');
+                const message = messageInputDom.value;
+                chatSocket.send(JSON.stringify({ 'message': message }));
+                messageInputDom.value = '';
+            };
+
+            document.querySelector('#messageInput').onkeyup = function(e) {
+                if (e.key === 'Enter') {
+                    document.querySelector('#sendMessageButton').click();
+                }
+            };
+        </script>
     </body>
 </html>

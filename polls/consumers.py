@@ -29,16 +29,28 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.channel_name
         )
 
+    # async def receive(self, text_data):
+    #     textDataJson = json.loads(text_data)
+    #     message = textDataJson['message']
+    #     await self.channel_layer.group_send(
+    #         self.group_name,
+    #         {
+    #             'type':'quizMessage',
+    #             'message':message
+    #         }
+    #     )
+
     async def receive(self, text_data):
-        textDataJson = json.loads(text_data)
-        message = textDataJson['message']
+        text_data_json = json.loads(text_data)
+        message = text_data_json['message']
         await self.channel_layer.group_send(
             self.group_name,
             {
-                'type':'quizMessage',
-                'message':message
+                'type': 'quizMessage',
+                'message': message
             }
         )
+
 
     async def quizMessage(self, event):
         await self.send(text_data=json.dumps({
