@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
@@ -7,7 +8,9 @@ from django.contrib.auth.forms import UserCreationForm
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
-
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+from django.http import JsonResponse
 
 class LoginProhibitedMixin:
     redirect_url = "/"
@@ -68,4 +71,25 @@ class HistoryView(View):
         if request.user.is_authenticated:
             return render(request, self.template_name)
         return redirect('login')
+
+
+
+
+def index(request):
+    return render(request, 'webSockets/index.html')
+
+def quizRoom(request, hostName):
+    return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
+
+def quizController(request, hostName):
+    if request.method == 'POST':
+        tempMessage = request.POST.get('question')
+        channelLayer = get_channel_layer()
+        groupName = f"polls_{hostName}"
+        message = {
+            'type': 'quizMessage',
+            'message': tempMessage
+        }
+        async_to_sync(channelLayer.group_send)(groupName, message)
+    return render(request, 'webSockets/quizController.html', {'hostName': hostName})
 
