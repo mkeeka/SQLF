@@ -2,50 +2,64 @@
 <html>
     <head>
         <meta charset="utf-8"/>
-        <title>Quiz</title>
+        <title>Quiz Room</title>
     </head>
     <body>
-        <textarea id="quizLog" cols="100" rows="20"></textarea><br>
-        <input id="textInput" type="text" size="100"><br>
-        <input id="textSubmit" type="button" value="Send">
+        <h1>Quiz Room</h1>
 
-        {{ hostName|json_script:"host-name" }}
+        <!-- Display questions sent by the teacher -->
+        <h3>Questions</h3>
+        <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+
+        <!-- Input for students to send answers -->
+        <h3>Your Answer</h3>
+        <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
+        <button id="sendAnswer" type="button">Send Answer</button>
+
+        <!-- Display all student responses -->
+        <h3>Responses</h3>
+        <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+
         <script>
-            const host_name = JSON.parse(document.getElementById('host-name').textContent);
+            const hostName = "{{ hostName }}";
             const quizSocket = new WebSocket(
-                'ws://' +
-                window.location.host +
-                '/ws/polls/' +
-                host_name +
-                '/'
+                'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
             );
-            
-            quizSocket.onmessage = function(e){
-                const data = JSON.parse(e.data);
-                document.querySelector('#quizLog').value += (data.message + '\n');
-            };
 
-            quizSocket.onclose = function(e){
-                console.error('Connection closed unexpectedly');
-            };
+            // Send an answer when the student clicks the button
+            document.querySelector('#sendAnswer').onclick = function () {
+                const answerInput = document.querySelector('#answerInput');
+                const answer = answerInput.value.trim();
 
-            document.querySelector('#textInput').focus();
-            document.querySelector('#textInput').onkeyup = function(e){
-                if(e.key === 'Enter'){
-                    document.querySelector('#textSubmit').click();
+                if (answer) {
+                    quizSocket.send(JSON.stringify({
+                        "type": "response",
+                        "message": answer
+                    }));
+                    answerInput.value = ''; // Clear input
                 }
             };
 
-            document.querySelector('#textSubmit').onclick = function(e){
-                const messageInput = document.querySelector('#textInput');
-                const message = document.querySelector('#textInput').value;
-                
-                quizSocket.send(JSON.stringify({
-                    "message":message
-                }));
-                messageInput.value = '';
+            // Handle incoming messages
+            quizSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+
+                // Update the question log
+                if (data.type === "question") {
+                    const questionLog = document.querySelector('#questionLog');
+                    questionLog.value += `${data.message}\n`;
+                }
+
+                // Update the response log
+                if (data.type === "response") {
+                    const responseLog = document.querySelector('#responseLog');
+                    responseLog.value += `${data.message}\n`;
+                }
             };
 
+            quizSocket.onclose = function () {
+                console.error('WebSocket closed unexpectedly');
+            };
         </script>
     </body>
 </html>

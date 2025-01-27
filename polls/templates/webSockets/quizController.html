@@ -1,64 +1,64 @@
-
-<!-- <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8"/>
-        <title>PLACEHOLDER</title>
-    </head>
-    <body> 
-        Type in the name of the host<br>
-        <form method="post">
-            {% csrf_token %}
-            <input id="question" name='question' type="text" size="100"><br>
-            <button type="submit" class="btn btn-primary mt-2">Send</button>
-        </form>
-        
-    </body>
-</html> -->
-
 <!DOCTYPE html>
 <html>
     <head>
         <meta charset="utf-8"/>
-        <title>Chat Room</title>
+        <title>Quiz Controller</title>
     </head>
     <body>
-        <h1>Welcome to the Quiz Room: {{ hostName }}</h1>
-        <div id="chatLog" style="border: 1px solid black; height: 300px; overflow-y: scroll;"></div>
-        <br>
-        <input id="messageInput" type="text" size="100" placeholder="Type your message here">
-        <button id="sendMessageButton">Send</button>
-        
+        <h1>Quiz Controller</h1>
+
+        <!-- Input for the teacher to type a question -->
+        <h3>Ask a Question</h3>
+        <input id="questionInput" type="text" size="100" placeholder="Type your question here">
+        <button id="sendQuestion" type="button">Send Question</button>
+
+        <!-- Display log of all questions -->
+        <h3>Questions Sent</h3>
+        <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+
+        <!-- Display log of all student responses -->
+        <h3>Student Responses</h3>
+        <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+
         <script>
             const hostName = "{{ hostName }}";
-            const chatSocket = new WebSocket(
-                `ws://${window.location.host}/ws/polls/${hostName}/`
+            const quizSocket = new WebSocket(
+                'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
             );
 
-            chatSocket.onmessage = function(e) {
-                const data = JSON.parse(e.data);
-                const chatLog = document.getElementById('chatLog');
-                const newMessage = document.createElement('p');
-                newMessage.textContent = data.message;
-                chatLog.appendChild(newMessage);
-                chatLog.scrollTop = chatLog.scrollHeight; // Auto-scroll to bottom
-            };
+            // Send a question when the teacher clicks the button
+            document.querySelector('#sendQuestion').onclick = function () {
+                const questionInput = document.querySelector('#questionInput');
+                const question = questionInput.value.trim();
 
-            chatSocket.onclose = function(e) {
-                console.error('Chat socket closed unexpectedly.');
-            };
-
-            document.querySelector('#sendMessageButton').onclick = function(e) {
-                const messageInputDom = document.querySelector('#messageInput');
-                const message = messageInputDom.value;
-                chatSocket.send(JSON.stringify({ 'message': message }));
-                messageInputDom.value = '';
-            };
-
-            document.querySelector('#messageInput').onkeyup = function(e) {
-                if (e.key === 'Enter') {
-                    document.querySelector('#sendMessageButton').click();
+                if (question) {
+                    quizSocket.send(JSON.stringify({
+                        "type": "question",
+                        "message": question
+                    }));
+                    questionInput.value = ''; // Clear input
                 }
+            };
+
+            // Handle incoming messages
+            quizSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+
+                // Update the question log
+                if (data.type === "question") {
+                    const questionLog = document.querySelector('#questionLog');
+                    questionLog.value += `${data.message}\n`;
+                }
+
+                // Update the response log
+                if (data.type === "response") {
+                    const responseLog = document.querySelector('#responseLog');
+                    responseLog.value += `${data.message}\n`;
+                }
+            };
+
+            quizSocket.onclose = function () {
+                console.error('WebSocket closed unexpectedly');
             };
         </script>
     </body>

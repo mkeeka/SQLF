@@ -25,5 +25,13 @@ def quizRoom(request, hostName):
 #     return render(request,'webSockets/quizController.html')
 
 def quizController(request, hostName):
+    if request.method == 'POST':
+        tempMessage = request.POST.get('question')
+        channelLayer = get_channel_layer()
+        groupName = f"polls_{hostName}"
+        message = {
+            'type': 'quizMessage',
+            'message': tempMessage
+        }
+        async_to_sync(channelLayer.group_send)(groupName, message)
     return render(request, 'webSockets/quizController.html', {'hostName': hostName})
-
