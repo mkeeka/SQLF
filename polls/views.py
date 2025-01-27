@@ -3,10 +3,10 @@ from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
-from django.contrib.auth.forms import UserCreationForm
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
+from polls.forms import PollMonkeyUserCreationForm
 
 
 class LoginProhibitedMixin:
@@ -45,7 +45,7 @@ def logout_view(request):
 
 
 class SignupView(LoginProhibitedMixin, FormView):
-    form_class = UserCreationForm
+    form_class = PollMonkeyUserCreationForm
     template_name = 'signup.html'
     redirect_url = "/login/"
     success_url = reverse_lazy('login')
@@ -55,11 +55,13 @@ class SignupView(LoginProhibitedMixin, FormView):
         login(self.request, user)
         return super().form_valid(form)
 
+
 class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
         return render(request, self.template_name)
+
 
 class HistoryView(View):
     template_name = 'history.html'
