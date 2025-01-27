@@ -4,6 +4,6 @@ Faker==35.0.0
 python-dateutil==2.9.0.post0
 six==1.17.0
 sqlparse==0.5.3
-typing_extensions==4.12.2#
+typing_extensions==4.12.2
 channels==4.2.0
 

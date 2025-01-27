@@ -73,8 +73,6 @@ class HistoryView(View):
         return redirect('login')
 
 
-
-
 def index(request):
     return render(request, 'webSockets/index.html')
 
@@ -82,14 +80,9 @@ def quizRoom(request, hostName):
     return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
 
 def quizController(request, hostName):
-    if request.method == 'POST':
-        tempMessage = request.POST.get('question')
-        channelLayer = get_channel_layer()
-        groupName = f"polls_{hostName}"
-        message = {
-            'type': 'quizMessage',
-            'message': tempMessage
-        }
-        async_to_sync(channelLayer.group_send)(groupName, message)
-    return render(request, 'webSockets/quizController.html', {'hostName': hostName})
+    if request.user.is_authenticated:
+        hostName = request.user.username
+        return render(request, 'webSockets/quizController.html', {'hostName': hostName})
+    else: 
+        return redirect('login')
 
