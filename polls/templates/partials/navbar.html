@@ -1,0 +1,18 @@
+<nav class="custom-navbar navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+		<a class="navbar-brand" href="{% url 'home' %}"><i class="bi bi-bar-chart"></i></a>
+    	<div class="navbar-collapse">
+        	<div class="navbar-nav">
+        		<a class="nav-link" href="{% url 'home' %}">Home <i class="bi bi-house-door"></i></a>
+				{% if user.is_authenticated %}
+					<a class="nav-link" href="{% url 'history' %}">History <i class="bi bi-clock-history"></i></a>
+				{% else %}
+        			<a class="nav-link" href="{% url 'login' %}">Log In <i class="bi bi-person-circle"></i></a>
+				{% endif %}
+        	</div>
+    	</div>
+		{% if user.is_authenticated %}
+    		{% include 'partials/menu.html' %}
+		{% endif %}
+    </div>
+</nav>
