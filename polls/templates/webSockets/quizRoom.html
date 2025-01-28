@@ -1,3 +1,4 @@
+<!-- quizRoom.html -->
 <!DOCTYPE html>
 <html>
     <head>
@@ -7,7 +8,7 @@
     <body>
         <h1>Quiz Room</h1>
 
-        <!-- Display questions sent by the teacher -->
+        <!-- Display past questions -->
         <h3>Questions</h3>
         <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
 
@@ -40,20 +41,39 @@
                 }
             };
 
-            //Handle incoming messages
+            // Handle incoming messages
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
 
-                // Update the question log
+                // Load past questions and responses
+                if (data.type === "pastData") {
+                    const questionLog = document.querySelector('#questionLog');
+                    const responseLog = document.querySelector('#responseLog');
+
+                    data.data.forEach(item => {
+                        // Display past questions
+                        questionLog.value += `${item.message}\n`;
+                        item.responses.forEach(response => {
+                            responseLog.value += `${response}\n`;
+                        });
+                    });
+
+                    questionLog.scrollTop = questionLog.scrollHeight;
+                    responseLog.scrollTop = responseLog.scrollHeight;
+                }
+
+                // Handle new questions
                 if (data.type === "question") {
                     const questionLog = document.querySelector('#questionLog');
                     questionLog.value += `${data.message}\n`;
+                    questionLog.scrollTop = questionLog.scrollHeight;
                 }
 
-                // Update the response log
+                // Handle new responses
                 if (data.type === "response") {
                     const responseLog = document.querySelector('#responseLog');
                     responseLog.value += `${data.message}\n`;
+                    responseLog.scrollTop = responseLog.scrollHeight;
                 }
             };
 

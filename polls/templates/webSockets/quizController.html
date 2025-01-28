@@ -1,3 +1,4 @@
+<!-- quizController.html -->
 <!DOCTYPE html>
 <html>
     <head>
@@ -22,44 +23,81 @@
 
         <script>
             const hostName = "{{ hostName }}";
-            const quizSocket = new WebSocket(
-                'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
-            );
+            let quizSocket = null;  // Initialize the WebSocket variable
+
+            // Function to create a new WebSocket connection
+            function createWebSocket() {
+                quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/');
+                
+                quizSocket.onopen = function() {
+                    console.log("WebSocket connected");
+                };
+                
+                quizSocket.onmessage = function (e) {
+                    const data = JSON.parse(e.data);
+
+                    // Load past questions and responses
+                    if (data.type === "pastData") {
+                        const questionLog = document.querySelector('#questionLog');
+                        const responseLog = document.querySelector('#responseLog');
+
+                        data.data.forEach(item => {
+                            // Display past questions
+                            questionLog.value += `${item.message}\n`;
+                            item.responses.forEach(response => {
+                                responseLog.value += `${response}\n`;
+                            });
+                        });
+
+                        questionLog.scrollTop = questionLog.scrollHeight;
+                        responseLog.scrollTop = responseLog.scrollHeight;
+                    }
+
+                    // Handle new questions
+                    if (data.type === "question") {
+                        const questionLog = document.querySelector('#questionLog');
+                        questionLog.value += `${data.message}\n`;
+                        questionLog.scrollTop = questionLog.scrollHeight;
+                    }
+
+                    // Handle new responses
+                    if (data.type === "response") {
+                        const responseLog = document.querySelector('#responseLog');
+                        responseLog.value += `${data.message}\n`;
+                        responseLog.scrollTop = responseLog.scrollHeight;
+                    }
+                };
+
+                quizSocket.onclose = function() {
+                    console.log("WebSocket connection closed unexpectedly. Reconnecting...");
+                    // Optionally, you can add some delay before reconnecting
+                    setTimeout(createWebSocket, 1000);  // Reconnect after 1 second
+                };
+
+                quizSocket.onerror = function(error) {
+                    console.error("WebSocket error: ", error);
+                };
+            }
+
+            // Initial connection
+            createWebSocket();
 
             // Send a question when the teacher clicks the button
             document.querySelector('#sendQuestion').onclick = function () {
                 const questionInput = document.querySelector('#questionInput');
                 const question = questionInput.value.trim();
 
-                if (question) {
+                if (question && quizSocket && quizSocket.readyState === WebSocket.OPEN) {
                     quizSocket.send(JSON.stringify({
                         "type": "question",
                         "message": question
                     }));
                     questionInput.value = ''; // Clear input
+                } else {
+                    console.error("WebSocket is not open. Could not send message.");
                 }
             };
 
-            // Handle incoming messages
-            quizSocket.onmessage = function (e) {
-                const data = JSON.parse(e.data);
-
-                // Update the question log
-                if (data.type === "question") {
-                    const questionLog = document.querySelector('#questionLog');
-                    questionLog.value += `${data.message}\n`;
-                }
-
-                // Update the response log
-                if (data.type === "response") {
-                    const responseLog = document.querySelector('#responseLog');
-                    responseLog.value += `${data.message}\n`;
-                }
-            };
-
-            quizSocket.onclose = function () {
-                console.error('WebSocket closed unexpectedly');
-            };
         </script>
     </body>
 </html>
