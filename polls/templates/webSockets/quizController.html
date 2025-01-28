@@ -1,0 +1,97 @@
+{% extends 'partials/base_content.html' %}
+
+{% block content %}
+    <h1>Quiz Controller</h1>
+
+    <!-- Input for the teacher to type a question -->
+    <h3>Ask a Question</h3>
+    <input id="questionInput" type="text" size="100" placeholder="Type your question here">
+    <button id="sendQuestion" type="button">Send Question</button>
+
+    <!-- Display log of all questions -->
+    <h3>Questions Sent</h3>
+    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+
+    <!-- Display log of all student responses -->
+    <h3>Student Responses</h3>
+    <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+
+    <script>
+        const hostName = "{{ hostName }}";
+        let quizSocket = null;  // Initialize the WebSocket variable
+
+        // Function to create a new WebSocket connection
+        function createWebSocket() {
+            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/');
+                
+            quizSocket.onopen = function() {
+                console.log("WebSocket connected");
+            };
+                
+            quizSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+
+                // Load past questions and responses
+                if (data.type === "pastData") {
+                    const questionLog = document.querySelector('#questionLog');
+                    const responseLog = document.querySelector('#responseLog');
+
+                    data.data.forEach(item => {
+                        // Display past questions
+                        questionLog.value += `${item.message}\n`;
+                        item.responses.forEach(response => {
+                            responseLog.value += `${response}\n`;
+                        });
+                    });
+
+                    questionLog.scrollTop = questionLog.scrollHeight;
+                    responseLog.scrollTop = responseLog.scrollHeight;
+                }
+
+                // Handle new questions
+                if (data.type === "question") {
+                    const questionLog = document.querySelector('#questionLog');
+                    questionLog.value += `${data.message}\n`;
+                    questionLog.scrollTop = questionLog.scrollHeight;
+                }
+
+                // Handle new responses
+                if (data.type === "response") {
+                    const responseLog = document.querySelector('#responseLog');
+                    responseLog.value += `${data.message}\n`;
+                    responseLog.scrollTop = responseLog.scrollHeight;
+                }
+            };
+
+            quizSocket.onclose = function() {
+                console.log("WebSocket connection closed unexpectedly. Reconnecting...");
+                // Optionally, you can add some delay before reconnecting
+                setTimeout(createWebSocket, 1000);  // Reconnect after 1 second
+        	};
+
+            quizSocket.onerror = function(error) {
+                console.error("WebSocket error: ", error);
+            };
+        }
+
+        // Initial connection
+        createWebSocket();
+
+        // Send a question when the teacher clicks the button
+        document.querySelector('#sendQuestion').onclick = function () {
+            const questionInput = document.querySelector('#questionInput');
+            const question = questionInput.value.trim();
+
+            if (question && quizSocket && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "question",
+                    "message": question
+                }));
+                questionInput.value = ''; // Clear input
+            } else {
+                console.error("WebSocket is not open. Could not send message.");
+            }
+        };
+
+    </script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'partials/base_content.html' %}
+
+{% block content %}
+    <h1>Quiz Room</h1>
+
+    <!-- Display past questions -->
+    <h3>Questions</h3>
+    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+
+    <!-- Input for students to send answers -->
+    <h3>Your Answer</h3>
+    <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
+    <button id="sendAnswer" type="button">Send Answer</button>
+
+    <!-- Display all student responses -->
+    <h3>Responses</h3>
+    <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+
+    <script>
+        const hostName = "{{ hostName }}";
+        const quizSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
+        );
+
+        // Send an answer when the student clicks the button
+        document.querySelector('#sendAnswer').onclick = function () {
+            const answerInput = document.querySelector('#answerInput');
+            const answer = answerInput.value.trim();
+
+            if (answer) {
+                quizSocket.send(JSON.stringify({
+                    "type": "response",
+                    "message": answer
+                }));
+                answerInput.value = ''; // Clear input
+            }
+        };
+
+        // Handle incoming messages
+        quizSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+
+			// Load past questions and responses
+            if (data.type === "pastData") {
+                const questionLog = document.querySelector('#questionLog');
+                const responseLog = document.querySelector('#responseLog');
+
+                data.data.forEach(item => {
+                    // Display past questions
+                    questionLog.value += `${item.message}\n`;
+                    item.responses.forEach(response => {
+                        responseLog.value += `${response}\n`;
+                    });
+                });
+
+				questionLog.scrollTop = questionLog.scrollHeight;
+                responseLog.scrollTop = responseLog.scrollHeight;
+            }
+
+			// Handle new questions
+            if (data.type === "question") {
+                const questionLog = document.querySelector('#questionLog');
+                questionLog.value += `${data.message}\n`;
+                questionLog.scrollTop = questionLog.scrollHeight;
+            }
+
+			// Handle new responses
+            if (data.type === "response") {
+                const responseLog = document.querySelector('#responseLog');
+                responseLog.value += `${data.message}\n`;
+                responseLog.scrollTop = responseLog.scrollHeight;
+            }
+        };
+
+        quizSocket.onclose = function () {
+        	console.error('WebSocket closed unexpectedly');
+        };
+    </script>
+{% endblock %}

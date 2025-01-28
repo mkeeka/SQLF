@@ -1,2 +1,3 @@
-from .UserModel import User
-from .QuizModel import Quiz, Question
+from .User import User
+from .Quiz import Quiz, Question
+from .Message import Messages, MessageResponse
