@@ -15,9 +15,19 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+
+from django.shortcuts import redirect
+from polls.views import LoginView, SignupView, HomeView, HistoryView, logout_view
 from django.urls import include, path
+
 
 urlpatterns = [
     path('polls/', include("polls.urls")),
     path('admin/', admin.site.urls),
+    path('home/', HomeView.as_view(), name='home'),
+    path('history/', HistoryView.as_view(), name='history'),
+    path('logout/', logout_view, name='logout'),
+    path('login/', LoginView.as_view(), name='login'),
+    path('signup/', SignupView.as_view(), name='signup'),
+    path('', lambda request: redirect('home'), name='root')
 ]
