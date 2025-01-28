@@ -1,7 +1,7 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
-from .models import Question, Response
+from .models import UserModel
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -17,8 +17,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.accept()
 
         # Load existing questions and responses
-        questions = await sync_to_async(list)(Question.objects.filter(host_name=self.host_name))
-        responses = await sync_to_async(list)(Response.objects.filter(question__host_name=self.host_name))
+        questions = await sync_to_async(list)(UserModel.Messages.objects.filter(host_name=self.host_name))
+        responses = await sync_to_async(list)(UserModel.MessageResponse.objects.filter(question__host_name=self.host_name))
 
         # Send all previous questions to the connected client
         for question in questions:
@@ -50,15 +50,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         if message_type == "question":
             # Save the question to the database
-            question = await sync_to_async(Question.objects.create)(
+            question = await sync_to_async(UserModel.Messages.objects.create)(
                 host_name=self.host_name,
                 text=message
             )
         elif message_type == "response":
             # Find the latest question to associate the response with
-            latest_question = await sync_to_async(Question.objects.filter(host_name=self.host_name).last)()
+            latest_question = await sync_to_async(UserModel.Messages.objects.filter(host_name=self.host_name).last)()
             if latest_question:
-                await sync_to_async(Response.objects.create)(
+                await sync_to_async(UserModel.MessageResponse.objects.create)(
                     question=latest_question,
                     text=message
                 )
