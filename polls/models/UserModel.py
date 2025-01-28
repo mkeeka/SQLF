@@ -13,11 +13,23 @@ class User(AbstractUser):
         unique=True,
         validators=[RegexValidator(
             regex=r'^\w{3,}$',
-            message='Username must consist of at least three alphanumericals'
+            message='Username must consist of at least three alphanumericals, and must not contain special characters.'
         )]
     )
-    first_name = models.CharField(max_length=50, blank=False)
-    last_name = models.CharField(max_length=50, blank=False)
+    first_name = models.CharField(
+        max_length=50,
+        validators=[RegexValidator(
+            regex=r'^\w{2,}$',
+            message='First name must consist of at least two alphanumericals, and must not contain special characters.'
+        )]
+    )
+    last_name = models.CharField(
+        max_length=50,
+        validators=[RegexValidator(
+            regex=r'^\w{2,}$',
+            message='Last name must consist of at least two alphanumericals, and must not contain special characters.'
+        )]
+    )
     email = models.EmailField(unique=True, blank=False)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
 

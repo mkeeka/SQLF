@@ -1,8 +1,9 @@
 from django.test import TestCase
-from django.contrib.auth.models import User
 from django.urls import reverse
+from polls.models import User
 
 class LoginFormTest(TestCase):
+
     def test_login_form(self):
         req = self.client.get(reverse('login'))
         self.assertEqual(req.status_code, 200)
