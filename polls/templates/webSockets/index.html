@@ -1,27 +1,21 @@
+{% extends 'partials/base_content.html' %}
 
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8"/>
-        <title>Index</title>
-    </head>
-    <body> 
-        Type in the name of the host<br>
-        <input id="hostNameInput" type="text" size="100"><br>
-        <input id="hostNameSubmit" type="button" value="Enter"><br>
+{% block content %}
+    <p>Type in the name of the host</p>
+    <input id="hostNameInput" type="text" size="100"><br>
+    <input id="hostNameSubmit" type="button" value="Enter"><br>
 
-        <script>
-            document.querySelector('#hostNameInput').focus();
-            document.querySelector('#hostNameInput').onkeyup = function(e){
-                if(e.key === 'Enter'){
-                    document.querySelector('#hostNameSubmit').click();
-                }
-            };
-            document.querySelector('#hostNameSubmit').onclick = function(e){
-                var hostName = document.querySelector('#hostNameInput').value;
-                window.location.pathname = '/polls/' + hostName + '/';
-            };
+    <script>
+        document.querySelector('#hostNameInput').focus();
+        document.querySelector('#hostNameInput').onkeyup = function(e){
+            if(e.key === 'Enter'){
+                document.querySelector('#hostNameSubmit').click();
+            }
+        };
+        document.querySelector('#hostNameSubmit').onclick = function(e){
+            var hostName = document.querySelector('#hostNameInput').value;
+            window.location.pathname = '/polls/' + hostName + '/';
+        };
 
-        </script>
-    </body>
-</html>
+    </script>
+{% endblock %}

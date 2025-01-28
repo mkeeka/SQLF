@@ -1,85 +1,79 @@
-<!-- quizRoom.html -->
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8"/>
-        <title>Quiz Room</title>
-    </head>
-    <body>
-        <h1>Quiz Room</h1>
+{% extends 'partials/base_content.html' %}
 
-        <!-- Display past questions -->
-        <h3>Questions</h3>
-        <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+{% block content %}
+    <h1>Quiz Room</h1>
 
-        <!-- Input for students to send answers -->
-        <h3>Your Answer</h3>
-        <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
-        <button id="sendAnswer" type="button">Send Answer</button>
+    <!-- Display past questions -->
+    <h3>Questions</h3>
+    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
 
-        <!-- Display all student responses -->
-        <h3>Responses</h3>
-        <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+    <!-- Input for students to send answers -->
+    <h3>Your Answer</h3>
+    <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
+    <button id="sendAnswer" type="button">Send Answer</button>
 
-        <script>
-            const hostName = "{{ hostName }}";
-            const quizSocket = new WebSocket(
-                'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
-            );
+    <!-- Display all student responses -->
+    <h3>Responses</h3>
+    <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
 
-            // Send an answer when the student clicks the button
-            document.querySelector('#sendAnswer').onclick = function () {
-                const answerInput = document.querySelector('#answerInput');
-                const answer = answerInput.value.trim();
+    <script>
+        const hostName = "{{ hostName }}";
+        const quizSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
+        );
 
-                if (answer) {
-                    quizSocket.send(JSON.stringify({
-                        "type": "response",
-                        "message": answer
-                    }));
-                    answerInput.value = ''; // Clear input
-                }
-            };
+        // Send an answer when the student clicks the button
+        document.querySelector('#sendAnswer').onclick = function () {
+            const answerInput = document.querySelector('#answerInput');
+            const answer = answerInput.value.trim();
 
-            // Handle incoming messages
-            quizSocket.onmessage = function (e) {
-                const data = JSON.parse(e.data);
+            if (answer) {
+                quizSocket.send(JSON.stringify({
+                    "type": "response",
+                    "message": answer
+                }));
+                answerInput.value = ''; // Clear input
+            }
+        };
 
-                // Load past questions and responses
-                if (data.type === "pastData") {
-                    const questionLog = document.querySelector('#questionLog');
-                    const responseLog = document.querySelector('#responseLog');
+        // Handle incoming messages
+        quizSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
 
-                    data.data.forEach(item => {
-                        // Display past questions
-                        questionLog.value += `${item.message}\n`;
-                        item.responses.forEach(response => {
-                            responseLog.value += `${response}\n`;
-                        });
+			// Load past questions and responses
+            if (data.type === "pastData") {
+                const questionLog = document.querySelector('#questionLog');
+                const responseLog = document.querySelector('#responseLog');
+
+                data.data.forEach(item => {
+                    // Display past questions
+                    questionLog.value += `${item.message}\n`;
+                    item.responses.forEach(response => {
+                        responseLog.value += `${response}\n`;
                     });
+                });
 
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
+				questionLog.scrollTop = questionLog.scrollHeight;
+                responseLog.scrollTop = responseLog.scrollHeight;
+            }
 
-                // Handle new questions
-                if (data.type === "question") {
-                    const questionLog = document.querySelector('#questionLog');
-                    questionLog.value += `${data.message}\n`;
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                }
+			// Handle new questions
+            if (data.type === "question") {
+                const questionLog = document.querySelector('#questionLog');
+                questionLog.value += `${data.message}\n`;
+                questionLog.scrollTop = questionLog.scrollHeight;
+            }
 
-                // Handle new responses
-                if (data.type === "response") {
-                    const responseLog = document.querySelector('#responseLog');
-                    responseLog.value += `${data.message}\n`;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
-            };
+			// Handle new responses
+            if (data.type === "response") {
+                const responseLog = document.querySelector('#responseLog');
+                responseLog.value += `${data.message}\n`;
+                responseLog.scrollTop = responseLog.scrollHeight;
+            }
+        };
 
-            quizSocket.onclose = function () {
-                console.error('WebSocket closed unexpectedly');
-            };
-        </script>
-    </body>
-</html>
+        quizSocket.onclose = function () {
+        	console.error('WebSocket closed unexpectedly');
+        };
+    </script>
+{% endblock %}
