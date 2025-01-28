@@ -1,8 +1,11 @@
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
@@ -69,5 +72,21 @@ class HistoryView(View):
     def get(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             return render(request, self.template_name)
+        return redirect('login')
+
+
+def index(request):
+    return render(request, 'webSockets/index.html')
+
+  
+def quizRoom(request, hostName):
+    return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
+
+  
+def quizController(request, hostName):
+    if request.user.is_authenticated:
+        hostName = request.user.username
+        return render(request, 'webSockets/quizController.html', {'hostName': hostName})
+    else: 
         return redirect('login')
 

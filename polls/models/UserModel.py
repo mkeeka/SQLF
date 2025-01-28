@@ -45,3 +45,13 @@ class User(AbstractUser):
 
     groups = None
     user_permissions = None
+
+class Messages(models.Model):
+    host_name = models.CharField(max_length=255)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class MessageResponse(models.Model):
+    question = models.ForeignKey(Messages, related_name='responses', on_delete=models.CASCADE)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
