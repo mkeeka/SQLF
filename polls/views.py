@@ -1,16 +1,16 @@
-
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
-from django.contrib.auth.forms import UserCreationForm
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
-from channels.layers import get_channel_layer
-from asgiref.sync import async_to_sync
-from django.http import JsonResponse
+from polls.forms import PollMonkeyUserCreationForm
+
 
 class LoginProhibitedMixin:
     redirect_url = "/"
@@ -48,7 +48,7 @@ def logout_view(request):
 
 
 class SignupView(LoginProhibitedMixin, FormView):
-    form_class = UserCreationForm
+    form_class = PollMonkeyUserCreationForm
     template_name = 'signup.html'
     redirect_url = "/login/"
     success_url = reverse_lazy('login')
@@ -58,11 +58,13 @@ class SignupView(LoginProhibitedMixin, FormView):
         login(self.request, user)
         return super().form_valid(form)
 
+
 class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
         return render(request, self.template_name)
+
 
 class HistoryView(View):
     template_name = 'history.html'
@@ -76,9 +78,11 @@ class HistoryView(View):
 def index(request):
     return render(request, 'webSockets/index.html')
 
+  
 def quizRoom(request, hostName):
     return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
 
+  
 def quizController(request, hostName):
     if request.user.is_authenticated:
         hostName = request.user.username
