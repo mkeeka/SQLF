@@ -1,11 +1,16 @@
 {% extends 'partials/base_content.html' %}
+{% load crispy_forms_tags %}
 
 {% block content %}
-    <h1>Login</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Login</button>
-    </form>
-    <p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>.</p>
+    <div class="form-container">
+        <h1 class="form-heading">Login</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="button-container">
+                <button class="form-button" type="submit">Login</button>
+            </div>
+        </form>
+        <p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>.</p>
+    </div>
 {% endblock %}
