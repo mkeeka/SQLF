@@ -1,29 +1,31 @@
 body {
-    background-color: black;
+    background-color: #cd9777;
 }
 
 h1 {
-	color: white;
+	color: #ffedd8;
 	font-size: 50px;
 }
 
 h3 {
-	color: white;
+	color: #ffedd8;
 }
 
 p {
-	color: white;
+	color: #ffedd8;
 }
 
 form {
-	color: white;
+	color: #ffedd8;
 }
 
 .nav-link:hover {
-    background-color: black;
+    border-radius: 10%;
+    background-color: #b07d62;
 }
 
 .nav-link {
+    font-size: 20px;
     padding-top: 20px;
     padding-bottom: 20px;
 }
@@ -31,11 +33,11 @@ form {
 .nav-link,
 .navbar-brand,
 .navbar-toggler {
-    color: white !important;
+    color: #ffedd8 !important;
 }
 
 .custom-navbar {
-    background-color: rgb(22, 22, 22) !important;
+    background-color: #774936 !important;
     padding-top: 0;
     padding-bottom: 0;
 }
