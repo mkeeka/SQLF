@@ -3,11 +3,13 @@
 
 {% block content %}
     <div class="form-container">
-        <h1>Login</h1>
+        <h1 class="form-heading">Login</h1>
         <form method="post">
             {% csrf_token %}
             {{ form|crispy }}
-            <button type="submit">Login</button>
+            <div class="button-container">
+                <button class="form-button" type="submit">Login</button>
+            </div>
         </form>
         <p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>.</p>
     </div>
