@@ -31,5 +31,6 @@ urlpatterns = [
     path('', lambda request: redirect('home'), name='root'),
     path("polls/<str:hostName>/", quizRoom, name='quizRoom'),
     path("polls/quizControl/<str:hostName>/", quizController, name='quizController'),
-    path('search/', SearchQuizzes.as_view(), name='searchQuizzes')
+    path('search/', SearchQuizzes.as_view(), name='searchQuizzes'),
+    path('search/<int:quiz_id>/', ViewQuiz.as_view(), name='quizDetails')
 ]
