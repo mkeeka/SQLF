@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 
 from django.shortcuts import redirect
-from polls.views import LoginView, SearchQuizzes, SignupView, HomeView, HistoryView, logout_view, quizRoom, quizController
+from polls.views import LoginView, SearchQuizzes, ViewQuiz, SignupView, HomeView, HistoryView, logout_view, quizRoom, quizController
 from django.urls import include, path
 
 
