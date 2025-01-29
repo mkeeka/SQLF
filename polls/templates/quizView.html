@@ -1,0 +1,23 @@
+{% extends 'partials/base_content.html' %}
+
+{% block content %}
+    <h2>{{ quiz.title }}</h2>
+    <p><strong>Description:</strong> {{ quiz.description }}</p>
+    <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
+    <p><strong>Created At:</strong> {{ quiz.created_at }}</p>
+
+    <h3>Questions:</h3>
+    <ul>
+        {% for question in quiz.questions.all %}
+            <li>
+                <strong>{{ question.text }}</strong>
+                <ul>
+                    <li>1. {{ question.option_1 }}</li>
+                    <li>2. {{ question.option_2 }}</li>
+                    <li>3. {{ question.option_3 }}</li>
+                    <li>4. {{ question.option_4 }}</li>
+                </ul>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
