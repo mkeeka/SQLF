@@ -1,0 +1,19 @@
+{% extends 'partials/base_content.html' %}
+
+{% block content %}
+    <h2>Search Quizzes</h2>
+    <form method="GET" action="{% url 'searchQuizzes' %}">
+        <input type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+    {% if quizzes %}
+        <h3>Results:</h3>
+        <ul>
+            {% for quiz in quizzes %}
+                <li>{{ quiz.title }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No quizzes found.</p>
+    {% endif %}
+{% endblock %}
