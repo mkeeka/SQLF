@@ -10,6 +10,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
 from polls.forms import PollMonkeyUserCreationForm
+from polls.models import Quiz
 
 
 class LoginProhibitedMixin:
@@ -89,4 +90,11 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')
+    
+class SearchQuizzes(View):
+    template_name = 'searchQuiz.html'
 
+    def get(self, request, *args, **kwargs):
+        query = request.GET.get('quizSearch', '')
+        quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
+        return render(request, self.template_name, {'quizzes': quizzes, 'query': query})
