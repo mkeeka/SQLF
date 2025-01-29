@@ -3,4 +3,5 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 
 class SignupFormTest(TestCase):
-    pass
+    def test_signup_form(self):
+        pass
