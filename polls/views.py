@@ -98,3 +98,10 @@ class SearchQuizzes(View):
         query = request.GET.get('quizSearch', '')
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
         return render(request, self.template_name, {'quizzes': quizzes, 'query': query})
+    
+class ViewQuiz(View):
+    template_name = 'quizView.html'
+    def get(self, request, quiz_id, *args, **kwargs):
+        quiz = Quiz.objects.get(id=quiz_id)
+        return render(request, self.template_name, {'quiz': quiz})
+

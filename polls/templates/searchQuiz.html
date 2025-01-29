@@ -10,7 +10,7 @@
         <h3>Results:</h3>
         <ul>
             {% for quiz in quizzes %}
-                <li>{{ quiz.title }}</li>
+                <li><a href="{% url 'quizDetails' quiz.id %}">{{ quiz.title }}<a></li>
             {% endfor %}
         </ul>
     {% else %}
