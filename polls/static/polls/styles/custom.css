@@ -35,36 +35,36 @@ h1 {
 }
 
 .form-container {
-    display: grid;                      /* Use grid layout */
-    place-items: center;                 /* Center content both vertically and horizontally */
-    background-color: #ffedd8;         /* Optional: background color */
-    padding-top: 30px;                       /* Padding inside the container */
-    box-sizing: border-box;              /* Include padding in the element's total size */
+    display: grid;
+    place-items: center;
+    background-color: #ffedd8;
+    padding-top: 30px;
+    box-sizing: border-box;
     align-items: center;
 }
 
 form {
-    width: 100%;                         /* Allow form to stretch full width */
-    max-width: 500px;                    /* Limit width for better readability */
-    background-color: #774936;             /* Form background */
-    padding: 30px;                       /* Padding inside the form */
-    border-radius: 8px;                  /* Rounded corners */
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional: form shadow */
+    width: 100%;
+    max-width: 500px;
+    background-color: #774936;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .form-button {
-    background-color: #cd9777;           /* Button color */
-    color: white;                        /* Button text color */
-    padding: 10px 20px;                   /* Button padding */
-    border: none;                        /* Remove border */
-    border-radius: 4px;                   /* Button border radius */
-    cursor: pointer;                     /* Pointer on hover */
-    font-size: 16px;                      /* Button text size */
+    background-color: #cd9777;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
 }
 
 .button-container {
     display: flex;
-    justify-content: center; /* Centers the button horizontally */
+    justify-content: center;
 }
 
 .form-button:hover {
@@ -73,12 +73,12 @@ form {
 }
 
 p {
-    margin-top: 20px;                     /* Space between form and paragraph */
+    margin-top: 20px;
 }
 
 a {
-    color: #007bff;                       /* Link color */
-    text-decoration: none;                /* Remove underline */
+    color: #007bff;
+    text-decoration: none;
 }
 
 
