@@ -1,0 +1,15 @@
+{% extends 'partials/base_content.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+    <div class="form-container">
+        <h1 class="form-heading">Edit Profile</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="button-container">
+                <button class="form-button" type="submit">Submit</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

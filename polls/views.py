@@ -1,15 +1,13 @@
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
-from django.conf import settings
-from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib import messages
-from django.http import JsonResponse
+from django.contrib.auth.views import LoginView
+from django.http import HttpResponseForbidden
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic.edit import FormView
-from polls.forms import PollMonkeyUserCreationForm
+from django.views.generic.edit import FormView, UpdateView
+from polls.forms import PollMonkeyUserCreationForm, ProfileForm
 from polls.models import Quiz, User, Question
 
 
@@ -22,8 +20,7 @@ class LoginProhibitedMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class LoginView(LoginProhibitedMixin, View):
-    redirect_url = '/home/'
+class CustomLoginView(LoginProhibitedMixin, LoginView):
     template_name = 'login.html'
 
     def get(self, request, *args, **kwargs):
@@ -37,10 +34,13 @@ class LoginView(LoginProhibitedMixin, View):
 
         if user is not None:
             login(request, user)
-            return redirect(self.redirect_url)
+            return redirect(self.get_redirect_url())
 
         form = AuthenticationForm(data=request.POST)
         return render(request, self.template_name, {'form':form})
+
+    def get_redirect_url(self):
+        return self.request.GET.get("next", reverse_lazy("home"))
 
 
 def logout_view(request):
@@ -67,38 +67,72 @@ class HomeView(View):
         return render(request, self.template_name, {'Role': User.Role})
 
 
-class HistoryView(View):
+class HistoryView(LoginRequiredMixin, View):
     template_name = 'history.html'
 
     def get(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return render(request, self.template_name)
-        return redirect('login')
+        forbidden_message = f"The currently logged in user, {request.user.username}, does not have sufficient permissions to view this page"
+        if request.user.role == User.Role.TEACHER:
+            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
+        return render(request, self.template_name)
 
-  
+
 def quizRoom(request, hostName):
     return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
 
-  
+
 def quizController(request, hostName):
     if request.user.is_authenticated:
         hostName = request.user.username
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')
-    
-class SearchQuizzes(View):
+
+
+class SearchQuizzes(LoginRequiredMixin, View):
     template_name = 'searchQuiz.html'
 
     def get(self, request, *args, **kwargs):
+        forbidden_message = f"The currently logged in user, {request.user.username}, does not have sufficient permissions to view this page"
+        if request.user.role == User.Role.STUDENT:
+            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
+
         query = request.GET.get('quizSearch', '')
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
         return render(request, self.template_name, {'quizzes': quizzes, 'query': query})
-    
-class ViewQuiz(View):
+
+
+class ViewQuiz(LoginRequiredMixin, View):
     template_name = 'quizView.html'
     def get(self, request, quiz_id, *args, **kwargs):
+        forbidden_message = f"The currently logged in user, {request.user.username}, does not have sufficient permissions to view this page"
+        if request.user.role == User.Role.STUDENT:
+            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
+
         quiz = Quiz.objects.get(id=quiz_id)
         questions = Question.objects.filter(quiz=quiz)
         return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
+
+
+class ProfileView(LoginRequiredMixin, UpdateView):
+    """View for editing a user's profile."""
+    template_name = 'editProfile.html'
+    form_class = ProfileForm
+    success_url = reverse_lazy('home')
+
+    def get_object(self, queryset=None):
+        """Ensure the logged-in user is the object being updated."""
+        return self.request.user 
+
+    def get_initial(self):
+        """Set initial values for the form fields."""
+        
+        user = self.request.user
+
+        return {
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "username": user.username,
+            "email": user.email
+        }
 
