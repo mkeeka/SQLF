@@ -10,7 +10,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
 from polls.forms import PollMonkeyUserCreationForm
-from polls.models import Quiz
+from polls.models import Quiz, User
 
 
 class LoginProhibitedMixin:
@@ -64,7 +64,7 @@ class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
-        return render(request, self.template_name)
+        return render(request, self.template_name, {'Role': User.Role})
 
 
 class HistoryView(View):
@@ -74,10 +74,6 @@ class HistoryView(View):
         if request.user.is_authenticated:
             return render(request, self.template_name)
         return redirect('login')
-
-
-def index(request):
-    return render(request, 'webSockets/index.html')
 
   
 def quizRoom(request, hostName):

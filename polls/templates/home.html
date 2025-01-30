@@ -1,5 +1,38 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-	<h1>Home Placeholder</h1>
+	{% if user.role == Role.TEACHER %}
+		<h1>Admin Home</h1>
+	{% else %}
+		<div class="card poll-card" style="max-width: 400px; margin: 0 auto; border-radius: 10px;">
+			<div class="card-body">
+				<div class="join-poll-container">
+					<h5 class="card-title text-center poll-heading">Join Poll</h5>
+					<form class="poll-form">
+						<div class="mb-3">
+							<input id="hostNameInput" type="text" class="form-control" placeholder="Enter host's name">
+						</div>
+						<div class="d-grid">
+							<input id="hostNameSubmit" type="button" class="btn btn-primary" value="Join">
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	{% endif %}
+
+	<script>
+		document.querySelector('#hostNameInput').focus();
+		document.querySelector('#hostNameInput').onkeyup = function(e){
+			if(e.key === 'Enter'){
+				document.querySelector('#hostNameSubmit').click();
+			}
+		};
+		document.querySelector('#hostNameSubmit').onclick = function(e){
+			var hostName = document.querySelector('#hostNameInput').value;
+			if (hostName != '') {
+				window.location.pathname = '/polls/' + hostName + '/';
+			}
+		};
+	</script>
 {% endblock %}
