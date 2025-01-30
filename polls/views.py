@@ -1,15 +1,11 @@
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
-from django.conf import settings
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib import messages
-from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic.edit import FormView
-from polls.forms import PollMonkeyUserCreationForm
+from django.views.generic.edit import FormView, UpdateView
+from polls.forms import PollMonkeyUserCreationForm, ProfileForm
 from polls.models import Quiz, User, Question
 
 
@@ -86,7 +82,8 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')
-    
+
+
 class SearchQuizzes(View):
     template_name = 'searchQuiz.html'
 
@@ -94,11 +91,34 @@ class SearchQuizzes(View):
         query = request.GET.get('quizSearch', '')
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
         return render(request, self.template_name, {'quizzes': quizzes, 'query': query})
-    
+
+
 class ViewQuiz(View):
     template_name = 'quizView.html'
     def get(self, request, quiz_id, *args, **kwargs):
         quiz = Quiz.objects.get(id=quiz_id)
         questions = Question.objects.filter(quiz=quiz)
         return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
+
+class ProfileView(LoginRequiredMixin, UpdateView):
+    template_name = 'editProfile.html'
+    form_class = ProfileForm
+    success_url = reverse_lazy('home')
+
+    def get_object(self, queryset=None):
+        """Ensure the logged-in user is the object being updated."""
+        return self.request.user  # This tells UpdateView which object to edit
+
+
+    def get_initial(self):
+        """Set initial values for the form fields."""
+        
+        user = self.request.user
+
+        return {
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "username": user.username,
+            "email": user.email
+        }
 

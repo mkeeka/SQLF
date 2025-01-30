@@ -1,1 +1,2 @@
 from .PollMonkeyUserCreationForm import PollMonkeyUserCreationForm
+from .ProfileForm import ProfileForm
