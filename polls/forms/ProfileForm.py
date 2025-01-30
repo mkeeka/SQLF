@@ -21,6 +21,10 @@ class ProfileForm(forms.ModelForm):
                 'required': 'Last name is required.',
                 'max_length': 'Last name must not exceed 50 characters.'
             },
+            'username': {
+                'required': 'Username is required.',
+                'max_length': 'Username must not exceed 50 characters.'
+            },
             'email': {
                 'required': 'Email is required.',
                 'invalid': 'Enter a valid email address.'

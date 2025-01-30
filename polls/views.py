@@ -1,9 +1,9 @@
-from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
 from django.http import HttpResponseForbidden
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
@@ -20,7 +20,7 @@ class LoginProhibitedMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class LoginView(LoginProhibitedMixin, LoginView):
+class CustomLoginView(LoginProhibitedMixin, LoginView):
     template_name = 'login.html'
 
     def get(self, request, *args, **kwargs):
@@ -76,11 +76,11 @@ class HistoryView(LoginRequiredMixin, View):
             return HttpResponseForbidden(forbidden_message.encode('utf-8'))
         return render(request, self.template_name)
 
-  
+
 def quizRoom(request, hostName):
     return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
 
-  
+
 def quizController(request, hostName):
     if request.user.is_authenticated:
         hostName = request.user.username
