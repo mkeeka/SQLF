@@ -10,7 +10,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
 from polls.forms import PollMonkeyUserCreationForm
-from polls.models import Quiz, User
+from polls.models import Quiz, User, Question
 
 
 class LoginProhibitedMixin:
@@ -99,5 +99,6 @@ class ViewQuiz(View):
     template_name = 'quizView.html'
     def get(self, request, quiz_id, *args, **kwargs):
         quiz = Quiz.objects.get(id=quiz_id)
-        return render(request, self.template_name, {'quiz': quiz})
+        questions = Question.objects.filter(quiz=quiz)
+        return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
 
