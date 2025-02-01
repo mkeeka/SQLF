@@ -1,11 +1,10 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
-from polls.models import Messages, MessageResponse
-
 
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
+        from polls.models import Messages, MessageResponse
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
 
@@ -44,6 +43,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         )
 
     async def receive(self, text_data):
+        from polls.models import Messages, MessageResponse
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         message = text_data_json['message']
