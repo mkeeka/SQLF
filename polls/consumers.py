@@ -1,10 +1,16 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
+from urllib.parse import parse_qs
+from polls.views import authorisedHosts
 
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         from polls.models import Messages, MessageResponse
+
+        queryParam= parse_qs(self.scope['query_string'].decode())
+        self.user_type = queryParam.get("type",["student"])[0]
+
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
 
@@ -41,6 +47,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.group_name,
             self.channel_name
         )
+        try:
+            authorisedHosts.remove(self.host_name)
+        except Exception as e:
+            pass
+
+        
 
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse

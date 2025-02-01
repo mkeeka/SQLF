@@ -23,11 +23,6 @@
 
 	<script>
 		document.querySelector('#hostNameInput').focus();
-		document.querySelector('#hostNameInput').onkeyup = function(e){
-			if(e.key === 'Enter'){
-				document.querySelector('#hostNameSubmit').click();
-			}
-		};
 		document.querySelector('#hostNameSubmit').onclick = function(e){
 			var hostName = document.querySelector('#hostNameInput').value;
 			if (hostName != '') {

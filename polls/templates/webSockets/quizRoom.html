@@ -18,6 +18,10 @@
 
     <script>
         const hostName = "{{ hostName }}";
+        const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
+        if (!authHosts.includes(hostName)) {
+            window.location.pathname = '/home/';
+        }
         const quizSocket = new WebSocket(
             'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
         );

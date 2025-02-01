@@ -19,10 +19,11 @@
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;  // Initialize the WebSocket variable
+        const userType = "teacher"
 
         // Function to create a new WebSocket connection
         function createWebSocket() {
-            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/');
+            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");
