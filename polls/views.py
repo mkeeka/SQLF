@@ -9,6 +9,7 @@ from django.views import View
 from django.views.generic.edit import FormView, UpdateView
 from polls.forms import PollMonkeyUserCreationForm, ProfileForm
 from polls.models import Quiz, User, Question
+import json
 
 
 class LoginProhibitedMixin:
@@ -77,13 +78,16 @@ class HistoryView(LoginRequiredMixin, View):
         return render(request, self.template_name)
 
 
-def quizRoom(request, hostName):
-    return render(request,'webSockets/quizRoom.html', {'hostName':hostName})
+authorisedHosts = []
+
+def quizRoom(request, hostName):   
+    return render(request,'webSockets/quizRoom.html', {'hostName':hostName, 'authorisedHosts':json.dumps(authorisedHosts)})
 
 
 def quizController(request, hostName):
     if request.user.is_authenticated:
         hostName = request.user.username
+        authorisedHosts.append(hostName)
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')

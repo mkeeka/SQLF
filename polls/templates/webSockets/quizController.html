@@ -16,13 +16,17 @@
     <h3>Student Responses</h3>
     <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
 
+    <h4>Active Students</h4>
+    <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;  // Initialize the WebSocket variable
+        const userType = "teacher"
 
         // Function to create a new WebSocket connection
         function createWebSocket() {
-            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/');
+            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");
@@ -60,6 +64,15 @@
                     const responseLog = document.querySelector('#responseLog');
                     responseLog.value += `${data.message}\n`;
                     responseLog.scrollTop = responseLog.scrollHeight;
+                }
+                
+                //Updating active
+                if(data.type === "studentUpdate"){
+                    const studentLog = document.querySelector('#studentLog');
+                    studentLog.value = '';
+                    data.map.forEach(function(val){
+                        studentLog.value += `${val}\n`;
+                    }); 
                 }
             };
 
