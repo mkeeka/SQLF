@@ -81,10 +81,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'type': 'studentUpdateMessage'
             }
         )
-        try:
-            authorisedHosts.remove(self.host_name)
-        except Exception as e:
-            pass
+        if self.user_type == 'teacher':
+            try:
+                authorisedHosts.remove(self.host_name)
+            except Exception as e:
+                pass
 
         
 
