@@ -155,12 +155,27 @@ a {
 }
 
 #user-account-dropdown {
+    padding-top: 20px;
     padding-right: 20px;
     padding-left: 20px;
 }
 
 .container-fluid {
     padding-right: 0;
+    /* padding-bottom: 10; */
+    height: 70px;
+}
+
+
+
+.nav-item {
+    /* padding-top: 0px;
+    padding-bottom:0px;
+    padding-right: 0px;
+    padding-left: 0px;
+    max-height: 70px; */
+    width: 60px;
+    margin-top: 0px; 
 }
 
 .nav-link,
@@ -174,29 +189,6 @@ a {
     padding-top: 0;
     padding-bottom: 0;
 }
-
-/* NEEDS TO BE CHANGED TO PROEPRLY WORK MOBILE */
-.navbar-collapse {
-    flex: 1; /* Ensure the navbar takes up remaining space */
-    display: flex;
-    justify-content: flex-start; /* Align navbar items to the left */
-}
-
-@media (max-width: 768px) {
-    .nav-link {
-        font-size: 14px; /* Adjust font size for smaller screens */
-        padding: 8px 12px; /* Adjust padding for better fit */
-    }
-
-    .container-fluid {
-        justify-content: flex-start; /* Align items to the left on smaller screens */
-    }
-
-    .navbar-nav {
-        gap: 100px; /* Reduce the gap between items for smaller screens */
-    }
-}
-/* END POINT */
 
 
 #hostNameSubmit {
