@@ -5,14 +5,30 @@ from urllib.parse import parse_qs
 from polls.views import authorisedHosts
 
 class ChatConsumer(AsyncWebsocketConsumer):
+    guestCounter = 1
+    user = {}
+
     async def connect(self):
         from polls.models import Messages, MessageResponse
 
-        queryParam= parse_qs(self.scope['query_string'].decode())
+        queryParam = parse_qs(self.scope['query_string'].decode())
         self.user_type = queryParam.get("type",["student"])[0]
 
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
+
+        ##adds students to active students
+        self.username = ""
+        if self.user_type == "student":
+            self.username = 'guest' + str(ChatConsumer.guestCounter)
+            ChatConsumer.guestCounter = ChatConsumer.guestCounter + 1
+            if self.group_name in ChatConsumer.user:
+                ChatConsumer.user[self.group_name].append(self.username)
+            else:
+                ChatConsumer.user[self.group_name] = []
+                ChatConsumer.user[self.group_name].append(self.username)
+        else:
+            ChatConsumer.user[self.group_name] = []
 
         # Join the room group
         await self.channel_layer.group_add(
@@ -40,12 +56,30 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'message': response.text,
                 'created_at': str(response.created_at)
             }))
+            
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                'type': 'studentUpdateMessage'
+            }
+        )
+
 
     async def disconnect(self, close_code):
         # Leave the room group
+        if self.user_type == "student":
+            ChatConsumer.user[self.group_name].remove(self.username)
+
         await self.channel_layer.group_discard(
             self.group_name,
             self.channel_name
+        )
+
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                'type': 'studentUpdateMessage'
+            }
         )
         try:
             authorisedHosts.remove(self.host_name)
@@ -90,4 +124,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
             'message': event['message']
+        }))
+
+    async def studentUpdateMessage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'studentUpdate',
+            'map': ChatConsumer.user.get(self.group_name, [])
         }))
