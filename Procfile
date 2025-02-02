@@ -1,0 +1,1 @@
+web: gunicorn -k uvicorn.workers.UvicornWorker poll_monkey.asgi:application
