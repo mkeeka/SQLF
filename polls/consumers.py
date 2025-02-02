@@ -2,7 +2,6 @@ import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
-from polls.views import authorisedHosts
 
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
@@ -66,6 +65,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
 
     async def disconnect(self, close_code):
+        from polls.views import authorisedHosts
+        
         # Leave the room group
         if self.user_type == "student":
             ChatConsumer.user[self.group_name].remove(self.username)
