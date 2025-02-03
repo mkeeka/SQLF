@@ -45,6 +45,7 @@ class ProfileFormTest(TestCase):
         self.form_data['email'] = 'joe.biden@whitehouse.gov'
         before_count = User.objects.count()
         form = ProfileForm(data=self.form_data, instance=user)
+        self.assertTrue(form.is_valid())
         form.save()
         after_count = User.objects.count()
         self.assertEqual(before_count, after_count)
