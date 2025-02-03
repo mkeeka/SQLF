@@ -1,6 +1,7 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
+<div class="quiz-controller-div">
     <h1>Quiz Controller</h1>
 
     <!-- Input for the teacher to type a question -->
@@ -18,7 +19,7 @@
 
     <h4>Active Students</h4>
     <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
-
+</div>
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;  // Initialize the WebSocket variable
