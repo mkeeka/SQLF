@@ -1,6 +1,7 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
+<div class="search-Quiz-Div">
     <h2>Search Quizzes</h2>
     <form method="GET" action="{% url 'searchQuizzes' %}">
         <input type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
@@ -22,4 +23,5 @@
     {% else %}
         <p>No quizzes found.</p>
     {% endif %}
+</div>
 {% endblock %}
