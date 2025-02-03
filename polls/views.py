@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
-from polls.forms import PollMonkeyUserCreationForm, ProfileForm
+from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm
 from polls.models import Quiz, User, Question
 import json
 
@@ -59,6 +59,22 @@ class SignupView(LoginProhibitedMixin, FormView):
         user = form.save()
         login(self.request, user)
         return super().form_valid(form)
+
+
+class PasswordChangeView(LoginRequiredMixin, FormView):
+    form_class = PollMonkeyPasswordChangeForm
+    template_name = 'passwordChange.html'
+    redirect_url = "/login/"
+    success_url = reverse_lazy('login')
+
+    def form_valid(self, form):
+        form.save()
+        return super().form_valid(form)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
 
 class HomeView(View):
