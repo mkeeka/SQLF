@@ -14,8 +14,10 @@ h1 {
 }
 
 .dropdown-menu {
+    margin-top: 5px !important;
     background-color: #774936;
 }
+
 
 .dropdown-item {
     color: #ffedd8;
@@ -182,6 +184,11 @@ a {
 .navbar-brand,
 .navbar-toggler {
     color: #ffedd8 !important;
+}
+
+.navbar-nav {
+    margin: 0;
+    height: 70px !important;
 }
 
 .custom-navbar {
