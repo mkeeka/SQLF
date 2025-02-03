@@ -1,9 +1,9 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-<div class="search-Quiz-Div">
+<div class="search-quiz-div">
     <h2>Search Quizzes</h2>
-    <form method="GET" action="{% url 'searchQuizzes' %}">
+    <form id="search-quiz-form" method="GET" action="{% url 'searchQuizzes' %}">
         <input type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
         <button type="submit">Search</button>
     </form>

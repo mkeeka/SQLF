@@ -4,7 +4,7 @@
 {% block content %}
     <div class="form-container">
         <h1 class="form-heading">Edit Profile</h1>
-        <form method="post">
+        <form class="authentication-form" method="post">
             {% csrf_token %}
             {{ form|crispy }}
             <div class="button-container">
