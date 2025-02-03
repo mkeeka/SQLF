@@ -138,7 +138,7 @@ a {
 .nav-link:hover {
     background-color: #ffedd8;
     color: #774936 !important;
-    padding-bottom: 18px;
+    padding-bottom: 18px !important;
     border-width: 1px;
     border-style: solid;
     border-color: #774936;
@@ -157,9 +157,11 @@ a {
 }
 
 #user-account-dropdown {
+    margin-top: 0px !important;
     padding-top: 20px;
     padding-right: 20px;
     padding-left: 20px;
+    /* height: 70px !important; */
 }
 
 .container-fluid {
