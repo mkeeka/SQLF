@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
+from django.core.paginator import Paginator
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
@@ -119,7 +120,12 @@ class SearchQuizzes(LoginRequiredMixin, View):
 
         query = request.GET.get('quizSearch', '')
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
-        return render(request, self.template_name, {'quizzes': quizzes, 'query': query})
+        INVOICES_PER_PAGE = 15
+        paginator = Paginator(quizzes, INVOICES_PER_PAGE)
+        page_number = request.GET.get('page')
+        page_object = paginator.get_page(page_number)
+        context = {'page_object': page_object, 'query': query}
+        return render(request, self.template_name, context)
 
 
 class ViewQuiz(LoginRequiredMixin, View):
