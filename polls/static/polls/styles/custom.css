@@ -63,6 +63,7 @@ h1 {
 
 .authentication-form {
     width: 90%;
+    margin-top: -50px;
     max-width: 750px;
     background-color: #774936;
 	color: #ffedd8;
