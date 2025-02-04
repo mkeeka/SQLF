@@ -35,7 +35,8 @@
                 if (answer) {
                     quizSocket.send(JSON.stringify({
                         "type": "response",
-                        "message": answer
+                        "message": answer,
+                        "isLatex": false
                     }));
                     answerInput.value = ''; // Clear input
                 }
@@ -44,6 +45,15 @@
             // Handle incoming messages
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
+                if (data.isLatex == true){
+                    try{
+                        data.message = MathJax.tex2chtml(data.message).outerHTML;
+                    }
+                    catch(err){
+                        console.log(err);
+                        data.message = "Invalid LaTeX";
+                    }
+                }
 
                 // Load past questions and responses
                 if (data.type === "pastData") {

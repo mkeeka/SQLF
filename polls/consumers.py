@@ -45,6 +45,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({
                 'type': 'question',
                 'message': question.text,
+                'isLatex': question.isLatex,
                 'created_at': str(question.created_at)
             }))
 
@@ -100,7 +101,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # Save the question to the database
             question = await sync_to_async(Messages.objects.create)(
                 host_name=self.host_name,
-                text=message
+                text=message,
+                isLatex=text_data_json.get('isLatex', False)
             )
         elif message_type == "response":
             # Find the latest question to associate the response with
@@ -117,7 +119,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             {
                 'type': 'quizMessage',
                 'message_type': message_type,
-                'message': message
+                'message': message,
+                'isLatex': text_data_json.get('isLatex', False)
             }
         )
 
@@ -125,7 +128,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # Send the message to WebSocket clients
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
-            'message': event['message']
+            'message': event['message'],
+            'isLatex': event.get('isLatex', False)
         }))
 
     async def studentUpdateMessage(self, event):
