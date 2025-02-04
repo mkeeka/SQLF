@@ -124,13 +124,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             }
         )
 
-    async def quizMessage(self, event):
-        # Send the message to WebSocket clients
-        await self.send(text_data=json.dumps({
-            'type': event['message_type'],
-            'message': event['message'],
-            'isLatex': event.get('isLatex', False)
-        }))
+    # async def quizMessage(self, event):
+    #     # Send the message to WebSocket clients
+    #     await self.send(text_data=json.dumps({
+    #         'type': event['message_type'],
+    #         'message': event['message'],
+    #         'isLatex': event.get('isLatex', False)
+    #     }))
 
     async def studentUpdateMessage(self, event):
         await self.send(text_data=json.dumps({
