@@ -5,7 +5,7 @@
 
     <!-- Display past questions -->
     <h3>Questions</h3>
-    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+    <div id="questionLog" cols="100" rows="10"></div>
 
     <!-- Input for students to send answers -->
     <h3>Your Answer</h3>
@@ -15,7 +15,7 @@
     <!-- Display all student responses -->
     <h3>Responses</h3>
     <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
-
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
@@ -43,53 +43,74 @@
             };
 
             // Handle incoming messages
-            quizSocket.onmessage = function (e) {
+            quizSocket.onmessage = function(e) {
                 const data = JSON.parse(e.data);
-                if (data.isLatex == true){
-                    try{
-                        data.message = MathJax.tex2chtml(data.message).outerHTML;
-                    }
-                    catch(err){
-                        console.log(err);
-                        data.message = "Invalid LaTeX";
-                    }
-                }
+                console.log(data);
+                console.log("Data = " + data.type);
 
-                // Load past questions and responses
-                if (data.type === "pastData") {
-                    const questionLog = document.querySelector('#questionLog');
-                    const responseLog = document.querySelector('#responseLog');
-
-                    data.data.forEach(item => {
-                        // Display past questions
-                        questionLog.value += `${item.message}\n`;
-                        item.responses.forEach(response => {
-                            responseLog.value += `${response}\n`;
-                        });
-                    });
-
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
-
-                // Handle new questions
                 if (data.type === "question") {
-                    const questionLog = document.querySelector('#questionLog');
-                    questionLog.value += `${data.message}\n`;
-                    questionLog.scrollTop = questionLog.scrollHeight;
+                    questionLog("#questionLog", data.message, data.isLatex);
                 }
-
-                // Handle new responses
-                if (data.type === "response") {
-                    const responseLog = document.querySelector('#responseLog');
-                    responseLog.value += `${data.message}\n`;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
+                // } else if (data.type === "response") {
+                //     questionLog("#responseLog", data.message, false);
+                // } else if (data.type === "studentUpdate") {
+                //     questionLog("#studentLog", data.message, false);
+                // }
             };
+
+            //     // Load past questions and responses
+            //     if (data.type === "pastData") {
+            //         const questionLog = document.querySelector('#questionLog');
+            //         const responseLog = document.querySelector('#responseLog');
+
+            //         data.data.forEach(item => {
+            //             // Display past questions
+            //             questionLog.value += `${item.message}\n`;
+            //             item.responses.forEach(response => {
+            //                 responseLog.value += `${response}\n`;
+            //             });
+            //         });
+
+            //         questionLog.scrollTop = questionLog.scrollHeight;
+            //         responseLog.scrollTop = responseLog.scrollHeight;
+            //     }
+
+            //     // Handle new questions
+            //     if (data.type === "question") {
+            //         const questionLog = document.querySelector('#questionLog');
+            //         questionLog.value += `${data.message}\n`;
+            //         questionLog.scrollTop = questionLog.scrollHeight;
+            //     }
+
+            //     // Handle new responses
+            //     if (data.type === "response") {
+            //         const responseLog = document.querySelector('#responseLog');
+            //         responseLog.value += `${data.message}\n`;
+            //         responseLog.scrollTop = responseLog.scrollHeight;
+            //     }
+            // };
 
             quizSocket.onclose = function () {
                 console.error('WebSocket closed unexpectedly');
             };
         };
+
+        function questionLog(logSelector, message, isLatex = false) {
+            const log = document.querySelector(logSelector);
+            console.log("reaching questionLog function");
+            
+            if (isLatex) {
+            message = message.replace(/\\\\/g,'\\')
+            const latexCont = document.createElement("div");
+            latexCont.innerHTML = `\\(${message}\\)`;
+            log.appendChild(latexCont);
+
+            MathJax.typesetPromise([latexCont]).catch((err) => console.error("MathJax error:", err));
+            } else {
+                const textCont = document.createElement("div");
+                textCont.innerText = message;
+                log.appendChild(textCont);
+            }
+        }
     </script>
 {% endblock %}

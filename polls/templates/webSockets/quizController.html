@@ -7,7 +7,7 @@
     <!-- Input for the teacher to type a question -->
     <h3>Ask a Question</h3>
     <label>
-        <input type="radio" name="latex" value="False" id="normal_text">Normal Text
+        <input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
     </label>
     <label>
         <input type="radio" name="latex" value="True" id="latex">LaTeX
@@ -48,11 +48,12 @@
 
                 if (data.type === "question") {
                     questionLog("#questionLog", data.message, data.isLatex);
-                } else if (data.type === "response") {
-                    questionLog("#responseLog", data.message, false);
-                } else if (data.type === "studentUpdate") {
-                    questionLog("#studentLog", data.message, false);
                 }
+                // } else if (data.type === "response") {
+                //     questionLog("#responseLog", data.message, false);
+                // } else if (data.type === "studentUpdate") {
+                //     questionLog("#studentLog", data.message, false);
+                // }
             };
 
 
