@@ -73,6 +73,22 @@ h1 {
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+.top-strip {
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    height: 50px; 
+    width: 100%; 
+    background-color: black; 
+    text-align: center;
+}
+.top-strip a {
+    color: white; 
+    font-size: 18px; 
+    text-decoration: none; 
+}
+
+
 .search-quiz-div, 
 .quiz-controller-div{
     margin: 10px;
@@ -83,6 +99,7 @@ input{
     padding: 0px;
     margin: 0px;
 }
+
 
 #search-quiz-form{
     width: 100%;
