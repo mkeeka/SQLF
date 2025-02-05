@@ -5,6 +5,7 @@ body {
 
 p {
     color: #774936;
+    margin-top: 10px;
 }
 
 h1 {
@@ -111,10 +112,6 @@ input{
 .form-button:hover {
     background-color: #ffedd8;
     color: #774936;
-}
-
-p {
-    margin-top: 10px;
 }
 
 a {
