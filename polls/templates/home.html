@@ -4,6 +4,31 @@
 	{% if user.role == Role.TEACHER %}
 		<h1>Teacher Home</h1>
 	{% else %}
+
+	{{ messages|json_script:"messages-data" }}
+
+	<script>
+		var messages = JSON.parse(document.getElementById("messages-data").textContent);
+		let index = 0;
+
+		function rotateMessages() {
+			console.log(messages);
+			if (messages && messages.length > 0) {
+				let messageElement = document.getElementById("top-message");
+				messageElement.innerHTML = `<a href="${messages[index].link}">${messages[index].text}</a>`;
+				index = (index + 1) % messages.length;
+			}
+		}
+
+		document.addEventListener("DOMContentLoaded", () => {
+			rotateMessages(); 
+			setInterval(rotateMessages, 2000); 
+		});
+
+	</script>
+	<div class="top-strip" id="top-message" >
+		<a id="message-link"></a>
+	</div>
 		<div class="card poll-card" style="max-width: 400px; margin: 0 auto; border-radius: 10px;">
 			<div class="card-body">
 				<div class="join-poll-container">
