@@ -1,0 +1,35 @@
+[
+	{
+		"model": "polls.quiz",
+		"pk": 1,
+		"fields": {
+			"title": "Sample Quiz",
+			"description": "This is a sample quiz.",
+			"created_by": 2,
+			"created_at": "2025-02-04T19:08:49.475630Z"
+		}
+	},
+	{
+		"model": "polls.quiz",
+		"pk": 2,
+		"fields": {
+			"title": "Math Quiz",
+			"description": "Basic arithmetic questions.",
+			"created_by": 2,
+			"created_at": "2025-02-04T19:08:49.475630Z"
+		}
+	},
+	{
+		"model": "polls.question",
+		"pk": 1,
+		"fields": {
+			"quiz": 2,
+			"text": "What is 2 + 2?",
+            "option_1": "3",
+            "option_2": "4",
+            "option_3": "5",
+            "option_4": "6",
+            "correct_option" :2
+		}
+	}
+]

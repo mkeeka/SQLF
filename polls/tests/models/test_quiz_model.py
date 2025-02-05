@@ -3,26 +3,16 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from polls.models import User, Quiz, Question
 
-
 class QuizModelTestCase(TestCase):
     """Unit tests for the Quiz model."""
 
+    fixtures = ['polls/tests/fixtures/default_users.json',
+                'polls/tests/fixtures/default_quizzes.json']
+
     def setUp(self):
         """Set up test data."""
-        self.teacher = User.objects.create_user(
-            username="teacher1",
-            first_name="Jane",
-            last_name="Doe",
-            email="teacher@example.com",
-            role=User.Role.TEACHER,
-            password="Password123@"
-        )
-
-        self.quiz = Quiz.objects.create(
-            title="Sample Quiz",
-            description="A test quiz",
-            created_by=self.teacher
-        )
+        self.teacher = User.objects.get(username="janedoe")
+        self.quiz = Quiz.objects.get(title="Sample Quiz")
 
     def test_valid_quiz(self):
         """Test that a valid quiz passes validation."""
@@ -59,14 +49,7 @@ class QuizModelTestCase(TestCase):
 
     def test_created_by_must_be_teacher(self):
         """Test that only a teacher can create a quiz."""
-        student = User.objects.create_user(
-            username="student1",
-            first_name="Alice",
-            last_name="Smith",
-            email="student@example.com",
-            role=User.Role.STUDENT,
-            password="Password123@"
-        )
+        student = User.objects.get(username="johndoe")
         self.quiz.created_by = student
         self._assert_quiz_is_invalid()
 
@@ -95,32 +78,16 @@ class QuizModelTestCase(TestCase):
 class QuestionModelTestCase(TestCase):
     """Unit tests for the Question model."""
 
+    fixtures = ['polls/tests/fixtures/default_users.json',
+                'polls/tests/fixtures/default_quizzes.json']
+
     def setUp(self):
         """Set up test data."""
-        self.teacher = User.objects.create_user(
-            username="teacher2",
-            first_name="Alice",
-            last_name="Smith",
-            email="alice@example.com",
-            role=User.Role.TEACHER,
-            password="Password123@"
-        )
+        self.teacher = User.objects.get(username="janedoe")
 
-        self.quiz = Quiz.objects.create(
-            title="Math Quiz",
-            description="Basic arithmetic questions",
-            created_by=self.teacher
-        )
+        self.quiz = Quiz.objects.get(title="Math Quiz")
 
-        self.question = Question.objects.create(
-            quiz=self.quiz,
-            text="What is 2 + 2?",
-            option_1="3",
-            option_2="4",
-            option_3="5",
-            option_4="6",
-            correct_option=2
-        )
+        self.question = Question.objects.get(quiz=self.quiz)
 
     def test_valid_question(self):
         """Test that a valid question passes validation."""
