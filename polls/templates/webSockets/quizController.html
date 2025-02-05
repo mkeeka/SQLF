@@ -6,65 +6,83 @@
 
     <!-- Input for the teacher to type a question -->
     <h3>Ask a Question</h3>
+    <label>
+        <input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
+    </label>
+    <label>
+        <input type="radio" name="latex" value="True" id="latex">LaTeX
+    </label>
+    <br>
     <input id="questionInput" type="text" size="100" placeholder="Type your question here">
     <button id="sendQuestion" type="button">Send Question</button>
 
     <!-- Display log of all questions -->
     <h3>Questions Sent</h3>
-    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+    <div id="questionLog" cols="100" rows="10"></div>
 
     <!-- Display log of all student responses -->
     <h3>Student Responses</h3>
-    <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
+    <div id="responseLog" cols="100" rows="10"></div>
 
     <h4>Active Students</h4>
     <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 </div>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;  // Initialize the WebSocket variable
         const userType = "teacher"
 
         // Function to create a new WebSocket connection
+        function latexHelper(item, log){
+            if (item.isLatex){
+                item.message = item.message.replace(/\\\\/g,'\\');
+                const latexCont = document.createElement("div");
+                latexCont.innerHTML = `\\(${item.message}\\)`;
+                log.appendChild(latexCont);
+
+                MathJax.typesetPromise([latexCont]).catch((err) => console.error("MathJax error:", err));
+            }else{
+                const textCont = document.createElement("div");
+                textCont.innerText = item.message;
+                log.appendChild(textCont);
+            }
+        }
         function createWebSocket() {
             quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");
             };
-                
+            const questionLog = document.querySelector('#questionLog');
+            const responseLog = document.querySelector('#responseLog');
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
+                console.log(data);
 
                 // Load past questions and responses
                 if (data.type === "pastData") {
-                    const questionLog = document.querySelector('#questionLog');
-                    const responseLog = document.querySelector('#responseLog');
-
                     data.data.forEach(item => {
                         // Display past questions
-                        questionLog.value += `${item.message}\n`;
+                        latexHelper(item, questionLog);
                         item.responses.forEach(response => {
-                            responseLog.value += `${response}\n`;
+                            // Display past responses
+                            latexHelper(response, responseLog);
                         });
                     });
 
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                    responseLog.scrollTop = responseLog.scrollHeight;
+                    // questionLog.scrollTop = questionLog.scrollHeight;
+                    // responseLog.scrollTop = responseLog.scrollHeight;
                 }
 
                 // Handle new questions
                 if (data.type === "question") {
-                    const questionLog = document.querySelector('#questionLog');
-                    questionLog.value += `${data.message}\n`;
-                    questionLog.scrollTop = questionLog.scrollHeight;
+                    latexHelper(data, questionLog);
                 }
 
                 // Handle new responses
                 if (data.type === "response") {
-                    const responseLog = document.querySelector('#responseLog');
-                    responseLog.value += `${data.message}\n`;
-                    responseLog.scrollTop = responseLog.scrollHeight;
+                    latexHelper(data, responseLog);
                 }
                 
                 //Updating active
@@ -91,6 +109,25 @@
         // Initial connection
         createWebSocket();
 
+        (function setUpListeners(){
+            document.querySelector("#latex").addEventListener("change", textMode);
+            document.querySelector("#normal_text").addEventListener("change", textMode);
+            document.querySelector("#sendQuestion").addEventListener("click", sendQuestion);
+        })();
+
+        function textMode(){
+            const questionInput = document.querySelector("#questionInput");
+            const isLatex = document.querySelector("#latex").checked;
+
+            if (isLatex){
+                questionInput.placeholder = "Type your LaTeX question here";
+                questionInput.dataset.mode = "latex";
+            }else{
+                questionInput.placeholder = "Type your question here";
+                questionInput.dataset.mode = "text";
+            }
+        }
+
         // Send a question when the teacher clicks the button
         document.querySelector('#sendQuestion').onclick = function () {
             const questionInput = document.querySelector('#questionInput');
@@ -99,7 +136,8 @@
             if (question && quizSocket && quizSocket.readyState === WebSocket.OPEN) {
                 quizSocket.send(JSON.stringify({
                     "type": "question",
-                    "message": question
+                    "message": question,
+                    "isLatex": document.querySelector("#latex").checked
                 }));
                 questionInput.value = ''; // Clear input
             } else {
