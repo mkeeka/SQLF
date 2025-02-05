@@ -79,10 +79,16 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
 
 
 class HomeView(View):
+    
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
-        return render(request, self.template_name, {'Role': User.Role})
+        messages = [
+            {"text": "Log in to start quiz", "link": "/login/"},
+            {"text": "Create a new quiz", "link": "/"},
+            {"text": "Join a quiz now", "link": "/home/"},
+        ]
+        return render(request, self.template_name, {'Role': User.Role, 'messages': messages})
 
 
 class HistoryView(LoginRequiredMixin, View):
