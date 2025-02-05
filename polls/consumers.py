@@ -45,6 +45,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({
                 'type': 'question',
                 'message': question.text,
+                'isLatex': question.isLatex,
                 'created_at': str(question.created_at)
             }))
 
@@ -53,6 +54,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({
                 'type': 'response',
                 'message': response.text,
+                'isLatex': response.isLatex,
                 'created_at': str(response.created_at)
             }))
             
@@ -100,7 +102,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # Save the question to the database
             question = await sync_to_async(Messages.objects.create)(
                 host_name=self.host_name,
-                text=message
+                text=message,
+                isLatex=text_data_json['isLatex']
             )
         elif message_type == "response":
             # Find the latest question to associate the response with
@@ -108,7 +111,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if latest_question:
                 await sync_to_async(MessageResponse.objects.create)(
                     question=latest_question,
-                    text=message
+                    text=message,
+                    isLatex=text_data_json['isLatex']
                 )
 
         # Broadcast the message to the room group
@@ -117,6 +121,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             {
                 'type': 'quizMessage',
                 'message_type': message_type,
+                'isLatex': text_data_json['isLatex'],
                 'message': message
             }
         )
@@ -125,7 +130,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # Send the message to WebSocket clients
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
-            'message': event['message']
+            'message': event['message'],
+            'isLatex': event['isLatex']
         }))
 
     async def studentUpdateMessage(self, event):

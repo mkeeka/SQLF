@@ -5,81 +5,127 @@
 
     <!-- Display past questions -->
     <h3>Questions</h3>
-    <textarea id="questionLog" cols="100" rows="10" readonly></textarea>
+    <div id="questionLog" cols="100" rows="10"></div>
 
     <!-- Input for students to send answers -->
     <h3>Your Answer</h3>
+    <label>
+        <input type="radio" name="latex" value="False" id="normalText" checked>Normal Text
+    </label>
+    <label>
+        <input type="radio" name="latex" value="True" id="latex">LaTeX
+    </label>
+    <br>
     <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
     <button id="sendAnswer" type="button">Send Answer</button>
 
     <!-- Display all student responses -->
     <h3>Responses</h3>
-    <textarea id="responseLog" cols="100" rows="10" readonly></textarea>
-
+    <div id="responseLog" cols="100" rows="10"></div>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
-        let quizSocket = null
-        if (!authHosts.includes(hostName)) {
-            window.location.pathname = '/home/';
-        }else{
-            quizSocket = new WebSocket(
+        let quizSocket = null;
+
+        (function initializeWebSocket() {
+            try{
+                quizSocket = new WebSocket(
                 'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
             );
+            } catch (e){
+                console.error("Error: ", e);
+                window.location.pathname = '/home/';
+                return; 
+            }
 
-            // Send an answer when the student clicks the button
+            quizSocket.onopen = function () {
+                console.log("WebSocket connected successfully");
+            };
+
+            quizSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+                console.log(data);
+
+                if (data.type === "pastData") {
+                    data.data.forEach(item => {
+                        latexHelper(item, questionLog);
+                        item.responses.forEach(response => {
+                            latexHelper(response, responseLog);
+                        });
+                    });
+                }
+                if (data.type === "question") {
+                    latexHelper(data, questionLog);
+                }
+                if (data.type === "response") {
+                    latexHelper(data, responseLog);
+                }
+            };
+
+            quizSocket.onerror = function (error) {
+                console.error("WebSocket error: ", error);
+            };
+
+            quizSocket.onclose = function () {
+                console.warn('WebSocket closed unexpectedly, attempting to reconnect...');
+                setTimeout(initializeWebSocket, 3000);  // Auto-reconnect after 3 seconds
+            };
+
             document.querySelector('#sendAnswer').onclick = function () {
                 const answerInput = document.querySelector('#answerInput');
                 const answer = answerInput.value.trim();
 
+                if (!quizSocket || quizSocket.readyState !== WebSocket.OPEN) {
+                    console.error("WebSocket is not open. Cannot send message.");
+                    return;
+                }
+
                 if (answer) {
                     quizSocket.send(JSON.stringify({
                         "type": "response",
-                        "message": answer
+                        "message": answer,
+                        "isLatex": document.querySelector('#latex').checked
                     }));
-                    answerInput.value = ''; // Clear input
+                    answerInput.value = ''; 
                 }
             };
+        })();
 
-            // Handle incoming messages
-            quizSocket.onmessage = function (e) {
-                const data = JSON.parse(e.data);
+        
 
-                // Load past questions and responses
-                if (data.type === "pastData") {
-                    const questionLog = document.querySelector('#questionLog');
-                    const responseLog = document.querySelector('#responseLog');
+        (function setUpListeners(){
+            document.querySelector("#latex").addEventListener("change", textMode);
+            document.querySelector("#normalText").addEventListener("change", textMode);
+        })();
 
-                    data.data.forEach(item => {
-                        // Display past questions
-                        questionLog.value += `${item.message}\n`;
-                        item.responses.forEach(response => {
-                            responseLog.value += `${response}\n`;
-                        });
-                    });
+        function textMode(){
+            const answerInput = document.querySelector("#answerInput");
+            const isLatex = document.querySelector("#latex").checked;
 
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
+            if (isLatex){
+                answerInput.placeholder = "Type your LaTeX answer here";
+                answerInput.dataset.mode = "latex";
+            }else{
+                answerInput.placeholder = "Type your answer here";
+                answerInput.dataset.mode = "text";
+            }
+        }
 
-                // Handle new questions
-                if (data.type === "question") {
-                    const questionLog = document.querySelector('#questionLog');
-                    questionLog.value += `${data.message}\n`;
-                    questionLog.scrollTop = questionLog.scrollHeight;
-                }
+        function latexHelper(item, log){
+            if (item.isLatex){
+                item.message = item.message.replace(/\\\\/g,'\\');
+                const latexCont = document.createElement("div");
+                latexCont.innerHTML = `\\(${item.message}\\)`;
+                log.appendChild(latexCont);
 
-                // Handle new responses
-                if (data.type === "response") {
-                    const responseLog = document.querySelector('#responseLog');
-                    responseLog.value += `${data.message}\n`;
-                    responseLog.scrollTop = responseLog.scrollHeight;
-                }
-            };
-
-            quizSocket.onclose = function () {
-                console.error('WebSocket closed unexpectedly');
-            };
-        };
+                MathJax.typesetPromise([latexCont]).catch((err) => console.error("MathJax error:", err));
+            }else{
+                const textCont = document.createElement("div");
+                textCont.innerText = item.message;
+                log.appendChild(textCont);
+            }
+        }
     </script>
+
 {% endblock %}
