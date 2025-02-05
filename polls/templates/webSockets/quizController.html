@@ -1,39 +1,39 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-<div class="quiz-controller-div">
-    <h1>Quiz Controller</h1>
+	<div class="quiz-controller-div">
+		<h1>Quiz Controller</h1>
 
-    <!-- Input for the teacher to type a question -->
-    <h3>Ask a Question</h3>
-    <label>
-        <input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
-    </label>
-    <label>
-        <input type="radio" name="latex" value="True" id="latex">LaTeX
-    </label>
-    <br>
-    <input id="questionInput" type="text" size="100" placeholder="Type your question here">
-    <button id="sendQuestion" type="button">Send Question</button>
+		<!-- Input for the teacher to type a question -->
+		<h3>Ask a Question</h3>
+		<label>
+			<input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
+		</label>
+		<label>
+			<input type="radio" name="latex" value="True" id="latex">LaTeX
+		</label>
+		<br>
+		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
+		<button id="sendQuestion" type="button">Send Question</button>
 
-    <!-- Display log of all questions -->
-    <h3>Questions Sent</h3>
-    <div id="questionLog" cols="100" rows="10"></div>
+		<!-- Display log of all questions -->
+		<h3>Questions Sent</h3>
+		<div id="questionLog" cols="100" rows="10"></div>
 
-    <!-- Display log of all student responses -->
-    <h3>Student Responses</h3>
-    <div id="responseLog" cols="100" rows="10"></div>
+		<!-- Display log of all student responses -->
+		<h3>Student Responses</h3>
+		<div id="responseLog" cols="100" rows="10"></div>
 
-    <h4>Active Students</h4>
-    <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
-</div>
+		<h4>Active Students</h4>
+		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+	</div>
+	<!-- Load MathJax -->
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;  // Initialize the WebSocket variable
         const userType = "teacher"
 
-        // Function to create a new WebSocket connection
         function latexHelper(item, log){
             if (item.isLatex){
                 item.message = item.message.replace(/\\\\/g,'\\');
@@ -48,6 +48,7 @@
                 log.appendChild(textCont);
             }
         }
+        // Function to create a new WebSocket connection
         function createWebSocket() {
             quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
                 

@@ -113,7 +113,6 @@
         }
 
         function latexHelper(item, log){
-            console.log("i am in here");
             if (item.isLatex){
                 item.message = item.message.replace(/\\\\/g,'\\');
                 const latexCont = document.createElement("div");
