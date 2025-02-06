@@ -5,7 +5,7 @@
 		<h1>Teacher Home</h1>
 	{% else %}
 
-	{{ messages|json_script:"messages-data" }}
+	{{ labels|json_script:"messages-data" }}
 
 	<script>
 		var messages = JSON.parse(document.getElementById("messages-data").textContent);
@@ -26,9 +26,11 @@
 		});
 
 	</script>
-	<div style="background-color: black;" class="top-strip" id="top-message" >
-		<a id="message-link"></a>
-	</div>
+	{% if labels %}
+		<div class="top-strip" id="top-message" >
+			<a id="message-link"></a>
+		</div>
+	{% endif %}
 		<div class="card poll-card" style="max-width: 400px; margin: 0 auto; border-radius: 10px;">
 			<div class="card-body">
 				<div class="join-poll-container">

@@ -79,7 +79,7 @@ h1 {
     align-items: center;
     height: 50px; 
     width: 100%; 
-    background-color: black; 
+    background-color: #4f3024;
     text-align: center;
 }
 .top-strip a {
@@ -292,4 +292,14 @@ a {
   background-color: #ffedd8;
   color: #774936;
   border-color: #774936;
+}
+
+/*
+ * Messages
+ */
+.messages-container {
+	border-radius: 0px;
+	width: 100%;
+	z-index: 1000;
+	text-align: center;
 }
