@@ -1,6 +1,9 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
+
+<a class="return-back" href="{% url 'searchQuizzes' %}"> <i class="bi bi-arrow-left"></i> Back to Search </a>
+
 <div class="quiz-view">
     <h2 class="quiz-view-title">{{ quiz.title }}</h2>
         <p class="quiz-view-description"><strong>Description:</strong> {{ quiz.description }}</p>
@@ -19,7 +22,7 @@
                         <li>2. {{ question.option_2 }}</li>
                         <li>3. {{ question.option_3 }}</li>
                         <li>4. {{ question.option_4 }}</li>
-                        <li>Correct Answer: {{ question.correct_option }}</li> 
+                        <i class="bi bi-check-lg"></i> Correct Answer: {{ question.correct_option }} 
                     </ul>
                 </li>
             {% endfor %}

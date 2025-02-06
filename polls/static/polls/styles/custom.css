@@ -224,13 +224,29 @@ input{
 }
 
 .quiz-view-questions {
-    padding-left: 30px;
+    padding-top: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
     border: 2px solid #774936;
     background-color: #cb997e;
     color: #ffedd8;
     border-radius: 10px;
 }
 
+.return-back {
+    display: inline-block;
+    background-color: #b07d62;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+}
+
+.return-back:hover {
+	background-color: #ffedd8;
+    color: #774936;
+    border: 2px solid #774936;
+}
 
 /*
  * Pagination for quiz list
