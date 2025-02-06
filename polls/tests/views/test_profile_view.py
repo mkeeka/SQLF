@@ -5,6 +5,8 @@ from polls.models import User
 
 class ProfileViewTest(TestCase):
 
+    fixtures = ['polls/tests/fixtures/default_users.json']
+
     def setUp(self):
         self.user = User.objects.get(username='johndoe')
         self.url = reverse('editProfile')
@@ -15,11 +17,9 @@ class ProfileViewTest(TestCase):
             'email': 'johndoe1@example.org',
         }
 
-    fixtures = ['polls/tests/fixtures/default_users.json']
-
     def test_profile_url(self):
         self.assertEqual(self.url, '/profile/')
-        
+
     def test_get_profile(self):
         self.client.force_login(self.user)
         response = self.client.get(self.url)

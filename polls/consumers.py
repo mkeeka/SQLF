@@ -71,7 +71,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         
         # Leave the room group
         if self.user_type == "student":
-            ChatConsumer.user[self.group_name].remove(self.username)
+            try:
+                ChatConsumer.user[self.group_name].remove(self.username)
+            except ValueError:
+                pass
 
         await self.channel_layer.group_discard(
             self.group_name,

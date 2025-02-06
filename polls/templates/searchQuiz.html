@@ -5,7 +5,7 @@
     <h2>Search Quizzes</h2>
     <form id="search-quiz-form" method="GET" action="{% url 'searchQuizzes' %}">
         <input type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
-        <button type="submit">Search</button>
+        <button class="form-button" type="submit">Search</button>
     </form>
     {% if page_object %}
         <h3>Results:</h3>
