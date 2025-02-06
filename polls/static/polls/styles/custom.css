@@ -13,65 +13,8 @@ h1 {
     padding: 30px;
 }
 
-.dropdown-menu {
-    margin-top: 5px !important;
-    background-color: #774936;
-}
 
-
-.dropdown-item {
-    color: #ffedd8;
-}
-
-.dropdown-item:hover {
-    background-color: #ffedd8;
-    color: #774936;
-}
-
-.card-text {
-    color: #ffedd8;
-    font-size: clamp(10px, 5vw, 13px); /* Resizes the text dynamically */
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-    
-}
-
-.form-heading {
-    margin-bottom: 30px;
-    margin-top: -30px;
-}
-
-.form-container {
-    display: grid;
-    place-items: center;
-    background-color: #ffedd8;
-    padding-top: -30px;
-    box-sizing: border-box;
-    align-items: center;
-}
-
-.login-signup-form {
-    width: 90%;
-    margin-top: -50px;
-    max-width: 750px;
-    background-color: #774936;
-	color: #ffedd8;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.authentication-form {
-    width: 90%;
-    margin-top: -50px;
-    max-width: 750px;
-    background-color: #774936;
-	color: #ffedd8;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-}
-
+/* What are these even a apart of??*/
 .top-strip {
     display: flex;
     justify-content: center; 
@@ -88,29 +31,25 @@ h1 {
 }
 
 
-.search-quiz-div, 
-.quiz-controller-div{
-    margin: 10px;
+/*
+ * Forms
+ */
+
+.form-heading {
+    margin-bottom: 30px;
+    margin-top: -30px;
 }
 
-textarea,
-input{
-    padding: 0px;
-    margin: 0px;
+.form-container {
+    display: grid;
+    place-items: center;
+    background-color: #ffedd8;
+    padding-top: -30px;
+    box-sizing: border-box;
+    align-items: center;
 }
 
-
-#search-quiz-form{
-    width: 100%;
-    max-width: 300px;
-    background-color: #774936;
-	color: #ffedd8;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.form-button {
+.form-button {  /* Button for any form */
     background: #b07d62;
     color: #ffedd8;
     padding: 10px 20px;
@@ -130,15 +69,71 @@ input{
     color: #774936;
 }
 
-p {
+.login-signup-form {  /* Form for login and signup*/
+    width: 90%;
+    margin-top: -50px;
+    max-width: 750px;
+    background-color: #774936;
+	color: #ffedd8;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+p {     /* Login/signup link*/
     margin-top: 10px;
 }
 
-a {
+a {     /* Colour for login/signup link*/
     color: #007bff;
     text-decoration: none;
 }
 
+.form-text {   /* Text underneath making/changing password in forms */
+    color: #ffedd8;
+}
+
+.authentication-form {  /* Form for editing password/profile */
+    width: 90%;
+    margin-top: -50px;
+    max-width: 750px;
+    background-color: #774936;
+	color: #ffedd8;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+/*
+ * Search quiz form
+ */
+
+.search-quiz-div, 
+.quiz-controller-div{
+    margin: 10px;
+}
+
+textarea,
+input{
+    padding: 0px;
+    margin: 0px;
+}
+
+#search-quiz-form{
+    width: 100%;
+    max-width: 300px;
+    background-color: #774936;
+	color: #ffedd8;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+/*
+ * List of quizzes
+ */
 
 .quiz-grid {
     display: grid;
@@ -162,8 +157,15 @@ a {
     margin: 0 auto; /* Centers the grid */
 }
 
+.quiz-card-text {  
+    color: #ffedd8;
+    font-size: clamp(10px, 5vw, 13px); /* Resizes the text dynamically */
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    flex-grow: 1;
+}
 
-.quiz-card .card-text {
+.quiz-card {
     flex-grow: 1;
 }
 
@@ -191,50 +193,40 @@ a {
     
 }
 
-.nav-link:hover {
-    background-color: #ffedd8;
-    color: #774936 !important;
-    padding-bottom: 18px !important;
-    border-width: 1px;
-    border-style: solid;
-    border-color: #774936;
-}
 
-.form-text {
+/*
+ * Pagination for quiz list
+ */ 
+
+ .pagination {
+    justify-content: center !important;
+    width: 200px !important;
+    margin: 0 auto;
+    align-self: center;
+  }
+  
+  .page-item, .page-link {
+      
+    background: #774936;
     color: #ffedd8;
-}
+    border-color: #ffedd8;
+    border-radius: 6px;
+  }
+  
+  .page-item:hover, .page-link:hover {
+    background-color: #ffedd8;
+    color: #774936;
+    border-color: #774936;
+  }
 
-.nav-link {
-    font-size: 20px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    padding-right: 15px;
-    padding-left: 15px;
-}
-
-#user-account-dropdown {
-    margin-top: 0px !important;
-    padding-top: 20px;
-    padding-right: 20px;
-    padding-left: 20px;
-}
+  
+/*
+ * Navbar
+ */
 
 .container-fluid {
     padding-right: 0;
     height: 70px;
-}
-
-
-
-.nav-item {
-    width: 60px;
-    margin-top: 0px; 
-}
-
-.nav-link,
-.navbar-brand,
-.navbar-toggler {
-    color: #ffedd8 !important;
 }
 
 .navbar-nav {
@@ -248,6 +240,59 @@ a {
     padding-bottom: 0;
 }
 
+.nav-link {
+    font-size: 20px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    padding-right: 15px;
+    padding-left: 15px;
+    color: #ffedd8 !important;
+}
+
+.nav-link:hover {
+    background-color: #ffedd8;
+    color: #774936 !important;
+    padding-bottom: 18px !important;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #774936;
+}
+
+.nav-item {
+    width: 60px;
+    margin-top: 0px; 
+}
+
+.navbar-brand,  /* Top left icon */
+.navbar-toggler {
+    color: #ffedd8 !important;
+}
+
+#user-account-dropdown {    /* Top right setting button */
+    margin-top: 0px !important;
+    padding-top: 20px;
+    padding-right: 20px;
+    padding-left: 20px;
+}
+
+.dropdown-menu {
+    margin-top: 5px !important;
+    background-color: #774936;
+}
+
+.dropdown-item {
+    color: #ffedd8;
+}
+
+.dropdown-item:hover {
+    background-color: #ffedd8;
+    color: #774936;
+}
+
+
+/* 
+ * Join Poll card at base home page
+ */
 
 #hostNameSubmit {
     background-color: #b07d62;
@@ -286,26 +331,4 @@ a {
 }
 
 
-/*
- * Pagination
- */ 
-.pagination {
-  justify-content: center !important;
-  width: 200px !important;
-  margin: 0 auto;
-  align-self: center;
-}
 
-.page-item, .page-link {
-    
-  background: #774936;
-  color: #ffedd8;
-  border-color: #ffedd8;
-  border-radius: 6px;
-}
-
-.page-item:hover, .page-link:hover {
-  background-color: #ffedd8;
-  color: #774936;
-  border-color: #774936;
-}
