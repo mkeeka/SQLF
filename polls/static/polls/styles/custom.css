@@ -187,10 +187,48 @@ input{
     color: #774936;
 }
 
-.quiz-view {
-    /* width: 90%; */
+
+/*
+ * Viewing quiz page
+ */
+
+.quiz-view { 
     padding: 20px;
-    
+    color: #ffedd8;
+}
+
+.quiz-view-title {
+    font-size: 50px;
+    background-color: #774936;
+    border-radius: 10px;
+    padding: 20px;
+    color: #ffedd8;
+    text-align: left;
+    text-decoration: underline;
+    max-width: flex;
+}
+
+.quiz-view-description {
+    padding-top: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    text-align: left;
+    border-radius: 10px;
+    max-width: 700px;
+    font-size: 18px;
+}
+
+.quiz-view-create{
+    text-align: right;
+    font-size: 15px;
+}
+
+.quiz-view-questions {
+    padding-left: 30px;
+    border: 2px solid #774936;
+    background-color: #cb997e;
+    color: #ffedd8;
+    border-radius: 10px;
 }
 
 
@@ -219,7 +257,7 @@ input{
     border-color: #774936;
   }
 
-  
+
 /*
  * Navbar
  */
