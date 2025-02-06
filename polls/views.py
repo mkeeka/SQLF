@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
@@ -58,6 +59,7 @@ class SignupView(LoginProhibitedMixin, FormView):
     
     def form_valid(self, form):
         user = form.save()
+        messages.success(self.request, f"Account created for {user.username}")
         login(self.request, user)
         return super().form_valid(form)
 
@@ -70,6 +72,7 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         form.save()
+        messages.success(self.request, "Password changed successfully")
         return super().form_valid(form)
 
     def get_form_kwargs(self):
@@ -83,12 +86,15 @@ class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
-        messages = [
-            {"text": "Log in to start quiz", "link": "/login/"},
-            {"text": "Create a new quiz", "link": "/"},
-            {"text": "Join a quiz now", "link": "/home/"},
-        ]
-        return render(request, self.template_name, {'Role': User.Role, 'messages': messages})
+        if request.user.is_authenticated:
+            messages = []
+        else:
+            messages = [
+                {"text": "Log in to start quiz", "link": "/login/"},
+                {"text": "Create a new quiz", "link": "/"},
+                {"text": "Join a quiz now", "link": "/home/"},
+            ]
+        return render(request, self.template_name, {'Role': User.Role, 'labels': messages})
 
 
 class HistoryView(LoginRequiredMixin, View):
