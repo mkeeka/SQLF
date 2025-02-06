@@ -8,6 +8,51 @@ user_fixtures = [
     {'username': 'janedoe', 'email': 'jane.doe@example.org', 'first_name': 'Jane', 'last_name': 'Doe', 'role': User.Role.TEACHER},
 ]
 
+quiz_fixtures = [
+    {
+        "title": "Introduction to Python",
+        "description": "A beginner-friendly quiz on Python basics.",
+        "questions": [
+            {"text": "What is the output of print(2 * 3)?", "options": ["5", "6", "8", "None"], "correct": 2},
+            {"text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "correct": 3},
+            {"text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "correct": 2},
+            {"text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "correct": 2},
+            {"text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "correct": 1},
+        ]
+    },
+    {
+        "title": "Data Structures",
+        "description": "A quiz covering key data structures like arrays, linked lists, and trees.",
+        "questions": [
+            {"text": "Which data structure follows FIFO?", "options": ["Stack", "Queue", "Heap", "Tree"], "correct": 2},
+            {"text": "What is the time complexity of inserting an element in a binary search tree?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "correct": 2},
+            {"text": "Which of these is not a linear data structure?", "options": ["Array", "Stack", "Graph", "Queue"], "correct": 3},
+            {"text": "Which data structure is best for implementing recursion?", "options": ["Queue", "Stack", "Array", "Tree"], "correct": 2},
+            {"text": "What is the worst-case time complexity of quicksort?", "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "correct": 3},
+            {"text": "What data structure is commonly used for priority queues?", "options": ["Heap", "Stack", "Linked List", "Queue"], "correct": 1},
+            {"text": "Which searching algorithm is best for sorted lists?", "options": ["Linear Search", "Binary Search", "BFS", "DFS"], "correct": 2},
+            {"text": "Which of the following data structures can be used to implement a LRU Cache?", "options": ["HashMap + Linked List", "Array", "Stack", "Queue"], "correct": 1},
+            {"text": "Which operation has O(1) time complexity in a hash table?", "options": ["Insertion", "Search", "Deletion", "All of the above"], "correct": 4},
+            {"text": "Which of these operations is the slowest in an unsorted array?", "options": ["Access", "Search", "Insert", "Delete"], "correct": 2},
+        ]
+    },
+    {
+        "title": "Machine Learning Basics",
+        "description": "An introduction to fundamental ML concepts and algorithms.",
+        "questions": [
+            {"text": "Which algorithm is used for classification?", "options": ["K-Means", "KNN", "PCA", "SVM"], "correct": 4},
+            {"text": "What does a loss function do in ML?", "options": ["Measures accuracy", "Minimizes error", "Creates features", "Splits data"], "correct": 2},
+            {"text": "Which type of learning is used in reinforcement learning?", "options": ["Supervised", "Unsupervised", "Semi-supervised", "Reward-based"], "correct": 4},
+            {"text": "Which activation function is commonly used in neural networks?", "options": ["ReLU", "Sigmoid", "Tanh", "All of the above"], "correct": 4},
+            {"text": "What is overfitting in machine learning?", "options": ["High bias", "Low variance", "Model memorizing data", "Model performing well on test data"], "correct": 3},
+            {"text": "Which algorithm is best suited for dimensionality reduction?", "options": ["SVM", "PCA", "Random Forest", "Naive Bayes"], "correct": 2},
+            {"text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "correct": 3},
+            {"text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "correct": 2},
+        ]
+    }
+]
+
+
 class Command(BaseCommand):
     """Build automation command to seed the database."""
 
@@ -47,7 +92,7 @@ class Command(BaseCommand):
         email = create_email(first_name, last_name)
         username = create_username(first_name, last_name)
         role = User.Role.STUDENT
-        if randint(0,29) == 0:
+        if randint(0, 29) == 0:
             role = User.Role.TEACHER
         self.try_create_user({'username': username, 'email': email, 'first_name': first_name, 'last_name': last_name, 'role': role})
 
@@ -68,6 +113,7 @@ class Command(BaseCommand):
         )
 
     def generate_quizzes(self):
+        self.generate_quiz_fixtures()
         quiz_count = Quiz.objects.count()
         while quiz_count < self.QUIZ_COUNT:
             print(f"Seeding quiz {quiz_count}/{self.QUIZ_COUNT}", end='\r')
@@ -75,17 +121,40 @@ class Command(BaseCommand):
             quiz_count = Quiz.objects.count()
         print("Quiz seeding complete.      ")
 
+    def generate_quiz_fixtures(self):
+        teacher = self.users.filter(role=User.Role.TEACHER).first()
+        if teacher:
+            for data in quiz_fixtures:
+                quiz = Quiz.objects.create(
+                    title=data['title'],
+                    description=data['description'],
+                    created_by=teacher,
+                    created_at=self.faker.date_time_this_year(),
+                )
+                self.create_questions(quiz, data["questions"])
+
     def generate_quiz(self):
-        Quiz.objects.create(
+        quiz = Quiz.objects.create(
             title=self.faker.sentence(),
             description=self.faker.text(),
             created_by=choice(self.users.filter(role=User.Role.TEACHER)),
             created_at=self.faker.date_time_this_year(),
         )
-        self.generate_questions()
+        self.generate_questions(quiz)
 
-    def generate_questions(self):
-        quiz = Quiz.objects.last()
+    def create_questions(self, quiz, questions):
+        for q in questions:
+            Question.objects.create(
+                quiz=quiz,
+                text=q["text"],
+                option_1=q["options"][0],
+                option_2=q["options"][1],
+                option_3=q["options"][2],
+                option_4=q["options"][3],
+                correct_option=q["correct"],
+            )
+
+    def generate_questions(self, quiz):
         for _ in range(5):
             Question.objects.create(
                 quiz=quiz,
