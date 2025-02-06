@@ -126,7 +126,7 @@ class SearchQuizzes(LoginRequiredMixin, View):
 
         query = request.GET.get('quizSearch', '')
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
-        INVOICES_PER_PAGE = 15
+        INVOICES_PER_PAGE = 18
         paginator = Paginator(quizzes, INVOICES_PER_PAGE)
         page_number = request.GET.get('page')
         page_object = paginator.get_page(page_number)

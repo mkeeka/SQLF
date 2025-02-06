@@ -1,6 +1,7 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
+<div class="quiz-view">
     <h2>{{ quiz.title }}</h2>
     <p><strong>Description:</strong> {{ quiz.description }}</p>
     <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
@@ -16,9 +17,10 @@
                     <li>2. {{ question.option_2 }}</li>
                     <li>3. {{ question.option_3 }}</li>
                     <li>4. {{ question.option_4 }}</li>
-                    <li>Correct Answer: {{ question.correct_option }}</li> -->
+                    <li>Correct Answer: {{ question.correct_option }}</li> 
                 </ul>
             </li>
         {% endfor %}
     </ul>
+</div>
 {% endblock %}
