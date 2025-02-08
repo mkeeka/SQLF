@@ -73,27 +73,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
-        
-        # Leave the room group
-        if self.user_type == "student":
-            ChatConsumer.user[self.group_name].remove(self.username)
+        if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
+            # Leave the room group
+            if self.user_type == "student":
+                ChatConsumer.user[self.group_name].remove(self.username)
 
-        await self.channel_layer.group_discard(
-            self.group_name,
-            self.channel_name
-        )
+            await self.channel_layer.group_discard(
+                self.group_name,
+                self.channel_name
+            )
 
-        await self.channel_layer.group_send(
-            self.group_name,
-            {
-                'type': 'studentUpdateMessage'
-            }
-        )
-        if self.user_type == 'teacher':
-            try:
-                authorisedHosts.remove(self.host_name)
-            except Exception as e:
-                pass
+            await self.channel_layer.group_send(
+                self.group_name,
+                {
+                    'type': 'studentUpdateMessage'
+                }
+            )
+            if self.user_type == 'teacher':
+                try:
+                    authorisedHosts.remove(self.host_name)
+                except Exception as e:
+                    pass
 
         
 
