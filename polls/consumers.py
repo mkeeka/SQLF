@@ -31,6 +31,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 ChatConsumer.user[self.group_name].append(self.username)
             else:
                 ChatConsumer.user[self.group_name] = [self.username]
+        
+        elif self.user_type == "teacher":
+            self.username = self.scope["user"].username
+
         else:
             ChatConsumer.user[self.group_name] = []
 
@@ -102,12 +106,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         message = text_data_json['message']
+        sender = self.username
+        formattedMessage = f"{sender}: {message}"
 
         if message_type == "question":
             # Save the question to the database
             question = await sync_to_async(Messages.objects.create)(
                 host_name=self.host_name,
-                text=message,
+                text=formattedMessage,
                 isLatex=text_data_json.get('isLatex', False)
             )
         elif message_type == "response":
@@ -116,7 +122,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if latest_question:
                 await sync_to_async(MessageResponse.objects.create)(
                     question=latest_question,
-                    text=message
+                    text=formattedMessage,
                 )
 
         # Broadcast the message to the room group
@@ -125,7 +131,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             {
                 'type': 'quizMessage',
                 'message_type': message_type,
-                'message': message,
+                'message': formattedMessage,
                 'isLatex': text_data_json.get('isLatex', False)
             }
         )
