@@ -120,7 +120,7 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')
-
+    
 
 class SearchQuizzes(LoginRequiredMixin, View):
     template_name = 'searchQuiz.html'

@@ -5,7 +5,7 @@
 
     <!-- Display past questions -->
     <h3>Questions</h3>
-    <div id="questionLog" cols="100" rows="10"></div>
+    <div id="questionLog"></div>
 
     <!-- Input for students to send answers -->
     <h3>Your Answer</h3>
@@ -21,23 +21,16 @@
 
     <!-- Display all student responses -->
     <h3>Responses</h3>
-    <div id="responseLog" cols="100" rows="10"></div>
+    <div id="responseLog"></div>
+
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
-        const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
         let quizSocket = null;
+        const userIsLoggedIn = {{ user.is_authenticated|lower }};  // Django boolean to JS boolean
 
-        (function initializeWebSocket() {
-            try{
-                quizSocket = new WebSocket(
-                'ws://' + window.location.host + '/ws/polls/' + hostName + '/'
-            );
-            } catch (e){
-                console.error("Error: ", e);
-                window.location.pathname = '/home/';
-                return; 
-            }
+        function initializeWebSocket() {
+            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
 
             quizSocket.onopen = function () {
                 console.log("WebSocket connected successfully");
@@ -47,85 +40,41 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
 
-                if (data.type === "pastData") {
-                    data.data.forEach(item => {
-                        latexHelper(item, questionLog);
-                        item.responses.forEach(response => {
-                            latexHelper(response, responseLog);
-                        });
-                    });
-                }
                 if (data.type === "question") {
-                    latexHelper(data, questionLog);
+                    document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
                 }
-                if (data.type === "response") {
-                    latexHelper(data, responseLog);
-                }
-            };
 
-            quizSocket.onerror = function (error) {
-                console.error("WebSocket error: ", error);
+                if (data.type === "response") {
+                    document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
+                }
+
+                if (data.type === "guestStatus") {
+                    if (!data.allow_guests && !userIsLoggedIn) {
+                        alert("Guest access has been disabled. Redirecting to home page...");
+                        window.location.href = "/home/";  // Redirect guests to home page
+                    }
+                }
             };
 
             quizSocket.onclose = function () {
                 console.warn('WebSocket closed unexpectedly, attempting to reconnect...');
-                setTimeout(initializeWebSocket, 3000);  // Auto-reconnect after 3 seconds
+                setTimeout(initializeWebSocket, 3000);
             };
-
-            document.querySelector('#sendAnswer').onclick = function () {
-                const answerInput = document.querySelector('#answerInput');
-                const answer = answerInput.value.trim();
-
-                if (!quizSocket || quizSocket.readyState !== WebSocket.OPEN) {
-                    console.error("WebSocket is not open. Cannot send message.");
-                    return;
-                }
-
-                if (answer) {
-                    quizSocket.send(JSON.stringify({
-                        "type": "response",
-                        "message": answer,
-                        "isLatex": document.querySelector('#latex').checked
-                    }));
-                    answerInput.value = ''; 
-                }
-            };
-        })();
-
-        
-
-        (function setUpListeners(){
-            document.querySelector("#latex").addEventListener("change", textMode);
-            document.querySelector("#normalText").addEventListener("change", textMode);
-        })();
-
-        function textMode(){
-            const answerInput = document.querySelector("#answerInput");
-            const isLatex = document.querySelector("#latex").checked;
-
-            if (isLatex){
-                answerInput.placeholder = "Type your LaTeX answer here";
-                answerInput.dataset.mode = "latex";
-            }else{
-                answerInput.placeholder = "Type your answer here";
-                answerInput.dataset.mode = "text";
-            }
         }
 
-        function latexHelper(item, log){
-            if (item.isLatex){
-                item.message = item.message.replace(/\\\\/g,'\\');
-                const latexCont = document.createElement("div");
-                latexCont.innerHTML = `\\(${item.message}\\)`;
-                log.appendChild(latexCont);
+        initializeWebSocket();
 
-                MathJax.typesetPromise([latexCont]).catch((err) => console.error("MathJax error:", err));
-            }else{
-                const textCont = document.createElement("div");
-                textCont.innerText = item.message;
-                log.appendChild(textCont);
+        document.querySelector('#sendAnswer').onclick = function () {
+            const answerInput = document.querySelector('#answerInput').value.trim();
+            if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "response",
+                    "message": answerInput,
+                    "isLatex": document.querySelector('#latex').checked
+                }));
+                document.querySelector('#answerInput').value = '';
             }
-        }
+        };
     </script>
 
 {% endblock %}
