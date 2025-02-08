@@ -11,21 +11,26 @@ class ChatConsumer(AsyncWebsocketConsumer):
         from polls.models import Messages, MessageResponse
 
         queryParam = parse_qs(self.scope['query_string'].decode())
-        self.user_type = queryParam.get("type",["student"])[0]
+        self.user_type = queryParam.get("type", ["student"])[0]
 
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
 
-        ##adds students to active students
+        #Adds students to active students
         self.username = ""
         if self.user_type == "student":
-            self.username = 'guest' + str(ChatConsumer.guestCounter)
-            ChatConsumer.guestCounter = ChatConsumer.guestCounter + 1
+            #Logged in
+            if self.scope["user"].is_authenticated:
+                self.username = self.scope["user"].username  
+            #Guest
+            else:
+                self.username = 'guest' + str(ChatConsumer.guestCounter)
+                ChatConsumer.guestCounter += 1
+            
             if self.group_name in ChatConsumer.user:
                 ChatConsumer.user[self.group_name].append(self.username)
             else:
-                ChatConsumer.user[self.group_name] = []
-                ChatConsumer.user[self.group_name].append(self.username)
+                ChatConsumer.user[self.group_name] = [self.username]
         else:
             ChatConsumer.user[self.group_name] = []
 
@@ -54,10 +59,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({
                 'type': 'response',
                 'message': response.text,
-                'isLatex': response.isLatex,
                 'created_at': str(response.created_at)
             }))
-            
+
+        # Update active student list
         await self.channel_layer.group_send(
             self.group_name,
             {
@@ -71,10 +76,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         
         # Leave the room group
         if self.user_type == "student":
-            try:
-                ChatConsumer.user[self.group_name].remove(self.username)
-            except ValueError:
-                pass
+            ChatConsumer.user[self.group_name].remove(self.username)
 
         await self.channel_layer.group_discard(
             self.group_name,
@@ -106,7 +108,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             question = await sync_to_async(Messages.objects.create)(
                 host_name=self.host_name,
                 text=message,
-                isLatex=text_data_json['isLatex']
+                isLatex=text_data_json.get('isLatex', False)
             )
         elif message_type == "response":
             # Find the latest question to associate the response with
@@ -114,8 +116,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if latest_question:
                 await sync_to_async(MessageResponse.objects.create)(
                     question=latest_question,
-                    text=message,
-                    isLatex=text_data_json['isLatex']
+                    text=message
                 )
 
         # Broadcast the message to the room group
@@ -124,8 +125,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             {
                 'type': 'quizMessage',
                 'message_type': message_type,
-                'isLatex': text_data_json['isLatex'],
-                'message': message
+                'message': message,
+                'isLatex': text_data_json.get('isLatex', False)
             }
         )
 
@@ -134,7 +135,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
             'message': event['message'],
-            'isLatex': event['isLatex']
+            'isLatex': event.get('isLatex', False)
         }))
 
     async def studentUpdateMessage(self, event):
