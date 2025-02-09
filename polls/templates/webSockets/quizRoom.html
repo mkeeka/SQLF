@@ -27,7 +27,7 @@
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;
-        const userIsLoggedIn = {{ user.is_authenticated|lower }};  // Django boolean to JS boolean
+        const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 
         function initializeWebSocket() {
             quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
