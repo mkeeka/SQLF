@@ -42,13 +42,14 @@
 
                 if (data.type === "question") {
                     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                }
-
-                if (data.type === "response") {
+                } 
+                else if (data.type === "response") {  // **Fixed elif to else if**
                     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                }
-
-                if (data.type === "guestStatus") {
+                } 
+                else if (data.type === 'redirect') {  // Handle redirect
+                    window.location.href = data.url;  // Redirect to home page
+                } 
+                else if (data.type === "guestStatus") {
                     if (!data.allow_guests && !userIsLoggedIn) {
                         alert("Guest access has been disabled. Redirecting to home page...");
                         window.location.href = "/home/";  // Redirect guests to home page

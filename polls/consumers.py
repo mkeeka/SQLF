@@ -25,9 +25,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
             else:
                 # Check if guests are allowed
                 if not ChatConsumer.allow_guests:
+                    # **Send redirect instruction before closing**
+                    await self.accept()  # Accept connection so we can send a message
+                    await self.send(text_data=json.dumps({
+                        'type': 'redirect',
+                        'url': '/home/'  # Redirect to home page
+                    }))
                     await self.close()
-                    return
-                
+                    return  # Stop further execution
+
                 self.username = 'guest' + str(ChatConsumer.guestCounter)
                 ChatConsumer.guestCounter += 1
 
@@ -44,7 +50,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
-        await self.accept()
+        await self.accept()  # Ensure connection is accepted before sending messages
 
         # Send guest permission status
         await self.send(text_data=json.dumps({
@@ -74,6 +80,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # Update active students
         await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
+
     async def disconnect(self, close_code):
         if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
             if self.user_type == "student":
@@ -81,6 +88,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
+
 
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse
@@ -94,7 +102,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'allow_guests': ChatConsumer.allow_guests
             })
             return
-
+        
         message = text_data_json['message']
         sender = self.username
         formattedMessage = f"{sender}: {message}"
@@ -120,6 +128,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'isLatex': text_data_json.get('isLatex', False)
         })
 
+
     async def quizMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
@@ -127,11 +136,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'isLatex': event.get('isLatex', False)
         }))
 
+
     async def studentUpdateMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'studentUpdate',
             'map': ChatConsumer.user.get(self.group_name, [])
         }))
+
 
     async def guestStatusMessage(self, event):
         await self.send(text_data=json.dumps({
