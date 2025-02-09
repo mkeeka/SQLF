@@ -4,9 +4,13 @@
 	<div class="quiz-controller-div">
 		<h1>Quiz Controller</h1>
 
-		<!-- Button to toggle guest access -->
+		<!-- Toggle guest access -->
 		<button id="toggleGuests">Toggle Guest Access</button>
 		<p id="guestStatus">Guest Access: Enabled</p>
+        <!-- Clear questions -->
+        <button id="clearQuestions" type="button">Clear All Questions</button>
+        <!-- Clear student responses -->
+        <button id="clearResponses" type="button">Clear All Responses</button>
 
 		<!-- Input for the teacher to type a question -->
 		<h3>Ask a Question</h3>
@@ -68,6 +72,14 @@
                     allowGuests = data.allow_guests;
                     document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
                 }
+
+                if (data.type === "clearQuestions") {
+                    document.querySelector("#questionLog").innerHTML = "";
+                }
+                
+                if (data.type === "clearResponses") {
+                    document.querySelector("#responseLog").innerHTML = "";
+                }
             };
 
             quizSocket.onclose = function() {
@@ -97,6 +109,18 @@
                 "allow_guests": allowGuests
             }));
             document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
+        });
+
+        document.querySelector("#clearQuestions").addEventListener("click", function() {
+            if (confirm("Are you sure you want to delete all questions?")) {
+                quizSocket.send(JSON.stringify({ "type": "clearQuestions" }));
+            }
+        });
+
+        document.querySelector("#clearResponses").addEventListener("click", function() {
+            if (confirm("Are you sure you want to delete all responses?")) {
+                quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
+            }
         });
     </script>
 {% endblock %}

@@ -103,6 +103,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
             return
         
+        # Handle clearing questions
+        if message_type == "clearQuestions":
+            await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
+            await self.channel_layer.group_send(self.group_name, {
+                "type": "clearQuestionsMessage"
+            })
+            return  
+
+        # Handle clearing responses
+        if message_type == "clearResponses":
+            await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
+            await self.channel_layer.group_send(self.group_name, {
+                "type": "clearResponsesMessage"
+            })
+            return 
+        
         message = text_data_json['message']
         sender = self.username
         formattedMessage = f"{sender}: {message}"
@@ -149,3 +165,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type': 'guestStatus',
             'allow_guests': event['allow_guests']
         }))
+
+    async def clearQuestionsMessage(self, event):
+        await self.send(text_data=json.dumps({
+            "type": "clearQuestions"
+        }))
+
+    async def clearResponsesMessage(self, event):
+        await self.send(text_data=json.dumps({
+            "type": "clearResponses"
+        }))
+
