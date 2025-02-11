@@ -36,11 +36,11 @@
             {% include "partials/__pagination_navbar.html" with page_object=page_object %}
         {% elif view_mode == "slide" %}
             <h3>Slide View (Slide {{ slide_number }} of {{ total_slides }})</h3>
-            <div class="quiz_slide">
+            <div class="quiz-grid">
                 {% for quiz in page_object %}
-                <div class="info_cont">
-                    <h3 class="quiz_title">{{ quiz.title }}</h3>
-                    <p class="quiz_text">{{ quiz.description }}</p>
+                <div class="quiz-card">
+                    <h3 class="quiz-card-title">{{ quiz.title }}</h3>
+                    <p class="quiz-card-text">{{ quiz.description }}</p>
                     <div>
                         <a href="{% url 'quizDetails' quiz.id %}" class="btn">View</a>
                     </div>
