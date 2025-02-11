@@ -54,8 +54,8 @@ def logout_view(request):
 class SignupView(LoginProhibitedMixin, FormView):
     form_class = PollMonkeyUserCreationForm
     template_name = 'signup.html'
-    redirect_url = "/login/"
-    success_url = reverse_lazy('login')
+    redirect_url = "/home/"
+    success_url = reverse_lazy('home')
     
     def form_valid(self, form):
         user = form.save()
@@ -120,7 +120,7 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else: 
         return redirect('login')
-
+    
 
 class SearchQuizzes(LoginRequiredMixin, View):
     template_name = 'searchQuiz.html'
