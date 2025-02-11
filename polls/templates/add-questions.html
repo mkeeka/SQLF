@@ -1,0 +1,14 @@
+{% extends 'partials/base_content.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h2>Add Questions to "{{ quiz.title }}"</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ question_form|crispy }}
+    <button type="submit">Add Question</button>
+</form>
+
+<a href="{% url 'searchQuizzes' %}">Back to quizzes list</a>
+{% endblock %}

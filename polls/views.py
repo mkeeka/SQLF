@@ -10,6 +10,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
 from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm
+from polls.forms.QuizCreationForms import QuestionForm, QuizForm
 from polls.models import Quiz, User, Question
 import json
 
@@ -174,3 +175,31 @@ class ProfileView(LoginRequiredMixin, UpdateView):
             "email": user.email
         }
 
+
+def create_quiz(request):
+    if request.method == 'POST':
+        quiz_form = QuizForm(request.POST)
+        if quiz_form.is_valid():
+            quiz = quiz_form.save(commit=False)
+            quiz.created_by = request.user
+            quiz.save()
+            return redirect('add_questions', quiz_id=quiz.id)
+    else:
+        quiz_form = QuizForm()
+    
+    return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
+
+
+def add_questions(request, quiz_id):
+    quiz = Quiz.objects.get(id=quiz_id)
+    if request.method == 'POST':
+        question_form = QuestionForm(request.POST)
+        if question_form.is_valid():
+            question = question_form.save(commit=False)
+            question.quiz = quiz
+            question.save()
+            return redirect('add_questions', quiz_id=quiz.id)
+    else:
+        question_form = QuestionForm(initial={'quiz': quiz})
+    
+    return render(request, 'add-questions.html', {'question_form': question_form, 'quiz': quiz})

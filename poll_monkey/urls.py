@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 
 from django.shortcuts import redirect
-from polls.views import CustomLoginView, SearchQuizzes, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, logout_view, quizRoom, quizController
+from polls.views import CustomLoginView, SearchQuizzes, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, logout_view, quizRoom, quizController, create_quiz, add_questions
 from django.urls import path
 
 
@@ -34,5 +34,7 @@ urlpatterns = [
     path('search/', SearchQuizzes.as_view(), name='searchQuizzes'),
     path('search/<int:quiz_id>/', ViewQuiz.as_view(), name='quizDetails'),
     path('profile/', ProfileView.as_view(), name='editProfile'),
-    path('password/', PasswordChangeView.as_view(), name='changePassword')
+    path('password/', PasswordChangeView.as_view(), name='changePassword'),
+    path('create/', create_quiz, name='create_quiz'),
+    path('quiz/<int:quiz_id>/add_questions/', add_questions, name='add_questions'),
 ]
