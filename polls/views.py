@@ -54,8 +54,8 @@ def logout_view(request):
 class SignupView(LoginProhibitedMixin, FormView):
     form_class = PollMonkeyUserCreationForm
     template_name = 'signup.html'
-    redirect_url = "/login/"
-    success_url = reverse_lazy('login')
+    redirect_url = "/home/"
+    success_url = reverse_lazy('home')
     
     def form_valid(self, form):
         user = form.save()
