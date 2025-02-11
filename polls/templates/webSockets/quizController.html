@@ -12,7 +12,7 @@
         <!-- Clear student responses -->
         <button id="clearResponses" type="button">Clear All Responses</button>
 
-		<!-- Input for the teacher to type a question -->
+		<!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
 		<label>
 			<input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
@@ -22,8 +22,16 @@
 		</label>
 		<br>
 		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
-		<button id="sendQuestion" type="button">Send Question</button>
+		<button id="sendQuestion" type="button">Send Question</button> -->
 
+        <h2 id="question">Question</h2>
+        <br>
+        <h2>Answers</h2>
+        <div id="radioAnswers"></div>
+        <br>
+        <button id="PrevQuestion" type="button">Prev></button>
+        <button id="NextQuestion" type="button">Next</button>
+        <br>
 		<!-- Display log of all questions -->
 		<h3>Questions Sent</h3>
 		<div id="questionLog"></div>
@@ -54,6 +62,14 @@
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
                 console.log(data);
+                
+                if(data.type === "qANDa"){
+                    document.getElementById('question').textContent = data.qData;
+                    const answers = data.aData;
+                    answers.forEach(a => {
+                        document.getElementById('radioAnswers').innerHTML += `<input type=radio id=${a}>${a}<br>`;
+                    });
+                }
 
                 if (data.type === "question") {
                     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
@@ -90,15 +106,33 @@
 
         createWebSocket();
 
-        document.querySelector('#sendQuestion').onclick = function () {
-            const questionInput = document.querySelector('#questionInput').value.trim();
-            if (questionInput && quizSocket.readyState === WebSocket.OPEN) {
+        // document.querySelector('#sendQuestion').onclick = function () {
+        //     const questionInput = document.querySelector('#questionInput').value.trim();
+        //     if (questionInput && quizSocket.readyState === WebSocket.OPEN) {
+        //         quizSocket.send(JSON.stringify({
+        //             "type": "question",
+        //             "message": questionInput,
+        //             "isLatex": document.querySelector("#latex").checked
+        //         }));
+        //         document.querySelector('#questionInput').value = '';
+        //     }
+        // };
+
+        document.querySelector('#NextQuestion').onclick = function () {
+            document.getElementById('radioAnswers').innerHTML = "";
+            if (quizSocket.readyState === WebSocket.OPEN) {
                 quizSocket.send(JSON.stringify({
-                    "type": "question",
-                    "message": questionInput,
-                    "isLatex": document.querySelector("#latex").checked
+                    "type": "nextQuestion",
                 }));
-                document.querySelector('#questionInput').value = '';
+            }
+        };
+
+        document.querySelector('#PrevQuestion').onclick = function () {
+            document.getElementById('radioAnswers').innerHTML = "";
+            if (quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "prevQuestion",
+                }));
             }
         };
 
