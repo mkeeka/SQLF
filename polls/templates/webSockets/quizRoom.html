@@ -43,16 +43,22 @@
                 if (data.type === "question") {
                     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
                 } 
-                else if (data.type === "response") {  // **Fixed elif to else if**
+                else if (data.type === "response") { 
                     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
                 } 
-                else if (data.type === 'redirect') {  // Handle redirect
-                    window.location.href = data.url;  // Redirect to home page
+                else if (data.type === 'redirect') {  
+                    window.location.href = data.url;  //
+                } 
+                else if (data.type === "clearQuestions") {  
+                    document.querySelector("#questionLog").innerHTML = "";
+                } 
+                else if (data.type === "clearResponses") {  
+                    document.querySelector("#responseLog").innerHTML = "";
                 } 
                 else if (data.type === "guestStatus") {
                     if (!data.allow_guests && !userIsLoggedIn) {
                         alert("Guest access has been disabled. Redirecting to home page...");
-                        window.location.href = "/home/";  // Redirect guests to home page
+                        window.location.href = "/home/"; 
                     }
                 }
             };
