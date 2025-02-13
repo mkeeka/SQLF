@@ -133,41 +133,25 @@ class SearchQuizzes(LoginRequiredMixin, View):
             return HttpResponseForbidden(forbidden_message.encode('utf-8'))
 
         query = request.GET.get('quizSearch', '').strip()
-        slide_num = request.GET.get('slide', 1)
         page_number = request.GET.get('page', 1)
 
-        if "toggle_view" in request.GET:
-            current_mode = request.session.get("view_mode", "grid")
-            new_view_mode = "slide" if current_mode == "grid" else "grid"
-            request.session["view_mode"] = new_view_mode
-        else:
-            new_view_mode = request.session.get("view_mode", "grid")
-
         try:
-            slide_num = int(slide_num)
             page_number = int(page_number)
         except ValueError:
-            slide_num, page_number = 1, 1
+            page_number = 1, 1
 
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
 
 
         INVOICES_PER_PAGE = 18
-        SLIDE_SIZE = 1
 
-        if new_view_mode == 'slide':
-            paginator = Paginator(quizzes, SLIDE_SIZE)
-            page_object = paginator.get_page(slide_num)
-        else:
-            paginator = Paginator(quizzes, INVOICES_PER_PAGE)
-            page_object = paginator.get_page(page_number)
+    
+        paginator = Paginator(quizzes, INVOICES_PER_PAGE)
+        page_object = paginator.get_page(page_number)
 
         context = {
             'page_object': page_object,
             'query': query,
-            'view_mode': new_view_mode,
-            'slide_number': slide_num if new_view_mode == 'slide' else None,
-            'total_slides': paginator.num_pages if new_view_mode == 'slide' else None,
         }
 
         return render(request, self.template_name, context)
