@@ -8,11 +8,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
     user = {}
     allow_guests = True  # Default: Guests are allowed
     localSelectedQuiz = {}
-    liveQuiz = {}
     allActiveQuizzes = {}
     currentQuestionIndex = 0
-
-    
 
     async def connect(self):
         from polls.models import Messages, MessageResponse
@@ -24,7 +21,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
-
+        
         self.username = ""
 
         if self.user_type == "student":
@@ -69,14 +66,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         if self.user_type == 'teacher':
             await self.loadQuiz()
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            #print(myQuiz)
-            currentQuestion = list(myQuiz)[0]
-            await self.channel_layer.group_send(self.group_name,{
-                'type':'qANDa',
-                'qData': currentQuestion,
-                'aData': myQuiz[currentQuestion],
-            })
+            await self.sendQuizInformation()
+        elif self.user_type == 'student':
+            try:
+                myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+                currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+                await self.send(text_data=json.dumps({
+                    'type':'qANDa',
+                    'qData': currentQuestion,
+                    'aData': myQuiz[currentQuestion],
+                }))
+            except Exception:
+                pass
 
         # # Send previous questions and responses
         # questions = await sync_to_async(list)(Messages.objects.filter(host_name=self.host_name))
@@ -103,7 +104,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def loadQuiz(self):
         from polls.models.Quiz import Quiz, Question
-        chosenQuiz = 1
+        chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
         questionQuery = await sync_to_async (list)(Question.objects.filter(
             quiz_id=chosenQuiz
         ))
@@ -121,7 +122,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
 
-    
+    async def sendQuizInformation(self):
+        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+        currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+        await self.channel_layer.group_send(self.group_name,{
+            'type':'qANDa',
+            'qData': currentQuestion,
+            'aData': myQuiz[currentQuestion],
+        })
 
     async def disconnect(self, close_code):
         if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
@@ -144,12 +152,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.currentQuestionIndex = self.currentQuestionIndex + 1
             self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
 
-            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-            await self.channel_layer.group_send(self.group_name,{
-                'type':'qANDa',
-                'qData': currentQuestion,
-                'aData': myQuiz[currentQuestion],
-            })
+            await self.sendQuizInformation()
+
             return
         
         elif message_type == "prevQuestion" and self.user_type == 'teacher':
@@ -159,12 +163,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.currentQuestionIndex = self.currentQuestionIndex - 1
             self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
 
-            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-            await self.channel_layer.group_send(self.group_name,{
-                'type':'qANDa',
-                'qData': currentQuestion,
-                'aData': myQuiz[currentQuestion],
-            })
+            await self.sendQuizInformation()
+
             return
         
         else:

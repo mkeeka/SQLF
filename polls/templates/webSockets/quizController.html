@@ -67,7 +67,7 @@
                     document.getElementById('question').textContent = data.qData;
                     const answers = data.aData;
                     answers.forEach(a => {
-                        document.getElementById('radioAnswers').innerHTML += `<input type=radio id=${a}>${a}<br>`;
+                        document.getElementById('radioAnswers').innerHTML += `<p1 id=${a}>${a}</p1><br>`;
                     });
                 }
 

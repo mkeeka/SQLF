@@ -3,11 +3,17 @@
 {% block content %}
     <h1>Quiz Room</h1>
 
-    <!-- Display past questions -->
-    <h3>Questions</h3>
-    <div id="questionLog"></div>
+    <h3>Question</h3>
+    <h2 id="question">Question</h2>
+    <br>
+    <h2>Answers</h2>
+    <div id="radioAnswers"></div>
 
-    <!-- Input for students to send answers -->
+    <!-- Display past questions
+    <h3>Questions</h3>
+    <div id="questionLog"></div> -->
+
+    <!-- Input for students to send answers
     <h3>Your Answer</h3>
     <label>
         <input type="radio" name="latex" value="False" id="normalText" checked>Normal Text
@@ -17,11 +23,11 @@
     </label>
     <br>
     <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
-    <button id="sendAnswer" type="button">Send Answer</button>
+    <button id="sendAnswer" type="button">Send Answer</button> -->
 
-    <!-- Display all student responses -->
+    <!-- Display all student responses
     <h3>Responses</h3>
-    <div id="responseLog"></div>
+    <div id="responseLog"></div> -->
 
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
@@ -40,13 +46,23 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
 
-                if (data.type === "question") {
-                    document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === "response") {  // **Fixed elif to else if**
-                    document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === 'redirect') {  // Handle redirect
+                if(data.type === "qANDa"){
+                    document.getElementById('radioAnswers').innerHTML = "";
+                    document.getElementById('question').textContent = data.qData;
+                    const answers = data.aData;
+                    answers.forEach(a => {
+                        document.getElementById('radioAnswers').innerHTML += `<input type=radio id=${a}>${a}<br>`;
+                    });
+                }
+
+                // if (data.type === "question") {
+                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "response") {  // **Fixed elif to else if**
+                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else 
+                if (data.type === 'redirect') {  // Handle redirect
                     window.location.href = data.url;  // Redirect to home page
                 } 
                 else if (data.type === "guestStatus") {
@@ -65,17 +81,17 @@
 
         initializeWebSocket();
 
-        document.querySelector('#sendAnswer').onclick = function () {
-            const answerInput = document.querySelector('#answerInput').value.trim();
-            if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
-                quizSocket.send(JSON.stringify({
-                    "type": "response",
-                    "message": answerInput,
-                    "isLatex": document.querySelector('#latex').checked
-                }));
-                document.querySelector('#answerInput').value = '';
-            }
-        };
+        // document.querySelector('#sendAnswer').onclick = function () {
+        //     const answerInput = document.querySelector('#answerInput').value.trim();
+        //     if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
+        //         quizSocket.send(JSON.stringify({
+        //             "type": "response",
+        //             "message": answerInput,
+        //             "isLatex": document.querySelector('#latex').checked
+        //         }));
+        //         document.querySelector('#answerInput').value = '';
+        //     }
+        // };
     </script>
 
 {% endblock %}
