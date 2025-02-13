@@ -10,7 +10,7 @@
     </form>
 
     {% if page_object %}
-            <h3>Results:</h3>
+            <h2 style="text-align: center;"> Most Popular Quizzes: </h2>
             <div class="quiz-slider-cont">
                 <button class="side-left" onclick="slideLeft()">⬅️</button>
                 <div class="quiz-slider">
@@ -24,6 +24,7 @@
                 </div>
                 <button class="slide-right" onclick="slideRight()">➡️</button>
             </div>
+            <h2 style="text-align: center;">Results:</h2>
             <div class="quiz-grid">
                 {% for quiz in page_object %}
                 <div class="quiz-card">
