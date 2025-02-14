@@ -66,18 +66,18 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
               
-                if (data.type === "question") {
-                    document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === "response") { 
-                    document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === "clearQuestions") {  
-                    document.querySelector("#questionLog").innerHTML = "";
-                } 
-                else if (data.type === "clearResponses") {  
-                    document.querySelector("#responseLog").innerHTML = "";
-
+                // if (data.type === "question") {
+                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "response") { 
+                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "clearQuestions") {  
+                //     document.querySelector("#questionLog").innerHTML = "";
+                // } 
+                // else if (data.type === "clearResponses") {  
+                //     document.querySelector("#responseLog").innerHTML = "";
+                // }
                 if(data.type === "qANDa"){
                     document.getElementById('radioAnswers').innerHTML = "";
                     document.getElementById('question').textContent = data.qData;
@@ -93,13 +93,6 @@
                     });
                 }
 
-                // if (data.type === "question") {
-                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                // } 
-                // else if (data.type === "response") {  // **Fixed elif to else if**
-                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                // } 
-                // else 
                 if (data.type === 'redirect') {  // Handle redirect
                     window.location.href = data.url;  // Redirect to home page
 
