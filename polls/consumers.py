@@ -2,6 +2,7 @@ import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
+import asyncio
 
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
@@ -65,8 +66,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         }))
 
         if self.user_type == 'teacher':
-            await self.loadQuiz()
-            await self.sendQuizInformation()
+            asyncio.create_task(self.loadQuiz())
+            
         elif self.user_type == 'student':
             try:
                 myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
@@ -104,23 +105,28 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def loadQuiz(self):
         from polls.models.Quiz import Quiz, Question
-        chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
-        questionQuery = await sync_to_async (list)(Question.objects.filter(
-            quiz_id=chosenQuiz
-        ))
-        qAndA = {}
-        for q in questionQuery:
-            answers = []
-            questionObject = await Question.objects.aget(quiz_id=chosenQuiz,text=q)
-            if questionObject is not None:
-                answers.append(str(questionObject.option_1))
-                answers.append(str(questionObject.option_2))
-                answers.append(str(questionObject.option_3))
-                answers.append(str(questionObject.option_4))
-                answers.append(int(questionObject.correct_option))
-            qAndA[str(q.text)] = answers
+        try:
+            chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
+            questions_data = await sync_to_async(
+                lambda: list(Question.objects.filter(quiz_id=chosenQuiz)
+                            .values("text", "option_1", "option_2", "option_3", "option_4", "correct_option"))
+            )()
 
-        ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
+            qAndA = {
+                q["text"]: [
+                    str(q["option_1"]),
+                    str(q["option_2"]),
+                    str(q["option_3"]),
+                    str(q["option_4"]),
+                    int(q["correct_option"]),
+                ]
+                for q in questions_data
+            }
+
+            ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
+            await self.sendQuizInformation()
+        except:
+            print("Error loading quiz") 
 
     async def sendQuizInformation(self):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
