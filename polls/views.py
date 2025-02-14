@@ -148,9 +148,11 @@ class SearchQuizzes(LoginRequiredMixin, View):
     
         paginator = Paginator(quizzes, INVOICES_PER_PAGE)
         page_object = paginator.get_page(page_number)
+        tmp = Quiz.objects.all().order_by('-hits')
 
         context = {
             'page_object': page_object,
+            'quiz_all': tmp,
             'query': query,
         }
 
