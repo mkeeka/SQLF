@@ -16,7 +16,8 @@ class SignupFormTest(TestCase):
             'last_name': 'biden',
             'email': 'joe.biden@whitehouse.gov',
             'password1': 'Tqbfjotld123@', # The quick brown fox jumps over the lazy dog
-            'password2' : 'Tqbfjotld123@'
+            'password2' : 'Tqbfjotld123@',
+            'is_teacher': True
         }
 
     def test_form_has_necessary_fields(self):
@@ -27,12 +28,14 @@ class SignupFormTest(TestCase):
         self.assertIn('email', form.fields)
         self.assertIn('password1', form.fields)
         self.assertIn('password2', form.fields)
+        self.assertIn('is_teacher', form.fields)
         self.assertTrue(isinstance(form.fields['username'], forms.CharField))
         self.assertTrue(isinstance(form.fields['first_name'], forms.CharField))
         self.assertTrue(isinstance(form.fields['last_name'], forms.CharField))
         self.assertTrue(isinstance(form.fields['email'], forms.EmailField))
         self.assertTrue(isinstance(form.fields['password1'], forms.CharField))
         self.assertTrue(isinstance(form.fields['password2'], forms.CharField))
+        self.assertTrue(isinstance(form.fields['is_teacher'], forms.BooleanField))
 
     def test_valid_form(self):
         form = PollMonkeyUserCreationForm(data=self.form_data)
@@ -55,3 +58,4 @@ class SignupFormTest(TestCase):
         self.assertEqual(user.last_name, 'biden')
         self.assertEqual(user.email, 'joe.biden@whitehouse.gov')
         self.assertTrue(user.check_password('Tqbfjotld123@'))
+        self.assertTrue(user.role, User.Role.TEACHER)

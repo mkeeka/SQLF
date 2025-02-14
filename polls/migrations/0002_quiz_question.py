@@ -27,12 +27,13 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('text', models.TextField()),
-                ('option_1', models.CharField(max_length=200)),
-                ('option_2', models.CharField(max_length=200)),
-                ('option_3', models.CharField(max_length=200)),
-                ('option_4', models.CharField(max_length=200)),
-                ('correct_option', models.PositiveSmallIntegerField(choices=[(1, 'Option 1'), (2, 'Option 2'), (3, 'Option 3'), (4, 'Option 4')])),
+                ('option_1', models.CharField(blank=True, max_length=200, null=True)),
+                ('option_2', models.CharField(blank=True, max_length=200, null=True)),
+                ('option_3', models.CharField(blank=True, max_length=200, null=True)),
+                ('option_4', models.CharField(blank=True, max_length=200, null=True)),
+                ('correct_option', models.PositiveSmallIntegerField(blank=True, choices=[(1, "Option 1"), (2, "Option 2"), (3, "Option 3"), (4, "Option 4"),], null=True,)),
                 ('quiz', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='questions', to='polls.quiz')),
+                ('question_type', models.CharField(choices=[("MCQ", "Multiple Choice"), ("WRITTEN", "Written Answer")], default="MCQ", max_length=200)),
             ],
         ),
     ]

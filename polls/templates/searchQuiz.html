@@ -4,8 +4,8 @@
 <div class="search-quiz-div">
     <h2>Search Quizzes</h2>
 
-    <form id="search-quiz-form" method="GET" action="{% url 'searchQuizzes' %}">
-        <input type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
+    <form id="search-quiz-card" method="GET" action="{% url 'searchQuizzes' %}">
+        <input class="search-quiz-form"type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
         <button class="form-button" type="submit">Search</button>
     </form>
 
