@@ -132,6 +132,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         })
 
     async def disconnect(self, close_code):
+        from polls.views import authorisedHosts
+        if self.user_type == 'teacher' and self.host_name in authorisedHosts:
+            authorisedHosts.remove(self.host_name)
+            
         if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
             if self.user_type == "student":
                 ChatConsumer.user[self.group_name].remove(self.username)
