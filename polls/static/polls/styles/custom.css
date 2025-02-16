@@ -164,6 +164,7 @@ input{
     min-height: 250px; 
     max-width: 500px; /* Adjust this value as needed */
     margin: 0 auto; /* Centers the grid */
+    flex-grow: 1;
 }
 
 .quiz-card-text {  
@@ -171,10 +172,6 @@ input{
     font-size: clamp(10px, 5vw, 13px); /* Resizes the text dynamically */
     overflow: hidden; 
     text-overflow: ellipsis; 
-    flex-grow: 1;
-}
-
-.quiz-card {
     flex-grow: 1;
 }
 
@@ -191,29 +188,11 @@ input{
     align-self: center; 
 }
 
-.quiz-card-slide .btn {
-    display: inline-block;
-    margin-top: 10px;
-    padding-bottom: 30px;
-    padding: 0.5rem 1rem;
-    background: #b07d62;
-    color: #ffedd8;
-    text-decoration: none;
-    border-radius: 5px;
-    font-weight: bold;
-    align-self: center; 
-}
-
-
 .quiz-card .btn:hover {
 	background-color: #ffedd8;
     color: #774936;
 }
 
-.quiz-card-slide:hover{
-    transform: scale(1.05); 
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
-}
 
 /*
  * Viewing quiz page
@@ -226,6 +205,7 @@ input{
 
 .quiz-view-title {
     font-size: 50px;
+    background-color: #774936;
     border-radius: 10px;
     padding: 20px;
     color: #ffedd8;
@@ -268,13 +248,18 @@ input{
     border-radius: 10px;
 }
 
+
+/*
+* View quiz sliding content 
+*/
+
 .quiz-slider-cont {
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     width: 100%;
-    max-width: 3000px;
+    /* max-width: 5000px; */
     margin: auto;
 }
 
@@ -293,7 +278,6 @@ input{
     display: none;
 }
 
-
 .quiz-card-slide {
     flex: 0 0 auto;
     width: 250px;
@@ -303,41 +287,104 @@ input{
     box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
     text-align: center;
     justify-content: space-between;
+    justify-content: flex-end;
 }
 
+.quiz-card-slide-title {
+    font-size: clamp(14px, 2.5vw, 20px);
+    color: #ffedd8;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+}
+
+.quiz-card-slide-text {
+    color: #ffedd8;
+    font-size: clamp(10px, 5vw, 13px); /* Resizes the text dynamically */
+    overflow: hidden; 
+    /* text-overflow: ellipsis;  */
+    flex-grow: 1;
+}
+
+.quiz-slide-box {
+    /* align-self: center;
+    align-items: end;
+    margin-top: auto; */
+    /* position: absolute; */
+    /* left: 50%;  */
+    /* transform: translateX(-50%); */
+}
+
+.quiz-card-slide .btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding-bottom: 30px;
+    padding: 0.5rem 1rem;
+    background: #b07d62;
+    color: #ffedd8;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    align-self: center;
+    align-items: end;
+}
 
 .quiz-card-slide .btn:hover {
-	background-color: #ffedd8;
+	background-color: #ffedd8 !important;
     color: white;
     transform: scale(1.05); 
     transition: all 0.3s ease-in-out;
 }
 
 
-.slide-left, .slide-right {
-    background: rgba(0, 0, 0, 0.5);
-    color: white;
+.quiz-slide-btn {  
+    background: #b07d62;
+    color: #ffedd8;
+    padding: 10px 20px;
     border: none;
+    border-radius: 4px;
     cursor: pointer;
+    font-size: 16px;
+    margin-top: 200px !important;
+}
+
+.quiz-slide-btn:hover {
+    background-color: #ffedd8;
+    color: #774936;
+}
+
+
+
+
+.slide-left, .slide-right {
+    background-color: #774936 !important;
+    color: #ffedd8;
+    /* border: none; */
+    cursor: pointer;
+    cursor: all-scroll;
     font-size: 24px;
-    padding: 10px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    /* position: absolute; */
+    /* top: 50%; */
+    /* transform: translateY(-50%); */
+    /* z-index: 10; */
+    border-radius: 5px;
 }
 
 .slide-left { left: 0; }
 .slide-right { right: -10px; }
 
-
 .return-back {
+    margin-left: 5px;
     display: inline-block;
     background-color: #b07d62;
     padding: 10px;
     border-radius: 10px;
     margin-top: 5px !important;
     color: #ffedd8;
+    border: 2px solid #774936;
 }
 
 .return-back:hover {
@@ -345,6 +392,7 @@ input{
     color: #774936;
     border: 2px solid #774936;
 }
+
 
 /*
  * Pagination for quiz list
