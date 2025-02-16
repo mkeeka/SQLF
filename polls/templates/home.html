@@ -3,6 +3,24 @@
 {% block content %}
 	{% if user.role == Role.TEACHER %}
 		<h1>Teacher Home</h1>
+
+		<h2 style="text-align: center;">Your Quizzes:</h2>
+            <div class="quiz-slider-cont">
+                <button class="btn" onclick="slideLeft()">⬅️</button>
+                <div class="quiz-slider">
+                    {% for quiz in quizzes %}
+                    <div class="quiz-card-slide">
+                        <h3 class="quiz-card-title">{{ quiz.title }}</h3>
+                        <p class="quiz-card-text">{{ quiz.description }}</p>
+                        <a href="{% url 'quizDetails' quiz.id %}" class="btn">View</a>
+                        <br>
+                        <p class="quiz-card-text">🔥 {{ quiz.hits }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn" onclick="slideRight()">➡️</button>
+            </div>
+
 	{% else %}
 
 	{{ labels|json_script:"messages-data" }}
