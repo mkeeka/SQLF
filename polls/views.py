@@ -6,7 +6,7 @@ from django.contrib.auth.views import LoginView
 from django.core.mail.backends import console
 from django.core.paginator import Paginator
 from django.http import HttpResponseForbidden
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
@@ -180,18 +180,14 @@ class ViewQuiz(LoginRequiredMixin, View):
 
 
 class ProfileView(LoginRequiredMixin, UpdateView):
-    """View for editing a user's profile."""
     template_name = 'editProfile.html'
     form_class = ProfileForm
     success_url = reverse_lazy('home')
 
     def get_object(self, queryset=None):
-        """Ensure the logged-in user is the object being updated."""
         return self.request.user
 
     def get_initial(self):
-        """Set initial values for the form fields."""
-
         user = self.request.user
 
         return {
@@ -202,30 +198,35 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         }
 
 
-def create_quiz(request):
-    if request.method == 'POST':
+class CreateQuizView(View):
+    def post(self, request):
         quiz_form = QuizForm(request.POST)
         if quiz_form.is_valid():
             quiz = quiz_form.save(commit=False)
             quiz.created_by = request.user
             quiz.save()
             return redirect('add_questions', quiz_id=quiz.id)
-    else:
+        return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
+
+    def get(self, request):
         quiz_form = QuizForm()
-    
-    return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
+        return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
 
 
-def add_questions(request, quiz_id):
-    quiz = Quiz.objects.get(id=quiz_id)
-    if request.method == 'POST':
+class AddQuestionsView(View):
+    def post(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
         question_form = QuestionForm(request.POST)
         if question_form.is_valid():
             question = question_form.save(commit=False)
             question.quiz = quiz
             question.save()
             return redirect('add_questions', quiz_id=quiz.id)
-    else:
+        return render(request, 'add-questions.html', 
+                     {'question_form': question_form, 'quiz': quiz})
+
+    def get(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
         question_form = QuestionForm(initial={'quiz': quiz})
-    
-    return render(request, 'add-questions.html', {'question_form': question_form, 'quiz': quiz})
+        return render(request, 'add-questions.html', 
+                     {'question_form': question_form, 'quiz': quiz})
