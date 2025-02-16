@@ -30,7 +30,8 @@
             "option_2": "4",
             "option_3": "5",
             "option_4": "6",
-            "correct_option" :2
+            "correct_option" : 2,
+			"question_type": "MCQ"
 		}
 	}
 ]
