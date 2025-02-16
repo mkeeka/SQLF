@@ -11,7 +11,6 @@ p {
 h1 {
 	color: #774936;
 	font-size: 50px;
-    padding: 30px;
 }
 
 
@@ -49,7 +48,7 @@ h1 {
     align-items: center;
 }
 
-.form-button {  /* Button for any form */
+.form-button {
     background: #b07d62;
     color: #ffedd8;
     padding: 10px 20px;
@@ -78,10 +77,6 @@ h1 {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-p {     /* Login/signup link*/
-    margin-top: 10px;
 }
 
 a {     /* Colour for login/signup link*/
@@ -489,4 +484,30 @@ input{
 	width: 100%;
 	z-index: 1000;
 	text-align: center;
+}
+
+
+.create-quiz-div,
+.add-questions-div {
+    padding: 40px;
+}
+
+.form-button-light {
+    background: #774936;
+    color: #ffedd8;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    height: 44px;
+    display: inline-block;
+}
+
+.form-button-light:hover {
+    background: #cb997e;
+}
+
+.quiz-view-title {
+    color: #774936;
 }

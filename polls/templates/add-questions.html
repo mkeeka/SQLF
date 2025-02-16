@@ -2,13 +2,30 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<h2>Add Questions to "{{ quiz.title }}"</h2>
-
-<form method="post">
-    {% csrf_token %}
-    {{ question_form|crispy }}
-    <button type="submit">Add Question</button>
-</form>
-
-<a href="{% url 'searchQuizzes' %}">Back to quizzes list</a>
+<div class="add-questions-div">
+    <h1>Add Questions to "{{ quiz.title }}"</h1>
+    <form method="post">
+        {% csrf_token %}
+    
+        {{ question_form.text|as_crispy_field }}
+        {{ question_form.option_1|as_crispy_field }}
+        {{ question_form.option_2|as_crispy_field }}
+        {{ question_form.option_3|as_crispy_field }}
+        {{ question_form.option_4|as_crispy_field }}
+        
+        <div class="correct-options-header">
+            <h3>Correct Options:</h3>
+        </div>  
+        
+        {{ question_form.is_correct_option_1|as_crispy_field }}
+        {{ question_form.is_correct_option_2|as_crispy_field }}
+        {{ question_form.is_correct_option_3|as_crispy_field }}
+        {{ question_form.is_correct_option_4|as_crispy_field }}
+        
+        {{ question_form.quiz|crispy }}
+    
+        <button class="form-button-light" type="submit">Add Question</button>
+        <a class="form-button-light" href="{% url 'searchQuizzes' %}">Done</a>
+    </form>
+</div>
 {% endblock %}
