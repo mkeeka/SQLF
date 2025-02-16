@@ -24,6 +24,7 @@
 		"pk": 1,
 		"fields": {
 			"quiz": 2,
+			"question_type": "multiple_choice",
 			"text": "What is 2 + 2?",
             "option_1": "3",
             "option_2": "4",
