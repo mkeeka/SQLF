@@ -88,19 +88,23 @@ selectedQuiz = {}
 class HomeView(View):
     template_name = 'home.html'
 
+
     def get(self, request, *args, **kwargs):
+        messages = []
+        quizzes = []
+
         if request.user.is_authenticated:
-            messages = []
+            if request.user.role == User.Role.TEACHER:              quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
             ## Temporary quiz selection
             selectedQuiz[request.user.username] = 1
 
         else:
             messages = [
-                {"text": "Log in to start quiz", "link": "/login/"},
+                {"text": "Log in to start quiz", "link": "/accounts/login/"},
                 {"text": "Create a new quiz", "link": "/"},
                 {"text": "Join a quiz now", "link": "/home/"},
             ]
-        return render(request, self.template_name, {'Role': User.Role, 'labels': messages})
+        return render(request, self.template_name, {'Role': User.Role, 'labels': messages, "quizzes": quizzes})
 
 
 class HistoryView(LoginRequiredMixin, View):
