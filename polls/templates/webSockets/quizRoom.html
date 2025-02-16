@@ -3,11 +3,17 @@
 {% block content %}
     <h1>Quiz Room</h1>
 
-    <!-- Display past questions -->
-    <h3>Questions</h3>
-    <div id="questionLog"></div>
+    <h3>Question</h3>
+    <h2 id="question">Question</h2>
+    <br>
+    <h2>Answers</h2>
+    <div id="radioAnswers"></div>
 
-    <!-- Input for students to send answers -->
+    <!-- Display past questions
+    <h3>Questions</h3>
+    <div id="questionLog"></div> -->
+
+    <!-- Input for students to send answers
     <h3>Your Answer</h3>
     <label>
         <input type="radio" name="latex" value="False" id="normalText" checked>Normal Text
@@ -17,21 +23,41 @@
     </label>
     <br>
     <input id="answerInput" type="text" size="100" placeholder="Type your answer here">
-    <button id="sendAnswer" type="button">Send Answer</button>
+    <button id="sendAnswer" type="button">Send Answer</button> -->
 
-    <!-- Display all student responses -->
+    <!-- Display all student responses
     <h3>Responses</h3>
-    <div id="responseLog"></div>
+    <div id="responseLog"></div> -->
 
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         let quizSocket = null;
         const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
+        const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
+        var correctAnswer = null;
+
+        if (!authHosts.includes(hostName)) {
+            window.location.pathname = '/home/';
+        }else{
+            initializeWebSocket();
+
+        // document.querySelector('#sendAnswer').onclick = function () {
+        //     const answerInput = document.querySelector('#answerInput').value.trim();
+        //     if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
+        //         quizSocket.send(JSON.stringify({
+        //             "type": "response",
+        //             "message": answerInput,
+        //             "isLatex": document.querySelector('#latex').checked
+        //         }));
+        //         document.querySelector('#answerInput').value = '';
+        //     }
+        // };
+        }
 
         function initializeWebSocket() {
             quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
-
+            
             quizSocket.onopen = function () {
                 console.log("WebSocket connected successfully");
             };
@@ -39,21 +65,37 @@
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
                 console.log(data);
+              
+                // if (data.type === "question") {
+                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "response") { 
+                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "clearQuestions") {  
+                //     document.querySelector("#questionLog").innerHTML = "";
+                // } 
+                // else if (data.type === "clearResponses") {  
+                //     document.querySelector("#responseLog").innerHTML = "";
+                // }
+                if(data.type === "qANDa"){
+                    document.getElementById('radioAnswers').innerHTML = "";
+                    document.getElementById('question').textContent = data.qData;
+                    const answers = data.aData;
+                    correctAnswer = answers[answers.length - 1];
 
-                if (data.type === "question") {
-                    document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === "response") { 
-                    document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                } 
-                else if (data.type === 'redirect') {  
-                    window.location.href = data.url;  //
-                } 
-                else if (data.type === "clearQuestions") {  
-                    document.querySelector("#questionLog").innerHTML = "";
-                } 
-                else if (data.type === "clearResponses") {  
-                    document.querySelector("#responseLog").innerHTML = "";
+                    var answerCounter = 1;
+                    answers.forEach(a => {
+                        if(answerCounter != answers.length){
+                            document.getElementById('radioAnswers').innerHTML += `<input type=radio name=options id=${a} value=${answerCounter}>${a}<br>`;
+                            answerCounter = answerCounter + 1;
+                        }
+                    });
+                }
+
+                if (data.type === 'redirect') {  // Handle redirect
+                    window.location.href = data.url;  // Redirect to home page
+
                 } 
                 else if (data.type === "guestStatus") {
                     if (!data.allow_guests && !userIsLoggedIn) {
@@ -69,19 +111,18 @@
             };
         }
 
-        initializeWebSocket();
 
-        document.querySelector('#sendAnswer').onclick = function () {
-            const answerInput = document.querySelector('#answerInput').value.trim();
-            if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
-                quizSocket.send(JSON.stringify({
-                    "type": "response",
-                    "message": answerInput,
-                    "isLatex": document.querySelector('#latex').checked
-                }));
-                document.querySelector('#answerInput').value = '';
+        document.getElementById("radioAnswers").addEventListener("change", function(event) {
+            if (event.target.type === "radio") {
+                if(event.target.value == correctAnswer){
+                    console.log("Correct answer")
+                }else{
+                    console.log("Wrong answer")
+                }
             }
-        };
+        });
+
+        
     </script>
 
 {% endblock %}

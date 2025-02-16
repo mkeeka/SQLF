@@ -83,12 +83,17 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
         return kwargs
 
 
+selectedQuiz = {}
+
 class HomeView(View):
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             messages = []
+            ## Temporary quiz selection
+            selectedQuiz[request.user.username] = 1
+
         else:
             messages = [
                 {"text": "Log in to start quiz", "link": "/login/"},
