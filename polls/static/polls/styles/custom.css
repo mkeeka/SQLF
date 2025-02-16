@@ -14,6 +14,9 @@ h1 {
     padding: 30px;
 }
 
+.home-div {
+	margin: 10px;
+}
 
 .top-strip {
     display: flex;
@@ -206,7 +209,7 @@ input{
 .quiz-view-title {
     font-size: 50px;
     background-color: #774936;
-	color: #ffedd8;
+	color: #ffedd8
     border-radius: 10px;
     padding: 10px;
     text-align: left;
@@ -354,15 +357,10 @@ input{
     color: #774936;
 }
 
-
-
-
 .slide-left, .slide-right {
     background-color: #774936 !important;
     color: #ffedd8;
     /* border: none; */
-    cursor: pointer;
-    cursor: all-scroll;
     font-size: 24px;
     padding-top: 5px;
     padding-bottom: 5px;
