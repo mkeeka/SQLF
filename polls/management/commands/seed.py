@@ -139,6 +139,7 @@ class Command(BaseCommand):
             description=self.faker.text(),
             created_by=choice(self.users.filter(role=User.Role.TEACHER)),
             created_at=self.faker.date_time_this_year(),
+            hits=randint(0, 1000),
         )
         self.generate_questions(quiz)
 
