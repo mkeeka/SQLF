@@ -12,7 +12,7 @@
     {% if page_object %}
             <h2 style="text-align: center;"> Most Popular Quizzes: </h2>
             <div class="quiz-slider-cont">
-                <button class="side-left" onclick="slideLeft()">⬅️</button>
+                <button class="btn" onclick="slideLeft()">⬅️</button>
                 <div class="quiz-slider">
                     {% for quiz in quiz_all %}
                     <div class="quiz-card-slide">
@@ -24,7 +24,7 @@
                     </div>
                     {% endfor %}
                 </div>
-                <button class="slide-right" onclick="slideRight()">➡️</button>
+                <button class="btn" onclick="slideRight()">➡️</button>
             </div>
             <h2 style="text-align: center;">Results:</h2>
             <div class="quiz-grid">
@@ -44,16 +44,5 @@
     {% endif %}
 
 </div>
-
-<script>
-    function slideLeft() {
-        document.querySelector('.quiz-slider').scrollBy({ left: -300, behavior: 'smooth' });
-    }
-
-    function slideRight() {
-        document.querySelector('.quiz-slider').scrollBy({ left: 300, behavior: 'smooth' });
-    }
-</script>
 {% endblock %}
-
 
