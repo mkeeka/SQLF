@@ -1,7 +1,13 @@
 function slideLeft() {
-    document.querySelector('.quiz-slider').scrollBy({ left: -265, behavior: 'smooth' });
+    let slider = document.querySelector('.quiz-slider');
+    let cardWidth = document.querySelector('.quiz-card-slide').offsetWidth + 15; 
+    let visibleCards = Math.floor(slider.offsetWidth / cardWidth);
+    slider.scrollBy({ left: -visibleCards * cardWidth, behavior: 'smooth' });
 }
 
 function slideRight() {
-    document.querySelector('.quiz-slider').scrollBy({ left: 265, behavior: 'smooth' });
+    let slider = document.querySelector('.quiz-slider');
+    let cardWidth = document.querySelector('.quiz-card-slide').offsetWidth + 15; 
+    let visibleCards = Math.floor(slider.offsetWidth / cardWidth);
+    slider.scrollBy({ left: visibleCards * cardWidth, behavior: 'smooth' });
 }
