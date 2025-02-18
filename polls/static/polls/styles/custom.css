@@ -165,14 +165,14 @@ input{
     flex-direction: column;
     justify-content: space-between;
     min-height: 250px; 
-    max-width: 500px; /* Adjust this value as needed */
-    margin: 0 auto; /* Centers the grid */
+    max-width: 500px; 
+    margin: 0 auto; 
     flex-grow: 1;
 }
 
 .quiz-card-text {  
     color: #ffedd8;
-    font-size: clamp(10px, 5vw, 13px); /* Resizes the text dynamically */
+    font-size: clamp(10px, 5vw, 13px); 
     overflow: hidden; 
     text-overflow: ellipsis; 
     flex-grow: 1;
@@ -262,7 +262,6 @@ input{
     justify-content: center;
     position: relative;
     width: 100%;
-    /* max-width: 5000px; */
     margin: auto;
     background-color: #ffe0bc;
     border-radius: 10px;
@@ -272,7 +271,6 @@ input{
     display: flex;
     overflow-x: auto;
     scroll-behavior: smooth;
-    /* white-space: nowrap;                  check */
     gap: 15px;
     padding: 10px;
     width: max-content;
@@ -340,21 +338,8 @@ input{
     border-radius: 4px;
 }
 
-/* .quiz-card-slide-text::-webkit-scrollbar-thumb:hover {
-    background: #dc4606;
-} */
-
 .quiz-slide-box {
-    /* margin-top: 20px !important; */
     bottom: 0 !important;
-    /* background-color: aqua; */
-    /* align-self: center;
-    align-items: end;
-    margin-top: auto; */
-    /* position: absolute; */
-    /* left: 50%;  */
-    /* transform: translateX(-50%); */
-    /* flex-grow: 1; */
     position: absolute;
     width: 90%;
     height: 60px;
@@ -369,7 +354,6 @@ input{
     border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
-    /* margin-top: 200px !important; */
 }
 
 .quiz-slide-btn:hover {
@@ -388,7 +372,6 @@ input{
     border-radius: 5px;
     font-weight: bold;
     align-self: center;
-    /* align-items: end; */
 }
 
 
@@ -396,8 +379,6 @@ input{
 .quiz-card-slide .btn:hover {
 	background-color: #ffedd8 !important;
     color: white;
-    /* transform: scale(1.05); 
-    transition: all 0.3s ease-in-out; */
 }
 
 
@@ -405,16 +386,11 @@ input{
 .slide-left, .slide-right {
     background-color: #774936 !important;
     color: #ffedd8;
-    /* border: none; */
     font-size: 24px;
     padding-top: 5px;
     padding-bottom: 5px;
     margin-left: 4px;
     margin-right: 4px;
-    /* position: absolute; */
-    /* top: 50%; */
-    /* transform: translateY(-50%); */
-    /* z-index: 10; */
     border-radius: 5px;
 }
 
