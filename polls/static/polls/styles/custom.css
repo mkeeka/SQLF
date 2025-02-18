@@ -218,7 +218,8 @@ input{
 }
 
 .quiz-card-title {
-    font-size: clamp(14px, 2.5vw, 20px);
+    /* font-size: clamp(14px, 2.5vw, 20px); */
+    font-size: 25px;
     color: #ffedd8;
     white-space: normal;
     overflow: hidden;

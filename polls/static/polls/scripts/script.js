@@ -13,7 +13,7 @@ function slideRight() {
 }
 
 
-function resizeFont() {
+function resizeFont() {         // resize for quiz-card-slide-title
     var elements = document.getElementsByClassName('quiz-card-slide-title'); 
 
     for (let i = 0; i < elements.length; i++) {
