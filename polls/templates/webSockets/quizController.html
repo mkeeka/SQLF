@@ -29,6 +29,7 @@
         <h2>Answers</h2>
         <div id="radioAnswers"></div>
         <br>
+        <h2 id="totalAnswers">Total answers: 0</h2>
         <button id="PrevQuestion" type="button">Prev></button>
         <button id="NextQuestion" type="button">Next</button>
         <br>
@@ -63,12 +64,47 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
                 
-                if(data.type === "qANDa"){
+                if (data.type === "qANDa") {
+                    const radioAnswersDiv = document.getElementById('radioAnswers');
+                    radioAnswersDiv.innerHTML = "";
                     document.getElementById('question').textContent = data.qData;
+
                     const answers = data.aData;
-                    answers.forEach(a => {
-                        document.getElementById('radioAnswers').innerHTML += `<p1 id=${a}>${a}</p1><br>`;
+                    let correctAnswerIndex = answers.pop();  
+                    let correctAnswerText = answers[correctAnswerIndex - 1];
+
+                    // for keeping student answer counts
+                    let answerCounter = 1;
+                    answers.forEach((a, index) => {
+                        let answerId = `answer-${index + 1}`;
+                        radioAnswersDiv.innerHTML += `
+                            <p>
+                                ${a} 
+                                <span id="${answerId}-count" class="answer-count">(0 students)</span>
+                            </p>
+                        `;
                     });
+
+                    // Show the correct answer
+                    radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
+                    const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
+                    document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
+                }
+
+                if (data.type === "updateAnswerCounts") {
+                    // Update the counts next to each answer
+                    const counts = data.counts;
+                    const student_answers = data.student_answers;
+
+                    // Loop through each answer option and update the count
+                    for (let i = 1; i <= 4; i++) {
+                        const answerCountElement = document.getElementById(`answer-${i}-count`);
+                        if (answerCountElement) {
+                            answerCountElement.textContent = `(${student_answers[i]} students)`;
+                        }
+                    }
+
+                    document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
                 }
 
                 if (data.type === "question") {
@@ -155,6 +191,6 @@
             if (confirm("Are you sure you want to delete all responses?")) {
                 quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
             }
-        });
+        });r  
     </script>
 {% endblock %}

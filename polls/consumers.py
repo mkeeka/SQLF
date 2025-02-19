@@ -11,6 +11,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
     localSelectedQuiz = {}
     allActiveQuizzes = {}
     currentQuestionIndex = 0
+    answer_counts = {}
+    student_answers = {}  # Tracks counts of each option
+    student_selections = {}  # Tracks each student's last selected option
+    question_text = ""
+
 
     async def connect(self):
         from polls.models import Messages, MessageResponse
@@ -99,7 +104,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         #         'created_at': str(response.created_at)
         #     }))
         
-        
+
         # Update active students
         await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
@@ -125,16 +130,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
-        except:
+        except:       
             print("Error loading quiz") 
 
     async def sendQuizInformation(self):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
         currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+        answer = myQuiz[currentQuestion] [-1]
         await self.channel_layer.group_send(self.group_name,{
             'type':'qANDa',
             'qData': currentQuestion,
             'aData': myQuiz[currentQuestion],
+            'answerCount': self.answer_counts.get(currentQuestion, 0),
+            'correctAnswer': answer,
         })
 
     async def disconnect(self, close_code):
@@ -149,84 +157,111 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
-
     async def receive(self, text_data):
-        from polls.models import Messages, MessageResponse
+        from polls.models import Messages, MessageResponse, User
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
+        
+        if message_type == "answerSelection":
+            self.question_text = text_data_json["question"]
+            question_text = self.question_text
+            selected_option = text_data_json["selected_option"]
+            username = self.scope['user'].username
 
-        if message_type == "nextQuestion" and self.user_type == 'teacher':
+            # Initialize dictionaries if they do not exist
+            if question_text not in self.answer_counts:
+                self.answer_counts[question_text] = 0
+                self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
+
+            if username not in self.student_selections:
+                self.student_selections[username] = {}
+
+            #Get the students previous answer
+            previous_answer = self.student_selections.get(username, {}).get(question_text, None)
+
+            # Decrement the previous selection count
+            if previous_answer is not None:
+                self.student_answers[question_text][previous_answer] = max(0, self.student_answers[question_text][previous_answer] - 1)
+                self.answer_counts[question_text] = max(0, self.answer_counts.get(question_text, 0) - 1)
+
+            # Increment new selection count
+            if selected_option in self.student_answers.get(question_text, {}):
+                self.student_answers[question_text][selected_option] += 1
+           
+            self.answer_counts[question_text] = self.answer_counts.get(question_text, 0) + 1
+
+            # Update student's latest answer
+            self.student_selections[username][question_text] = selected_option
+
+            # Call the updateAnswerCounts method
+            # Technically, question_text is a class attribute but i dont know why it doesnt work if i remove question_text as the parameter
+            await self.updateAnswerCounts(question_text)
+
+
+        elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuizLength = len(list(myQuiz))
 
-            self.currentQuestionIndex = self.currentQuestionIndex + 1
-            self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
-
+            self.currentQuestionIndex = (self.currentQuestionIndex + 1) % currentQuizLength
             await self.sendQuizInformation()
-
             return
-        
-        elif message_type == "prevQuestion" and self.user_type == 'teacher':
+
+        elif message_type == "prevQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuizLength = len(list(myQuiz))
 
-            self.currentQuestionIndex = self.currentQuestionIndex - 1
-            self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
-
+            self.currentQuestionIndex = (self.currentQuestionIndex - 1) % currentQuizLength
             await self.sendQuizInformation()
-
             return
-        
-        else:
 
-            if message_type == "toggleGuestAccess":
-                ChatConsumer.allow_guests = text_data_json['allow_guests']
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'guestStatusMessage',
-                    'allow_guests': ChatConsumer.allow_guests
-                })
-                return
-            
-            # Handle clearing questions
-            if message_type == "clearQuestions":
-                await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
-                await self.channel_layer.group_send(self.group_name, {
-                    "type": "clearQuestionsMessage"
-                })
-                return  
-
-            # Handle clearing responses
-            if message_type == "clearResponses":
-                await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
-                await self.channel_layer.group_send(self.group_name, {
-                    "type": "clearResponsesMessage"
-                })
-                return 
-            
-            message = text_data_json['message']
-            sender = self.username
-            formattedMessage = f"{sender}: {message}"
-
-            if message_type == "question":
-                await sync_to_async(Messages.objects.create)(
-                    host_name=self.host_name,
-                    text=formattedMessage,
-                    isLatex=text_data_json.get('isLatex', False)
-                )
-            elif message_type == "response":
-                latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
-                if latest_question:
-                    await sync_to_async(MessageResponse.objects.create)(
-                        question=latest_question,
-                        text=formattedMessage,
-                    )
-
+        elif message_type == "toggleGuestAccess" and self.scope["user"].role == User.Role.TEACHER:
+            ChatConsumer.allow_guests = text_data_json['allow_guests']
             await self.channel_layer.group_send(self.group_name, {
-                'type': 'quizMessage',
-                'message_type': message_type,
-                'message': formattedMessage,
-                'isLatex': text_data_json.get('isLatex', False)
+                'type': 'guestStatusMessage',
+                'allow_guests': ChatConsumer.allow_guests
             })
+            return
+        
+
+        """Stuff below heere is for the messages"""
+        # elif message_type == "clearQuestions" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearQuestionsMessage"
+        #     })
+        #     return  
+
+        # elif message_type == "clearResponses" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearResponsesMessage"
+        #     })
+        #     return    
+            
+        # message = text_data_json['message']
+        # sender = self.username
+        # formattedMessage = f"{sender}: {message}"
+
+        # if message_type == "question":
+        #     await sync_to_async(Messages.objects.create)(
+        #         host_name=self.host_name,
+        #         text=formattedMessage,
+        #         isLatex=text_data_json.get('isLatex', False)
+        #     )
+        # elif message_type == "response":
+        #     latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
+        #     if latest_question:
+        #         await sync_to_async(MessageResponse.objects.create)(
+        #             question=latest_question,
+        #             text=formattedMessage,
+        #         )
+
+        # await self.channel_layer.group_send(self.group_name, {
+        #     'type': 'quizMessage',
+        #     'message_type': message_type,
+        #     'message': formattedMessage,
+        #     'isLatex': text_data_json.get('isLatex', False)
+        # })
 
 
     async def qANDa(self,event):
@@ -266,4 +301,29 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             "type": "clearResponses"
         }))
+
+    async def updateAnswerCounts(self, question_text):        
+        
+        #If you are confused i overwrite question_text because from the recieve method it change sthe data type of question_text from string to dictioanry (No idea why)
+        question_text = self.question_text
+        print("Hello")
+        print(str(self.student_answers[question_text].values()))
+
+        values_list = list(self.student_answers[question_text].values())  # Convert values to list
+
+        if len(values_list) < 4:
+             values_list += [0] * (4 - len(values_list))  # Pad with 0s if needed
+
+        option1, option2, option3, option4 = values_list[:4]  # Get first 4 elements
+        answerArray = [option1, option2, option3, option4]
+
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                'type': 'updateAnswerCounts',
+                'question': question_text,
+                'answer_counts': self.answer_counts[question_text], # This should be the total number of answers
+                'student_answers': answerArray  # This should map the options to the number of people who have selected it.
+            }
+        )
 

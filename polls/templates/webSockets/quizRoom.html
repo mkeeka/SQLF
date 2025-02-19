@@ -78,23 +78,37 @@
                 // else if (data.type === "clearResponses") {  
                 //     document.querySelector("#responseLog").innerHTML = "";
                 // }
-                if(data.type === "qANDa"){
+                if (data.type === "qANDa") {
                     document.getElementById('radioAnswers').innerHTML = "";
                     document.getElementById('question').textContent = data.qData;
+                    
                     const answers = data.aData;
-                    correctAnswer = answers[answers.length - 1];
+                    correctAnswer = answers.pop();  // Extract correct answer index
+                    let answerCounter = 1;
 
-                    var answerCounter = 1;
                     answers.forEach(a => {
-                        if(answerCounter != answers.length){
-                            document.getElementById('radioAnswers').innerHTML += `<input type=radio name=options id=${a} value=${answerCounter}>${a}<br>`;
-                            answerCounter = answerCounter + 1;
-                        }
+                        document.getElementById('radioAnswers').innerHTML += 
+                            `<input type="radio" name="options" id="option${answerCounter}" value="${answerCounter}"> 
+                            ${a} <span id="count${answerCounter}">(0)</span><br>`;
+                        answerCounter++;
                     });
                 }
 
-                if (data.type === 'redirect') {  // Handle redirect
-                    window.location.href = data.url;  // Redirect to home page
+
+                // Listen for answer selection and send to WebSocket
+                document.getElementById("radioAnswers").addEventListener("change", function(event) {
+                    if (event.target.type === "radio") {
+                        quizSocket.send(JSON.stringify({
+                            "type": "answerSelection",
+                            "question": document.getElementById('question').textContent,
+                            "selected_option": event.target.value
+                        }));
+                    }
+                });
+
+
+                if (data.type === 'redirect') { 
+                    window.location.href = data.url; 
 
                 } 
                 else if (data.type === "guestStatus") {

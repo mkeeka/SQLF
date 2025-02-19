@@ -23,13 +23,15 @@ class Question(models.Model):
     
     QUESTION_TYPES = [
         ('MCQ', 'Multiple Choice'),
-        ('WRITTEN', 'Written Answer')
+        ('WRITTEN', 'Written Answer'),
+        ('DRAG_DROP', 'Drag and Drop'),
     ]
 
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="questions")
     text = models.TextField()
     question_type = models.CharField(max_length=200, choices=QUESTION_TYPES, default='MCQ')
 
+    # Multiple Choice Question fields
     option_1 = models.CharField(max_length=200, blank=True, null=True)
     option_2 = models.CharField(max_length=200, blank=True, null=True)
     option_3 = models.CharField(max_length=200, blank=True, null=True)
