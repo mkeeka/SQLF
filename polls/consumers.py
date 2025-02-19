@@ -11,7 +11,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
     localSelectedQuiz = {}
     allActiveQuizzes = {}
     currentQuestionIndex = 0
-    answer_counts = {}
     student_answers = {}  # Tracks counts of each option
     student_selections = {}  # Tracks each student's last selected option
     question_text = ""
@@ -141,7 +140,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type':'qANDa',
             'qData': currentQuestion,
             'aData': myQuiz[currentQuestion],
-            'answerCount': self.answer_counts.get(currentQuestion, 0),
             'correctAnswer': answer,
         })
 
@@ -163,15 +161,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
         message_type = text_data_json['type']
         
         if message_type == "answerSelection":
-            self.question_text = text_data_json["question"]
-            question_text = self.question_text
+            #self.question_text = text_data_json["question"]
+            #question_text = self.question_text
+            question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
             username = self.scope['user'].username
 
             # Initialize dictionaries if they do not exist
-            if question_text not in self.answer_counts:
-                self.answer_counts[question_text] = 0
+            if question_text not in self.student_answers:
                 self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
+
 
             if username not in self.student_selections:
                 self.student_selections[username] = {}
@@ -182,19 +181,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # Decrement the previous selection count
             if previous_answer is not None:
                 self.student_answers[question_text][previous_answer] = max(0, self.student_answers[question_text][previous_answer] - 1)
-                self.answer_counts[question_text] = max(0, self.answer_counts.get(question_text, 0) - 1)
 
             # Increment new selection count
             if selected_option in self.student_answers.get(question_text, {}):
                 self.student_answers[question_text][selected_option] += 1
            
-            self.answer_counts[question_text] = self.answer_counts.get(question_text, 0) + 1
 
             # Update student's latest answer
             self.student_selections[username][question_text] = selected_option
 
-            # Call the updateAnswerCounts method
-            # Technically, question_text is a class attribute but i dont know why it doesnt work if i remove question_text as the parameter
             await self.updateAnswerCounts(question_text)
 
 
@@ -302,39 +297,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
             "type": "clearResponses"
         }))
 
-    async def updateAnswerCounts(self, question_text):        
-        
-        print("Hello")
+    async def updateAnswerCounts(self, question_text):   
+        values_list = list(self.student_answers[question_text].values())
 
-        question_text = self.question_text
-        if question_text not in self.student_answers:
-            self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
-
-        values_list = list(self.student_answers[question_text].values())  # Convert values to list
-
-        # Make sure you have all 4 options
-        if len(values_list) < 4:
-            values_list += [0] * (4 - len(values_list))  # Pad with 0s if needed
-
-        option1, option2, option3, option4 = values_list[:4]  # Get first 4 elements
+        option1, option2, option3, option4 = values_list[:4]  
         answerArray = [option1, option2, option3, option4]
-
-        # Calculate total answers by summing the counts
         total_answers = sum(answerArray)
 
         await self.channel_layer.group_send(self.group_name, {
-            'type': 'updateCounts',  # The type for handling in the client-side
+            'type': 'updateCounts',  
             'question': question_text,
             'answer_counts': total_answers,  # Total number of answers
             'student_answers': answerArray  # Array with counts for each option
         })
 
     async def updateCounts(self, event):
-
         await self.send(text_data=json.dumps({
             'type': 'updatingCounts',
             'question': event["question"],
             'answer_counts': event["answer_counts"],  # Total number of answers
             'student_answers': event["student_answers"]  # Array with counts for each option
         }))
+
+
         
