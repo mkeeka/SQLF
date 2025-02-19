@@ -91,16 +91,17 @@
                     document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
                 }
 
-                if (data.type === "updateAnswerCounts") {
-                    // Update the counts next to each answer
-                    const counts = data.counts;
-                    const student_answers = data.student_answers;
+                if (data.type === "updatingCounts") {
+                    console.log("updateCounts is being called");
+                    // Update the counts next to each answerr
+                    counts = data.answer_counts;
+                    student_answers = data.student_answers;
 
                     // Loop through each answer option and update the count
                     for (let i = 1; i <= 4; i++) {
                         const answerCountElement = document.getElementById(`answer-${i}-count`);
                         if (answerCountElement) {
-                            answerCountElement.textContent = `(${student_answers[i]} students)`;
+                            answerCountElement.textContent = `(${student_answers[i-1]} students)`;
                         }
                     }
 

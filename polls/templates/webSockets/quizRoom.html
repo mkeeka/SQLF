@@ -78,6 +78,7 @@
                 // else if (data.type === "clearResponses") {  
                 //     document.querySelector("#responseLog").innerHTML = "";
                 // }
+                
                 if (data.type === "qANDa") {
                     document.getElementById('radioAnswers').innerHTML = "";
                     document.getElementById('question').textContent = data.qData;
@@ -94,17 +95,6 @@
                     });
                 }
 
-
-                // Listen for answer selection and send to WebSocket
-                document.getElementById("radioAnswers").addEventListener("change", function(event) {
-                    if (event.target.type === "radio") {
-                        quizSocket.send(JSON.stringify({
-                            "type": "answerSelection",
-                            "question": document.getElementById('question').textContent,
-                            "selected_option": event.target.value
-                        }));
-                    }
-                });
 
 
                 if (data.type === 'redirect') { 
@@ -126,15 +116,16 @@
         }
 
 
+        // Listen for answer selection and send to WebSocket
         document.getElementById("radioAnswers").addEventListener("change", function(event) {
-            if (event.target.type === "radio") {
-                if(event.target.value == correctAnswer){
-                    console.log("Correct answer")
-                }else{
-                    console.log("Wrong answer")
-                }
-            }
-        });
+                    if (event.target.type === "radio") {
+                        quizSocket.send(JSON.stringify({
+                            "type": "answerSelection",
+                            "question": document.getElementById('question').textContent,
+                            "selected_option": event.target.value
+                        }));r
+                    }
+                });
 
         
     </script>

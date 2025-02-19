@@ -304,26 +304,37 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def updateAnswerCounts(self, question_text):        
         
-        #If you are confused i overwrite question_text because from the recieve method it change sthe data type of question_text from string to dictioanry (No idea why)
-        question_text = self.question_text
         print("Hello")
-        print(str(self.student_answers[question_text].values()))
+
+        question_text = self.question_text
+        if question_text not in self.student_answers:
+            self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
 
         values_list = list(self.student_answers[question_text].values())  # Convert values to list
 
+        # Make sure you have all 4 options
         if len(values_list) < 4:
-             values_list += [0] * (4 - len(values_list))  # Pad with 0s if needed
+            values_list += [0] * (4 - len(values_list))  # Pad with 0s if needed
 
         option1, option2, option3, option4 = values_list[:4]  # Get first 4 elements
         answerArray = [option1, option2, option3, option4]
 
-        await self.channel_layer.group_send(
-            self.group_name,
-            {
-                'type': 'updateAnswerCounts',
-                'question': question_text,
-                'answer_counts': self.answer_counts[question_text], # This should be the total number of answers
-                'student_answers': answerArray  # This should map the options to the number of people who have selected it.
-            }
-        )
+        # Calculate total answers by summing the counts
+        total_answers = sum(answerArray)
 
+        await self.channel_layer.group_send(self.group_name, {
+            'type': 'updateCounts',  # The type for handling in the client-side
+            'question': question_text,
+            'answer_counts': total_answers,  # Total number of answers
+            'student_answers': answerArray  # Array with counts for each option
+        })
+
+    async def updateCounts(self, event):
+
+        await self.send(text_data=json.dumps({
+            'type': 'updatingCounts',
+            'question': event["question"],
+            'answer_counts': event["answer_counts"],  # Total number of answers
+            'student_answers': event["student_answers"]  # Array with counts for each option
+        }))
+        
