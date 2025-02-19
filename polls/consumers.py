@@ -13,7 +13,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     currentQuestionIndex = 0
     student_answers = {}  # Tracks counts of each option
     student_selections = {}  # Tracks each student's last selected option
-    question_text = ""
+    showCorrectAnswer = False # Default to no able to see
 
 
     async def connect(self):
@@ -135,12 +135,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def sendQuizInformation(self):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
         currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-        answer = myQuiz[currentQuestion] [-1]
         await self.channel_layer.group_send(self.group_name,{
             'type':'qANDa',
             'qData': currentQuestion,
             'aData': myQuiz[currentQuestion],
-            'correctAnswer': answer,
         })
 
     async def disconnect(self, close_code):
@@ -160,9 +158,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         
-        if message_type == "answerSelection":
-            #self.question_text = text_data_json["question"]
-            #question_text = self.question_text
+        if message_type == "answerSelection":         
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
             username = self.scope['user'].username
@@ -192,6 +188,24 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             await self.updateAnswerCounts(question_text)
 
+        elif message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
+            self.showCorrectAnswer = not self.showCorrectAnswer 
+
+            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+            questionData = myQuiz[currentQuestion]  
+
+            correctAnswerIndex = questionData[-1]  
+            correctAnswer = questionData[correctAnswerIndex - 1]  
+
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'displayCorrectAnswer',
+                'showAnswer': self.showCorrectAnswer,
+                'question': currentQuestion,
+                'correctAnswer': correctAnswer,
+                'correctIndex': correctAnswerIndex
+            })
+   
 
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
@@ -319,5 +333,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'student_answers': event["student_answers"]  # Array with counts for each option
         }))
 
+    async def displayCorrectAnswer(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'showCorrectAnswer',
+            'question': event['question'],
+            'correctAnswer': event['correctAnswer'],
+            'correctIndex': event['correctIndex'],
+            'showAnswer': event['showAnswer']
+        }))
 
         

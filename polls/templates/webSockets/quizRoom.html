@@ -9,6 +9,8 @@
     <h2>Answers</h2>
     <div id="radioAnswers"></div>
 
+    <p id="correctAnswerDisplay" style="display: none; font-weight: bold; color: green;"></p>
+
     <!-- Display past questions
     <h3>Questions</h3>
     <div id="questionLog"></div> -->
@@ -35,7 +37,8 @@
         let quizSocket = null;
         const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
         const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
-        var correctAnswer = null;
+        let correctAnswerIndex = null;
+        let correctAnswerText = "";
 
         if (!authHosts.includes(hostName)) {
             window.location.pathname = '/home/';
@@ -66,18 +69,6 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
               
-                // if (data.type === "question") {
-                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-                // } 
-                // else if (data.type === "response") { 
-                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-                // } 
-                // else if (data.type === "clearQuestions") {  
-                //     document.querySelector("#questionLog").innerHTML = "";
-                // } 
-                // else if (data.type === "clearResponses") {  
-                //     document.querySelector("#responseLog").innerHTML = "";
-                // }
                 
                 if (data.type === "qANDa") {
                     document.getElementById('radioAnswers').innerHTML = "";
@@ -93,8 +84,24 @@
                             ${a} <span id="count${answerCounter}">(0)</span><br>`;
                         answerCounter++;
                     });
+
+                    document.getElementById("correctAnswerDisplay").style.display = "none";
                 }
 
+                if (data.type === "showCorrectAnswer") { 
+                    
+                    let correctAnswer = data.correctAnswer;
+                    let showAnswer = data.showAnswer; 
+                    let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");                      
+
+                    if (showAnswer) {
+                        correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
+                        correctAnswerDisplay.style.display = "block"; // Show the answer
+                    } 
+                    else {
+                        correctAnswerDisplay.style.display = "none"; // Hide the answer
+                    }
+                }
 
 
                 if (data.type === 'redirect') { 
@@ -107,6 +114,23 @@
                         window.location.href = "/home/"; 
                     }
                 }
+
+
+                //CODE FOR MESSAGES
+                // if (data.type === "question") {
+                //     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "response") { 
+                //     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
+                // } 
+                // else if (data.type === "clearQuestions") {  
+                //     document.querySelector("#questionLog").innerHTML = "";
+                // } 
+                // else if (data.type === "clearResponses") {  
+                //     document.querySelector("#responseLog").innerHTML = "";
+                // }
+
+
             };
 
             quizSocket.onclose = function () {

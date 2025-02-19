@@ -24,15 +24,22 @@
 		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
 		<button id="sendQuestion" type="button">Send Question</button> -->
 
+        <!-- Shows the questions -->
         <h2 id="question">Question</h2>
         <br>
         <h2>Answers</h2>
         <div id="radioAnswers"></div>
         <br>
+        <!-- Shows the answers -->
         <h2 id="totalAnswers">Total answers: 0</h2>
+        <!-- Next and previous questions -->
         <button id="PrevQuestion" type="button">Prev></button>
         <button id="NextQuestion" type="button">Next</button>
         <br>
+        <!-- Toggle show answers -->
+        <button id="showAnswerBtn">Show Correct Answer</button>
+
+
 		<!-- Display log of all questions -->
 		<h3>Questions Sent</h3>
 		<div id="questionLog"></div>
@@ -92,7 +99,6 @@
                 }
 
                 if (data.type === "updatingCounts") {
-                    console.log("updateCounts is being called");
                     // Update the counts next to each answerr
                     counts = data.answer_counts;
                     student_answers = data.student_answers;
@@ -192,6 +198,13 @@
             if (confirm("Are you sure you want to delete all responses?")) {
                 quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
             }
-        });r  
+        });
+
+        document.getElementById("showAnswerBtn").addEventListener("click", function () {
+                quizSocket.send(JSON.stringify({
+                    'type': 'showCorrectAnswer'
+                }));
+            });
+            
     </script>
 {% endblock %}
