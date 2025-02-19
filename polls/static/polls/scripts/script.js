@@ -36,7 +36,7 @@ function resizeFont(className, maxFontSize, minFontSize, maxHeight, maxWidth) {
 
 function resizeAllFonts() {
     resizeFont('quiz-card-slide-title', 20, 16, 55, 220);
-    resizeFont('quiz-card-title', 28, 22, 80, 245); 
+    resizeFont('quiz-card-title', 28, 22, 80, 235); 
 }
 
 // Run the function when the page loads and when the window is resized
