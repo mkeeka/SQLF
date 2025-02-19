@@ -13,29 +13,32 @@ function slideRight() {
 }
 
 
-function resizeFont() {         // resize for quiz-card-slide-title
-    var elements = document.getElementsByClassName('quiz-card-slide-title'); 
+function resizeFont(className, maxFontSize, minFontSize, maxHeight, maxWidth) {
+    let elements = document.querySelectorAll(`.${className}`);
 
-    for (let i = 0; i < elements.length; i++) {
-        let el = elements[i];
-        let fontSize = 20; 
+    elements.forEach(el => {
+        let fontSize = maxFontSize;
 
-        el.style.fontSize = fontSize + 'px'; 
-        el.style.height = '55px'; 
-        el.style.lineHeight = 'normal'; 
-        el.style.overflow = 'hidden'; 
-
-        // Reset any previous changes to prevent residual styling
+        el.style.fontSize = fontSize + 'px';
+        el.style.height = maxHeight + 'px';
+        el.style.width = maxWidth + 'px';
+        el.style.lineHeight = 'normal';
+        el.style.overflow = 'hidden';
         el.style.whiteSpace = "normal"; 
         el.style.wordWrap = "break-word"; 
 
-        while ((el.scrollHeight > 55 || el.scrollWidth > 220) && fontSize > 16) {
+        while ((el.scrollHeight > maxHeight || el.scrollWidth > maxWidth) && fontSize > minFontSize) {
             fontSize -= 0.5; 
             el.style.fontSize = fontSize + 'px'; 
         }
-    }
+    });
+}
+
+function resizeAllFonts() {
+    resizeFont('quiz-card-slide-title', 20, 16, 55, 220);
+    resizeFont('quiz-card-title', 28, 22, 80, 245); 
 }
 
 // Run the function when the page loads and when the window is resized
-window.addEventListener('load', resizeFont);
-window.addEventListener('resize', resizeFont);
+window.addEventListener('load', resizeAllFonts);
+window.addEventListener('resize', resizeAllFonts);
