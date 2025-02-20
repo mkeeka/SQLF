@@ -13,6 +13,30 @@ function slideRight() {
 }
 
 
+// Slide left and right buttons only appear if quiz slide extends past user screen
+document.addEventListener('DOMContentLoaded', function() {
+    const slider = document.querySelector('.quiz-slider');
+    const leftButton = document.querySelector('.slide-left');
+    const rightButton = document.querySelector('.slide-right');
+
+    function updateButtonVisibility() {
+        const sliderWidth = slider.clientWidth;
+        const contentWidth = slider.scrollWidth;
+
+        if (contentWidth > sliderWidth) {
+            leftButton.style.display = 'block';
+            rightButton.style.display = 'block';
+        } else {
+            leftButton.style.display = 'none';
+            rightButton.style.display = 'none';
+        }
+    }
+
+    updateButtonVisibility();
+});
+
+
+
 function resizeFont(className, maxFontSize, minFontSize, maxHeight, maxWidth) {
     let elements = document.querySelectorAll(`.${className}`);
 
@@ -42,3 +66,6 @@ function resizeAllFonts() {
 // Run the function when the page loads and when the window is resized
 window.addEventListener('load', resizeAllFonts);
 window.addEventListener('resize', resizeAllFonts);
+
+
+

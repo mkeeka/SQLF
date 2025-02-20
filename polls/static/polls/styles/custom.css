@@ -135,12 +135,10 @@ input{
 
 .search-quiz-form {
     padding-right: 20px;
-    /* background-color: #ffedd8;
-    font-style: italic;
-    color: #ffedd8;
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); */
+    font: 16px;
+    padding: 6px;
+    border-radius: 6px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
     background-color: #ffedd8;
     color: #774936;
 }
@@ -174,7 +172,10 @@ input{
 }
 
 .quiz-title {
-    padding-left: 60px;
+    padding-top: 20px;
+    padding-left: 45px;
+    padding-bottom: 0px;
+    margin-bottom: 2px;
 }
 
 .quiz-card {
@@ -283,10 +284,12 @@ input{
 .quiz-slider-cont {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start !important;
     position: relative;
-    width: 95%;
-    margin: auto;
+    width: max-content;
+    max-width: 95%;
+    margin-left: 20px;
+    margin-right: 20px !important;
     background-color: #ffe0bc;
     border-radius: 10px;
 }
@@ -297,8 +300,8 @@ input{
     scroll-behavior: smooth;
     gap: 15px;
     padding: 10px;
-    width: max-content;
-    min-width: 90%;
+    /* width: max-content; */
+    min-width: 90%;   
     scrollbar-width: none; 
     background-color: #ffe0bc;
     border-radius: 10px;
