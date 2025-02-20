@@ -134,12 +134,31 @@ input{
 }
 
 .search-quiz-form {
+    padding-right: 20px;
     /* background-color: #ffedd8;
     font-style: italic;
     color: #ffedd8;
     padding: 10px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); */
+    background-color: #ffedd8;
+    color: #774936;
+}
+
+.search-quiz-button {  
+    background: #b07d62;
+    color: #ffedd8;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-left: 12px;
+}
+
+.search-quiz-button:hover {
+    background-color: #ffedd8;
+    color: #774936;
 }
 
 
@@ -152,6 +171,10 @@ input{
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1rem;
     padding: 1rem;
+}
+
+.quiz-title {
+    padding-left: 60px;
 }
 
 .quiz-card {
@@ -262,7 +285,7 @@ input{
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 100%;
+    width: 95%;
     margin: auto;
     background-color: #ffe0bc;
     border-radius: 10px;
@@ -384,15 +407,41 @@ input{
 
 
 
-.slide-left, .slide-right {
-    background-color: #774936 !important;
+.slide-left {
+    background-color: #b07d62 !important;
     color: #ffedd8;
     font-size: 24px;
     padding-top: 5px;
     padding-bottom: 5px;
-    margin-left: 4px;
-    margin-right: 4px;
+    /* margin-left: 4px;
+    margin-right: 4px; */
+    margin-left: 12px;
+    position: absolute;
+    z-index: 1000;
     border-radius: 5px;
+    opacity: 0.1; 
+    transition: opacity 0.3s ease-in-out;
+}
+
+.slide-right {
+    background-color: #b07d62 !important;
+    color: #ffedd8;
+    font-size: 24px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    /* margin-left: 4px;
+    margin-right: 4px; */
+    margin-right: 12px;
+    position: absolute;
+    z-index: 1000;
+    border-radius: 5px;
+    opacity: 0.1; 
+    transition: opacity 0.3s ease-in-out;
+}
+
+.quiz-slider-cont:hover .slide-left,
+.quiz-slider-cont:hover .slide-right {
+    opacity: 1; /* Become visible on hover */
 }
 
 .slide-left { left: 0; }
