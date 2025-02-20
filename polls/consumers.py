@@ -186,7 +186,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # Update student's latest answer
             self.student_selections[username][question_text] = selected_option
 
-            await self.updateAnswerCounts(question_text)
+            values_list = list(self.student_answers[question_text].values())
+
+            option1, option2, option3, option4 = values_list[:4]  
+            answerArray = [option1, option2, option3, option4]
+            total_answers = sum(answerArray)
+
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'updateCounts',  
+                'question': question_text,
+                'answer_counts': total_answers,  # Total number of answers
+                'student_answers': answerArray  # Array with counts for each option
+            })
 
         elif message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
             self.showCorrectAnswer = not self.showCorrectAnswer 
@@ -309,21 +320,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def clearResponsesMessage(self, event):
         await self.send(text_data=json.dumps({
             "type": "clearResponses"
-        }))
-
-    async def updateAnswerCounts(self, question_text):   
-        values_list = list(self.student_answers[question_text].values())
-
-        option1, option2, option3, option4 = values_list[:4]  
-        answerArray = [option1, option2, option3, option4]
-        total_answers = sum(answerArray)
-
-        await self.channel_layer.group_send(self.group_name, {
-            'type': 'updateCounts',  
-            'question': question_text,
-            'answer_counts': total_answers,  # Total number of answers
-            'student_answers': answerArray  # Array with counts for each option
-        })
+        }))     
 
     async def updateCounts(self, event):
         await self.send(text_data=json.dumps({
