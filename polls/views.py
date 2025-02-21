@@ -94,9 +94,10 @@ class HomeView(View):
         quizzes = []
 
         if request.user.is_authenticated:
-            if request.user.role == User.Role.TEACHER:              quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
+            if request.user.role == User.Role.TEACHER:              
+                quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
             ## Temporary quiz selection
-            selectedQuiz[request.user.username] = 1
+            selectedQuiz[request.user.username] = 4
 
         else:
             messages = [
