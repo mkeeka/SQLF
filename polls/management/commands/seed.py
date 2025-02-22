@@ -13,41 +13,41 @@ quiz_fixtures = [
         "title": "Introduction to Python",
         "description": "A beginner-friendly quiz on Python basics.",
         "questions": [
-            {"text": "What is the output of print(2 * 3)?", "options": ["5", "6", "8", "None"], "correct": 2},
-            {"text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "correct": 3},
-            {"text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "correct": 2},
-            {"text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "correct": 2},
-            {"text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "correct": 1},
+            {"text": "What is the output of print(2 * 3)?", "options": ["5", "6", "8", "None"], "is_correct_option_2": True},
+            {"text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "is_correct_option_3": True},
+            {"text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "is_correct_option_2": True},
+            {"text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "is_correct_option_2": True},
+            {"text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "is_correct_option_1": True},
         ]
     },
     {
         "title": "Data Structures",
         "description": "A quiz covering key data structures like arrays, linked lists, and trees.",
         "questions": [
-            {"text": "Which data structure follows FIFO?", "options": ["Stack", "Queue", "Heap", "Tree"], "correct": 2},
-            {"text": "What is the time complexity of inserting an element in a binary search tree?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "correct": 2},
-            {"text": "Which of these is not a linear data structure?", "options": ["Array", "Stack", "Graph", "Queue"], "correct": 3},
-            {"text": "Which data structure is best for implementing recursion?", "options": ["Queue", "Stack", "Array", "Tree"], "correct": 2},
-            {"text": "What is the worst-case time complexity of quicksort?", "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "correct": 3},
-            {"text": "What data structure is commonly used for priority queues?", "options": ["Heap", "Stack", "Linked List", "Queue"], "correct": 1},
-            {"text": "Which searching algorithm is best for sorted lists?", "options": ["Linear Search", "Binary Search", "BFS", "DFS"], "correct": 2},
-            {"text": "Which of the following data structures can be used to implement a LRU Cache?", "options": ["HashMap + Linked List", "Array", "Stack", "Queue"], "correct": 1},
-            {"text": "Which operation has O(1) time complexity in a hash table?", "options": ["Insertion", "Search", "Deletion", "All of the above"], "correct": 4},
-            {"text": "Which of these operations is the slowest in an unsorted array?", "options": ["Access", "Search", "Insert", "Delete"], "correct": 2},
+            {"text": "Which data structure follows FIFO?", "options": ["Stack", "Queue", "Heap", "Tree"], "is_correct_option_2": True},
+            {"text": "What is the time complexity of inserting an element in a binary search tree?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "is_correct_option_2": True},
+            {"text": "Which of these is not a linear data structure?", "options": ["Array", "Stack", "Graph", "Queue"], "is_correct_option_3": True},
+            {"text": "Which data structure is best for implementing recursion?", "options": ["Queue", "Stack", "Array", "Tree"], "is_correct_option_2": True},
+            {"text": "What is the worst-case time complexity of quicksort?", "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "is_correct_option_3": True},
+            {"text": "What data structure is commonly used for priority queues?", "options": ["Heap", "Stack", "Linked List", "Queue"], "is_correct_option_1": True},
+            {"text": "Which searching algorithm is best for sorted lists?", "options": ["Linear Search", "Binary Search", "BFS", "DFS"], "is_correct_option_2": True},
+            {"text": "Which of the following data structures can be used to implement a LRU Cache?", "options": ["HashMap + Linked List", "Array", "Stack", "Queue"], "is_correct_option_1": True},
+            {"text": "Which operation has O(1) time complexity in a hash table?", "options": ["Insertion", "Search", "Deletion", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
+            {"text": "Which of these operations is the slowest in an unsorted array?", "options": ["Access", "Search", "Insert", "Delete"], "is_correct_option_2": True},
         ]
     },
     {
         "title": "Machine Learning Basics",
         "description": "An introduction to fundamental ML concepts and algorithms.",
         "questions": [
-            {"text": "Which algorithm is used for classification?", "options": ["K-Means", "KNN", "PCA", "SVM"], "correct": 4},
-            {"text": "What does a loss function do in ML?", "options": ["Measures accuracy", "Minimizes error", "Creates features", "Splits data"], "correct": 2},
-            {"text": "Which type of learning is used in reinforcement learning?", "options": ["Supervised", "Unsupervised", "Semi-supervised", "Reward-based"], "correct": 4},
-            {"text": "Which activation function is commonly used in neural networks?", "options": ["ReLU", "Sigmoid", "Tanh", "All of the above"], "correct": 4},
-            {"text": "What is overfitting in machine learning?", "options": ["High bias", "Low variance", "Model memorizing data", "Model performing well on test data"], "correct": 3},
-            {"text": "Which algorithm is best suited for dimensionality reduction?", "options": ["SVM", "PCA", "Random Forest", "Naive Bayes"], "correct": 2},
-            {"text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "correct": 3},
-            {"text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "correct": 2},
+            {"text": "Which algorithm is used for classification?", "options": ["K-Means", "KNN", "PCA", "SVM"], "is_correct_option_4": True},
+            {"text": "What does a loss function do in ML?", "options": ["Measures accuracy", "Minimizes error", "Creates features", "Splits data"], "is_correct_option_2": True},
+            {"text": "Which type of learning is used in reinforcement learning?", "options": ["Supervised", "Unsupervised", "Semi-supervised", "Reward-based"], "is_correct_option_4": True},
+            {"text": "Which activation function is commonly used in neural networks?", "options": ["ReLU", "Sigmoid", "Tanh", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
+            {"text": "What is overfitting in machine learning?", "options": ["High bias", "Low variance", "Model memorizing data", "Model performing well on test data"], "is_correct_option_3": True},
+            {"text": "Which algorithm is best suited for dimensionality reduction?", "options": ["SVM", "PCA", "Random Forest", "Naive Bayes"], "is_correct_option_2": True},
+            {"text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "is_correct_option_3": True},
+            {"text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "is_correct_option_2": True},
         ]
     }
 ]
@@ -152,11 +152,20 @@ class Command(BaseCommand):
                 option_2=q["options"][1],
                 option_3=q["options"][2],
                 option_4=q["options"][3],
-                correct_option=q["correct"],
+                is_correct_option_1=q.get("is_correct_option_1", False),
+                is_correct_option_2=q.get("is_correct_option_2", False),
+                is_correct_option_3=q.get("is_correct_option_3", False),
+                is_correct_option_4=q.get("is_correct_option_4", False),
             )
 
     def generate_questions(self, quiz):
         for _ in range(5):
+            correct_option = randint(0, 3)
+            is_correct_option = [False, False, False, False]
+            is_correct_option[correct_option] = True
+            if randint(1, 3) == 1:
+                is_correct_option[randint(0, 3)] = True
+
             Question.objects.create(
                 quiz=quiz,
                 text=self.faker.text(),
@@ -164,7 +173,10 @@ class Command(BaseCommand):
                 option_2=self.faker.word(),
                 option_3=self.faker.word(),
                 option_4=self.faker.word(),
-                correct_option=randint(1, 4),
+                is_correct_option_1=is_correct_option[0],
+                is_correct_option_2=is_correct_option[1],
+                is_correct_option_3=is_correct_option[2],
+                is_correct_option_4=is_correct_option[3],
             )
 
 def create_username(first_name, last_name):

@@ -1,4 +1,9 @@
 {% extends 'partials/base.html' %}
+
+{% block head %}
+  {% block stylesheets %}
+  {% endblock %}
+{% endblock %}
 {% block body %}
   {% include 'partials/navbar.html' %}
   {% include 'partials/messages.html' %}
