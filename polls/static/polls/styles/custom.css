@@ -11,12 +11,8 @@ p {
 h1 {
 	color: #774936;
 	font-size: 50px;
-	padding: 30px;
 }
 
-h2 {
-	padding-left: 30px;
-}
 
 .home-div {
 	margin: 10px;
@@ -654,8 +650,10 @@ input{
     margin: 30px;
 }
 
+/*
 .alert-error {
     background-color: #f8d7da;
     color: #721c24;
     border-color: #f5c6cb;
 }
+*/
