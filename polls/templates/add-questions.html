@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="add-questions-div">
-    <h1>Add Questions to "{{ quiz.title }}"</h1>
+    <h1>Add Question to "{{ quiz.title }}"</h1>
     <form method="post">
         {% csrf_token %}
     
@@ -25,7 +25,7 @@
         {{ question_form.quiz|crispy }}
     
         <button class="form-button-light" type="submit">Add Question</button>
-        <a class="form-button-light" href="{% url 'searchQuizzes' %}">Done</a>
+        <a class="form-button-light" href="{% url 'home' %}">Done</a>
     </form>
 </div>
 {% endblock %}
