@@ -10,8 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
-from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm
-from polls.forms.QuizCreationForms import QuestionForm, QuizForm
+from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuestionForm, QuizForm
 from polls.models import Quiz, User, Question
 import json
 

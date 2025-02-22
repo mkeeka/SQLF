@@ -1,3 +1,4 @@
 from .PollMonkeyPasswordChangeForm import PollMonkeyPasswordChangeForm
 from .PollMonkeyUserCreationForm import PollMonkeyUserCreationForm
 from .ProfileForm import ProfileForm
+from .QuizCreationForms import QuestionForm, QuizForm
