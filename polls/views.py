@@ -200,7 +200,6 @@ class ProfileView(LoginRequiredMixin, UpdateView):
             "email": user.email
         }
 
-
 class CreateQuizView(View):
     def post(self, request):
         quiz_form = QuizForm(request.POST)
@@ -225,6 +224,7 @@ class AddQuestionsView(View):
             question.quiz = quiz
             question.save()
             return redirect('add_questions', quiz_id=quiz.id)
+        messages.error(request, "This question is invalid, please ensure that you have marked at least one option as correct.")
         return render(request, 'add-questions.html', 
                      {'question_form': question_form, 'quiz': quiz})
 
@@ -233,3 +233,4 @@ class AddQuestionsView(View):
         question_form = QuestionForm(initial={'quiz': quiz})
         return render(request, 'add-questions.html', 
                      {'question_form': question_form, 'quiz': quiz})
+

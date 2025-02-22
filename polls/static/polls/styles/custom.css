@@ -486,6 +486,16 @@ input{
 	text-align: center;
 }
 
+.alert-error {
+  --bs-alert-color: var(--bs-danger-text);
+  --bs-alert-bg: var(--bs-danger-bg-subtle);
+  --bs-alert-border-color: var(--bs-danger-border-subtle);
+  --bs-alert-link-color: var(--bs-danger-text);
+}
+
+/*
+ * Quiz creation
+ */
 
 .create-quiz-div,
 .add-questions-div {
