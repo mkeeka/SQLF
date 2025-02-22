@@ -1,4 +1,5 @@
 from django.db import models
+from django.forms import ValidationError
 from polls.models import User
 
 class Quiz(models.Model):
@@ -27,7 +28,7 @@ class Question(models.Model):
         ('DRAG_DROP', 'Drag and Drop'),
     ]
 
-    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="questions")
+    quiz = models.ForeignKey("Quiz", on_delete=models.CASCADE, related_name="questions")
     text = models.TextField()
     question_type = models.CharField(max_length=200, choices=QUESTION_TYPES, default='MCQ')
 
@@ -36,19 +37,26 @@ class Question(models.Model):
     option_2 = models.CharField(max_length=200, blank=True, null=True)
     option_3 = models.CharField(max_length=200, blank=True, null=True)
     option_4 = models.CharField(max_length=200, blank=True, null=True)
-    correct_option = models.PositiveSmallIntegerField(choices=[
-        (1, 'Option 1'),
-        (2, 'Option 2'),
-        (3, 'Option 3'),
-        (4, 'Option 4')
-    ], blank=True, null=True)
 
-    def __str__(self):
-        return self.text
-    
+    is_correct_option_1 = models.BooleanField(default=False)
+    is_correct_option_2 = models.BooleanField(default=False)
+    is_correct_option_3 = models.BooleanField(default=False)
+    is_correct_option_4 = models.BooleanField(default=False)
+
     # Drag and Drop Question fields
     correct_answer = models.TextField(blank=True, null=True)
     draggable_words = models.JSONField(blank=True, null=True)
 
-    
 
+    def clean(self):
+        """Ensure at least one option is marked as correct."""
+        if self.question_type == 'MCQ' and not any([self.is_correct_option_1, self.is_correct_option_2, self.is_correct_option_3, self.is_correct_option_4]):
+            raise ValidationError("At least one option must be marked as correct.")
+
+    def save(self, *args, **kwargs):
+        """Override save method to validate before saving."""
+        self.clean() 
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.text
