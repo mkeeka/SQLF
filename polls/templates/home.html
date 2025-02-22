@@ -1,8 +1,16 @@
 {% extends 'partials/base_content.html' %}
+{% load static %}
+
+{% block stylesheets %}
+	<link href="{% static 'polls/styles/teacher-home.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
 	{% if user.role == Role.TEACHER %}
+	<div class="teacher-home-body">
 		<h1>Teacher Home</h1>
+		<a href="{% url 'create_quiz' %}"><h2>Create Quiz</h2></a>
+	</div>
 
 		<h2 style="text-align: center;">Your Quizzes:</h2>
             <div class="quiz-slider-cont">

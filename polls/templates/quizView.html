@@ -18,11 +18,17 @@
                 <li>
                     <strong>{{ question.text }}</strong>
                     <ul>
-                        <li>1. {{ question.option_1 }}</li>
-                        <li>2. {{ question.option_2 }}</li>
-                        <li>3. {{ question.option_3 }}</li>
-                        <li>4. {{ question.option_4 }}</li>
-                        <i class="bi bi-check-lg"></i> Correct Answer: {{ question.correct_option }} 
+                        <li>Option 1. {{ question.option_1 }}</li>
+                        <li>Option 2. {{ question.option_2 }}</li>
+                        <li>Option 3. {{ question.option_3 }}</li>
+                        <li>Option 4. {{ question.option_4 }}</li>
+                    </ul>
+                    <i class="bi bi-check-lg"></i> Correct Answers:
+                    <ul>
+                        {% if question.is_correct_option_1 %} <li>Option 1</li> {% endif %}
+                        {% if question.is_correct_option_2 %} <li>Option 2</li> {% endif %}
+                        {% if question.is_correct_option_3 %} <li>Option 3</li> {% endif %}
+                        {% if question.is_correct_option_4 %} <li>Option 4</li> {% endif %}
                     </ul>
                 </li>
             {% endfor %}
