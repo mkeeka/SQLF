@@ -233,7 +233,7 @@ class AddQuestionsView(LoginRequiredMixin, View):
             question.save()
             messages.success(request, "Question added successfully!")
             return redirect('add_questions', quiz_id=quiz.id)
-        messages.error(request, "You must select at least one correct option!")
+        messages.error(request, "This question is invalid, please ensure that you have marked at least one option as correct.")
         return render(request, 'add-questions.html', 
                      {'question_form': question_form, 'quiz': quiz})
 
@@ -242,3 +242,4 @@ class AddQuestionsView(LoginRequiredMixin, View):
         question_form = QuestionForm(initial={'quiz': quiz})
         return render(request, 'add-questions.html', 
                      {'question_form': question_form, 'quiz': quiz})
+
