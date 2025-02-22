@@ -11,7 +11,6 @@ p {
 h1 {
 	color: #774936;
 	font-size: 50px;
-	padding: 30px;
 }
 
 
@@ -270,7 +269,7 @@ input{
     position: relative;
     width: 100%;
     max-width: 3000px;
-    margin: auto;
+    margin: 0;
 }
 
 .quiz-slider {
@@ -510,4 +509,9 @@ input{
 
 .quiz-view-title {
     color: #774936;
+}
+
+.form-heading {
+    padding: 30px;
+    margin: 30px;
 }

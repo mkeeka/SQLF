@@ -10,8 +10,7 @@
 	<div class="teacher-home-body">
 		<h1>Teacher Home</h1>
 		<a href="{% url 'create_quiz' %}"><h2>Create Quiz</h2></a>
-	</div>
-
+		
 		<h2 style="text-align: center;">Your Quizzes:</h2>
             <div class="quiz-slider-cont">
                 <button class="btn" onclick="slideLeft()">⬅️</button>
@@ -28,6 +27,7 @@
                 </div>
                 <button class="btn" onclick="slideRight()">➡️</button>
             </div>
+	</div>
 
 	{% else %}
 
