@@ -12,7 +12,9 @@ from django.views import View
 from django.views.generic.edit import FormView, UpdateView
 from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuestionForm, QuizForm
 from polls.models import Quiz, User, Question
+from django.core.cache import cache
 import json
+
 
 
 class LoginProhibitedMixin:
@@ -88,14 +90,17 @@ selectedQuiz = {}
 class HomeView(View):
     template_name = 'home.html'
 
-
     def get(self, request, *args, **kwargs):
         messages = []
         quizzes = []
+        cache_key = f"recent_quizzes_{request.user.id}"
+        rec = cache.get(cache_key, [])
+        print(f"________{rec}")
 
         if request.user.is_authenticated:
-            if request.user.role == User.Role.TEACHER:              
+            if request.user.role == User.Role.TEACHER:   
                 quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
+                
             ## Temporary quiz selection
             selectedQuiz[request.user.username] = 4
 
@@ -105,7 +110,7 @@ class HomeView(View):
                 {"text": "Create a new quiz", "link": "/"},
                 {"text": "Join a quiz now", "link": "/home/"},
             ]
-        return render(request, self.template_name, {'Role': User.Role, 'labels': messages, "quizzes": quizzes})
+        return render(request, self.template_name, {'Role': User.Role, 'labels': messages, "quizzes": quizzes, "rec": rec})
 
 
 class HistoryView(LoginRequiredMixin, View):
@@ -180,6 +185,13 @@ class ViewQuiz(LoginRequiredMixin, View):
 
         quiz = Quiz.objects.get(id=quiz_id)
         questions = Question.objects.filter(quiz=quiz)
+        cache_key = f"recent_quizzes_{request.user.id}"
+        recent_quizzes = cache.get(cache_key, [])
+        CACHE_EXP_DAYS = 1
+
+        if quiz.id not in recent_quizzes:
+            recent_quizzes.append(quiz)
+            cache.set(cache_key, recent_quizzes, timeout=86400*CACHE_EXP_DAYS)
         return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
 
 
