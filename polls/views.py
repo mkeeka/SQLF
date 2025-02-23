@@ -139,7 +139,11 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else:
         return redirect('login')
-    
+
+def runQuiz(request, quiz_id):
+    selectedQuiz[request.user.username] = quiz_id
+    return redirect('quizController', hostName=request.user.username)
+
 
 class SearchQuizzes(LoginRequiredMixin, View):
     template_name = 'searchQuiz.html'
