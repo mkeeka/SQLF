@@ -13,6 +13,10 @@ h1 {
 	font-size: 50px;
 }
 
+.roomTitle {
+	padding-bottom: 20px;
+}
+
 .title {
 	padding: 20px;
 }
@@ -115,7 +119,7 @@ a {     /* Colour for login/signup link*/
 	margin: 10px;
 }
 
-.quiz-controller-div{
+.quiz-room-div, .quiz-controller-div{
     margin: 30px;
 }
 
