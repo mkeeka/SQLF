@@ -11,6 +11,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
     localSelectedQuiz = {}
     allActiveQuizzes = {}
     currentQuestionIndex = 0
+    student_answers = {}  # Tracks counts of each option
+    student_selections = {}  # Tracks each student's last selected option
+    showCorrectAnswer = False # Default to no able to see
+
 
     async def connect(self):
         from polls.models import Messages, MessageResponse
@@ -59,6 +63,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.accept()  # Ensure connection is accepted before sending messages
 
+        # Send the username to the front-end
+        await self.send(text_data=json.dumps({
+            'type': 'username',
+            'username': self.username,  
+            'hostName': self.host_name
+        }))
+
         # Send guest permission status
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
@@ -99,7 +110,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         #         'created_at': str(response.created_at)
         #     }))
         
-        
+
         # Update active students
         await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
@@ -107,35 +118,58 @@ class ChatConsumer(AsyncWebsocketConsumer):
         from polls.models.Quiz import Quiz, Question
         try:
             chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
+
+            # Fetch all questions 
             questions_data = await sync_to_async(
                 lambda: list(Question.objects.filter(quiz_id=chosenQuiz)
-                            .values("text", "option_1", "option_2", "option_3", "option_4", "correct_option"))
+                            .values("text", "question_type", "option_1", "option_2", "option_3", "option_4",
+                                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4",
+                                    "correct_answer", "draggable_words"))
             )()
 
-            qAndA = {
-                q["text"]: [
-                    str(q["option_1"]),
-                    str(q["option_2"]),
-                    str(q["option_3"]),
-                    str(q["option_4"]),
-                    int(q["correct_option"]),
-                ]
-                for q in questions_data
-            }
+            if not questions_data:
+                print("No questions found for quiz", chosenQuiz)
+                return
 
+            # Build a dictionary keyed by the question text.
+            qAndA = {}
+            for q in questions_data:
+                qtype = q["question_type"]
+                if qtype == "MCQ":
+                    # Determine correct options (since multiple options can now be correct)
+                    correct_options = []
+                    if q["is_correct_option_1"]:
+                        correct_options.append(1)
+                    if q["is_correct_option_2"]:
+                        correct_options.append(2)
+                    if q["is_correct_option_3"]:
+                        correct_options.append(3)
+                    if q["is_correct_option_4"]:
+                        correct_options.append(4)
+
+                    qAndA[q["text"]] = {
+                        "question_type": "MCQ",
+                        "options": [
+                            str(q["option_1"]),
+                            str(q["option_2"]),
+                            str(q["option_3"]),
+                            str(q["option_4"])
+                        ],
+                        "correct_options": correct_options  # Updated to store multiple correct answers
+                    }
+                elif qtype == "DRAG_DROP":
+                    qAndA[q["text"]] = {
+                        "question_type": "DRAG_DROP",
+                        "incomplete_sentence": q["text"],
+                        "correct_answer": q["correct_answer"],
+                        "draggable_words": q["draggable_words"]  
+                    }
+            
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
-        except:
-            print("Error loading quiz") 
+        except Exception as e:
+            print("Error loading quiz:", e)
 
-    async def sendQuizInformation(self):
-        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-        currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-        await self.channel_layer.group_send(self.group_name,{
-            'type':'qANDa',
-            'qData': currentQuestion,
-            'aData': myQuiz[currentQuestion],
-        })
 
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
@@ -149,85 +183,150 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
-
     async def receive(self, text_data):
-        from polls.models import Messages, MessageResponse
+        from polls.models import Messages, MessageResponse, User
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
-
-        if message_type == "nextQuestion" and self.user_type == 'teacher':
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            currentQuizLength = len(list(myQuiz))
-
-            self.currentQuestionIndex = self.currentQuestionIndex + 1
-            self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
-
-            await self.sendQuizInformation()
-
-            return
         
-        elif message_type == "prevQuestion" and self.user_type == 'teacher':
+        if message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
+            self.showCorrectAnswer = not self.showCorrectAnswer 
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            currentQuizLength = len(list(myQuiz))
-
-            self.currentQuestionIndex = self.currentQuestionIndex - 1
-            self.currentQuestionIndex = self.currentQuestionIndex % currentQuizLength
-
-            await self.sendQuizInformation()
-
-            return
-        
-        else:
-
-            if message_type == "toggleGuestAccess":
-                ChatConsumer.allow_guests = text_data_json['allow_guests']
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'guestStatusMessage',
-                    'allow_guests': ChatConsumer.allow_guests
-                })
-                return
+            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+            questionData = myQuiz[currentQuestion]
             
-            # Handle clearing questions
-            if message_type == "clearQuestions":
-                await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
-                await self.channel_layer.group_send(self.group_name, {
-                    "type": "clearQuestionsMessage"
-                })
-                return  
+            if questionData["question_type"] == "MCQ":
+                correctOptions = questionData["correct_options"]
+                correctAnswers = [questionData["options"][i - 1] for i in correctOptions]  # Fetching correct answer texts
 
-            # Handle clearing responses
-            if message_type == "clearResponses":
-                await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
-                await self.channel_layer.group_send(self.group_name, {
-                    "type": "clearResponsesMessage"
-                })
-                return 
-            
-            message = text_data_json['message']
-            sender = self.username
-            formattedMessage = f"{sender}: {message}"
-
-            if message_type == "question":
-                await sync_to_async(Messages.objects.create)(
-                    host_name=self.host_name,
-                    text=formattedMessage,
-                    isLatex=text_data_json.get('isLatex', False)
-                )
-            elif message_type == "response":
-                latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
-                if latest_question:
-                    await sync_to_async(MessageResponse.objects.create)(
-                        question=latest_question,
-                        text=formattedMessage,
-                    )
+            elif questionData["question_type"] == "DRAG_DROP":
+                correctAnswers = questionData["correct_answer"]
+            else:
+                correctAnswers = ""
 
             await self.channel_layer.group_send(self.group_name, {
-                'type': 'quizMessage',
-                'message_type': message_type,
-                'message': formattedMessage,
-                'isLatex': text_data_json.get('isLatex', False)
+                'type': 'displayCorrectAnswer',
+                'showAnswer': self.showCorrectAnswer,
+                'question': currentQuestion,
+                'correctAnswer': correctAnswers  # Updated to send multiple correct answers
             })
 
+        elif message_type == "answerSelection":         
+            question_text = text_data_json["question"]
+            selected_option = text_data_json["selected_option"]
+            username = self.scope['user'].username
+
+            # Initialize dictionaries if they do not exist
+            if question_text not in self.student_answers:
+                self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
+
+            if username not in self.student_selections:
+                self.student_selections[username] = {}
+
+            #Get the students previous answer
+            previous_answer = self.student_selections.get(username, {}).get(question_text, None)
+
+            # Decrement the previous selection count
+            if previous_answer is not None:
+                self.student_answers[question_text][previous_answer] = max(0, self.student_answers[question_text][previous_answer] - 1)
+
+            # Increment new selection count
+            if selected_option in self.student_answers.get(question_text, {}):
+                self.student_answers[question_text][selected_option] += 1
+
+            # Update student's latest answer
+            self.student_selections[username][question_text] = selected_option
+
+            answerArray = [
+                self.student_answers[question_text].get("1", 0),
+                self.student_answers[question_text].get("2", 0),
+                self.student_answers[question_text].get("3", 0),
+                self.student_answers[question_text].get("4", 0)
+            ]
+            total_answers = sum(answerArray)
+
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'updateCounts',  
+                'question': question_text,
+                'answer_counts': total_answers,  # Total number of answers
+                'student_answers': answerArray  # Array with counts for each option
+            })
+
+        
+
+        elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
+            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            currentQuizLength = len(list(myQuiz))
+
+            self.currentQuestionIndex = (self.currentQuestionIndex + 1) % currentQuizLength
+            await self.sendQuizInformation()
+            return
+
+        elif message_type == "prevQuestion" and self.scope["user"].role == User.Role.TEACHER:
+            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            currentQuizLength = len(list(myQuiz))
+
+            self.currentQuestionIndex = (self.currentQuestionIndex - 1) % currentQuizLength
+            await self.sendQuizInformation()
+            return
+
+        elif message_type == "toggleGuestAccess" and self.scope["user"].role == User.Role.TEACHER:
+            ChatConsumer.allow_guests = text_data_json['allow_guests']
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'guestStatusMessage',
+                'allow_guests': ChatConsumer.allow_guests
+            })
+            return
+        
+
+        """Stuff below heere is for the messages"""
+        # elif message_type == "clearQuestions" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearQuestionsMessage"
+        #     })
+        #     return  
+
+        # elif message_type == "clearResponses" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearResponsesMessage"
+        #     })
+        #     return    
+            
+        # message = text_data_json['message']
+        # sender = self.username
+        # formattedMessage = f"{sender}: {message}"
+
+        # if message_type == "question":
+        #     await sync_to_async(Messages.objects.create)(
+        #         host_name=self.host_name,
+        #         text=formattedMessage,
+        #         isLatex=text_data_json.get('isLatex', False)
+        #     )
+        # elif message_type == "response":
+        #     latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
+        #     if latest_question:
+        #         await sync_to_async(MessageResponse.objects.create)(
+        #             question=latest_question,
+        #             text=formattedMessage,
+        #         )
+
+        # await self.channel_layer.group_send(self.group_name, {
+        #     'type': 'quizMessage',
+        #     'message_type': message_type,
+        #     'message': formattedMessage,
+        #     'isLatex': text_data_json.get('isLatex', False)
+        # })
+
+    async def sendQuizInformation(self):
+        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+        currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+        questionData = myQuiz[currentQuestion]  
+        await self.channel_layer.group_send(self.group_name, {
+            'type': 'qANDa',
+            'qData': currentQuestion,
+            'aData': questionData 
+        })
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({
@@ -265,5 +364,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def clearResponsesMessage(self, event):
         await self.send(text_data=json.dumps({
             "type": "clearResponses"
+        }))     
+
+    async def updateCounts(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'updatingCounts',
+            'question': event["question"],
+            'answer_counts': event["answer_counts"],  # Total number of answers
+            'student_answers': event["student_answers"]  # Array with counts for each option
+        }))
+    
+    async def displayCorrectAnswer(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'showCorrectAnswer',
+            'question': event['question'],
+            'correctAnswer': event['correctAnswer'],
+            'showAnswer': event['showAnswer']
         }))
 
+        

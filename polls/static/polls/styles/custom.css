@@ -13,6 +13,9 @@ h1 {
 	font-size: 50px;
 }
 
+.title {
+	padding: 20px;
+}
 
 .home-div {
 	margin: 10px;
@@ -40,7 +43,7 @@ h1 {
 
 .form-heading {
     margin-bottom: 30px;
-    margin-top: -30px;
+	padding-bottom: 30px;
 }
 
 .form-container {
@@ -108,9 +111,12 @@ a {     /* Colour for login/signup link*/
  * Search quiz form
  */
 
-.search-quiz-div, 
+.search-quiz-div {
+	margin: 10px;
+}
+
 .quiz-controller-div{
-    margin: 10px;
+    margin: 30px;
 }
 
 textarea,
@@ -127,6 +133,7 @@ input{
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+	margin-left: 20px;
 }
 
 .search-quiz-form {
@@ -169,7 +176,7 @@ input{
 
 .quiz-title {
     padding-top: 20px;
-    padding-left: 45px;
+    padding-left: 20px;
     padding-bottom: 0px;
     margin-bottom: 2px;
 }
@@ -369,7 +376,7 @@ input{
 }
 
 
-.quiz-slide-btn {  
+button, .quiz-slide-btn {  
     background: #b07d62;
     color: #ffedd8;
     padding: 10px 20px;
@@ -379,7 +386,7 @@ input{
     font-size: 16px;
 }
 
-.quiz-slide-btn:hover {
+button:hover, .quiz-slide-btn:hover {
     background-color: #ffedd8;
     color: #774936;
 }
@@ -641,19 +648,3 @@ input{
     background: #cb997e;
 }
 
-.quiz-view-title {
-    color: #774936;
-}
-
-.form-heading {
-    padding: 30px;
-    margin: 30px;
-}
-
-/*
-.alert-error {
-    background-color: #f8d7da;
-    color: #721c24;
-    border-color: #f5c6cb;
-}
-*/

@@ -2,17 +2,17 @@
 
 {% block content %}
 	<div class="quiz-controller-div">
-		<h1>Quiz Controller</h1>
+		<h1 id="roomTitle">Quiz Controller</h1>
 
 		<!-- Toggle guest access -->
 		<button id="toggleGuests">Toggle Guest Access</button>
 		<p id="guestStatus">Guest Access: Enabled</p>
-        <!-- Clear questions -->
+        
+        <!-- clear messages code -->
         <button id="clearQuestions" type="button">Clear All Questions</button>
-        <!-- Clear student responses -->
         <button id="clearResponses" type="button">Clear All Responses</button>
 
-		<!-- Input for the teacher to type a question
+        <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
 		<label>
 			<input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
@@ -24,22 +24,42 @@
 		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
 		<button id="sendQuestion" type="button">Send Question</button> -->
 
+        <!-- Question display -->
         <h2 id="question">Question</h2>
         <br>
+        
+        <!-- MCQ Container -->
+        <div id="mcqContainer" style="display: none;">
         <h2>Answers</h2>
         <div id="radioAnswers"></div>
+        <h2 id="totalAnswers">Total answers: 0</h2>
         <br>
         <button id="PrevQuestion" type="button">Prev></button>
         <button id="NextQuestion" type="button">Next</button>
         <br>
+        </div>
+        
+        <!-- Drag-and-Drop Container (Teacher View) -->
+        <div id="dragDropContainer" style="display: none;">
+            <h2>Complete the Sentence</h2>
+            <p id="incompleteSentence">incomplete_sentence</p>
+            <p id="options" >Options for drag and drop</p>
+            <h3>Correct Answer:</h3>
+            <p id="correctAnswerText"></p>  
+        </div>
+        
+        <!-- Button for teacher to reveal the correct answer -->
+        <button id="showAnswerBtn">Show Correct Answer</button>
+        <p id="showAnswerStatus">Showing Answer: Off</p>
+
 		<!-- Display log of all questions -->
 		<h3>Questions Sent</h3>
 		<div id="questionLog"></div>
-
 		<!-- Display log of all student responses -->
 		<h3>Student Responses</h3>
 		<div id="responseLog"></div>
 
+        <!-- Display active students -->
 		<h4>Active Students</h4>
 		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 	</div>
@@ -63,38 +83,141 @@
                 const data = JSON.parse(e.data);
                 console.log(data);
                 
-                if(data.type === "qANDa"){
+                // data.qData contains the question text.
+                // data.aData is the structured question object.
+                document.getElementById('question').textContent = data.qData;
+                const qData = data.aData;
+
+                //MCQ QUESTION
+                // if (data.type === "qANDa") {
+                //     const radioAnswersDiv = document.getElementById('radioAnswers');
+                //     radioAnswersDiv.innerHTML = "";
+                //     document.getElementById('question').textContent = data.qData;
+                    
+                //     const answers = data.aData;
+                //     let correctAnswerIndex = answers.pop();  
+                //     let correctAnswerText = answers[correctAnswerIndex - 1];
+
+                //     // for keeping student answer counts
+                //     let answerCounter = 1;
+                //     answers.forEach((a, index) => {
+                //         let answerId = `answer-${index + 1}`;
+                //         radioAnswersDiv.innerHTML += `
+                //             <p>
+                //                 ${a} 
+                //                 <span id="${answerId}-count" class="answer-count">(0 students)</span>
+                //             </p>
+                //         `;
+                //     });
+
+                //     // Show the correct answer
+                //     radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
+                //     const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
+                //     document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
+                // }
+
+                if (data.type === "qANDa") {
+                    // data.qData contains the question text.
+                    // data.aData is the structured question object.
                     document.getElementById('question').textContent = data.qData;
-                    const answers = data.aData;
-                    answers.forEach(a => {
-                        document.getElementById('radioAnswers').innerHTML += `<p1 id=${a}>${a}</p1><br>`;
-                    });
+                    const qData = data.aData;
+                    
+                    if (qData.question_type === "MCQ") {
+                        document.getElementById("mcqContainer").style.display = "block";
+                        document.getElementById("dragDropContainer").style.display = "none";
+                        let radioDiv = document.getElementById('radioAnswers');
+                        radioDiv.innerHTML = "";
+                        qData.options.forEach((option, index) => {
+                        radioDiv.innerHTML += `
+                            <p>
+                            ${option} <span id="count${index+1}">(0)</span>
+                            </p>
+                        `;
+                        });
+
+                        // Show the correct answer
+                        // radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
+                        // const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
+                        // document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
+                    }
+                    // DRAG-AND-DROP QUESTION TYPE (for teacher view)
+                    else if (qData.question_type === "DRAG_DROP") {
+                        document.getElementById("mcqContainer").style.display = "none";
+                        document.getElementById("dragDropContainer").style.display = "block";
+                        document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
+                        document.getElementById("options").textContent = "Options:" + qData.draggable_words.join(", ");
+                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;r
+                    }
+                }
+                    
+
+                //UPDATING THE COUNTS FOR MCQ
+                else if (data.type === "updatingCounts") {
+                    // Update the counts next to each answerr
+                    counts = data.answer_counts;
+                    student_answers = data.student_answers;
+
+                    // Loop through each answer option and update the count
+                    for (let i = 1; i <= 4; i++) {
+                        const answerCountElement = document.getElementById(`count${i}`);
+                        if (answerCountElement) {
+                            answerCountElement.textContent = `(${student_answers[i-1]} students)`;
+                        }
+                    }
+
+                    document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
                 }
 
-                if (data.type === "question") {
-                    document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
-                }
+                // //CODE FOR MESSAGES
+                // else if (data.type === "question") {
+                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
+                // }
 
-                if (data.type === "response") {
-                    document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
-                }
+                // else if (data.type === "response") {
+                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
+                // }
 
-                if (data.type === "studentUpdate") {
+                else if (data.type === "studentUpdate") {
                     const studentLog = document.querySelector('#studentLog');
                     studentLog.value = data.map.join('\n');
                 }
 
-                if (data.type === "guestStatus") {
+                //TOGGLE GUEST ACCESS
+                else if (data.type === "guestStatus") {
                     allowGuests = data.allow_guests;
                     document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
                 }
 
-                if (data.type === "clearQuestions") {
-                    document.querySelector("#questionLog").innerHTML = "";
-                }
+
+                //USERNAMES AND HOSTNAME
+                else if (data.type === "username") {
+                        const usernameElement = document.getElementById("username");
+                        const roomTitleElement = document.getElementById("roomTitle");  
+                        const hostName = data.hostName;
+                        if (usernameElement) {
+                            usernameElement.textContent = data.username;
+                        }
+                        if (roomTitleElement) {
+                            if (data.hostName   == data.username) {
+                                roomTitleElement.textContent = "Quiz Controller, hosted by you"
+                            } 
+                            else {
+                                roomTitleElement.textContent = "Quiz Controller, hosted by " + data.hostName;
+                            }
+                        }
+
+                    }
                 
-                if (data.type === "clearResponses") {
-                    document.querySelector("#responseLog").innerHTML = "";
+                // // CODE FOR CLEARING MESSAGES
+                // else if (data.type === "clearQuestions") {
+                //     document.querySelector("#questionLog").innerHTML = "";
+                // }
+                
+                // else if (data.type === "clearResponses") {
+                //     document.querySelector("#responseLog").innerHTML = "";
+                // }
+                else {
+                    console.log("Unknown message type: ", data);
                 }
             };
 
@@ -156,5 +279,22 @@
                 quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
             }
         });
+
+        document.getElementById("showAnswerBtn").addEventListener("click", function () {
+                
+            let showAnswerStatus = document.getElementById("showAnswerStatus");
+
+            if (showAnswerStatus.textContent === "Showing Answer: Off") {
+                showAnswerStatus.textContent = "Showing Answer: On";
+            } 
+            else {
+                showAnswerStatus.textContent = "Showing Answer: Off";
+            }
+            
+            quizSocket.send(JSON.stringify({
+                    'type': 'showCorrectAnswer'
+                }));
+            });
+            
     </script>
 {% endblock %}

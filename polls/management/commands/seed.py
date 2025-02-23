@@ -49,14 +49,21 @@ quiz_fixtures = [
             {"text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "is_correct_option_3": True},
             {"text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "is_correct_option_2": True},
         ]
+    },
+    {
+        "title": "Drag and Drop Example",
+        "description": "A quiz featuring a drag and drop question.",
+        "questions": [
+            {"text": "The ___ jumps over the ___.", "question_type": "DRAG_DROP", "correct_answer": "fox dog", "draggable_words": ["fox", "dog", "cat", "cow"]},
+            {"text": "Hello my name is ___", "question_type": "DRAG_DROP", "correct_answer": "Mushtaq", "draggable_words": ["Mushtaq", "Keeka", "Efe", "Hossain", "Maiwand", "Rishi"]}
+        ]
     }
 ]
 
 
 class Command(BaseCommand):
     """Build automation command to seed the database."""
-
-    USER_COUNT = 500
+    USER_COUNT = 100
     QUIZ_COUNT = 100
     DEFAULT_PASSWORD = 'Password123@'
     help = 'Seeds the database with sample data'
@@ -145,18 +152,27 @@ class Command(BaseCommand):
 
     def create_questions(self, quiz, questions):
         for q in questions:
-            Question.objects.create(
-                quiz=quiz,
-                text=q["text"],
-                option_1=q["options"][0],
-                option_2=q["options"][1],
-                option_3=q["options"][2],
-                option_4=q["options"][3],
-                is_correct_option_1=q.get("is_correct_option_1", False),
-                is_correct_option_2=q.get("is_correct_option_2", False),
-                is_correct_option_3=q.get("is_correct_option_3", False),
-                is_correct_option_4=q.get("is_correct_option_4", False),
-            )
+            if q.get("question_type", "MCQ") == "DRAG_DROP":
+                Question.objects.create(
+                    quiz=quiz,
+                    text=q["text"],
+                    question_type="DRAG_DROP",
+                    correct_answer=q["correct_answer"],
+                    draggable_words=q["draggable_words"],
+                )
+            else:
+                Question.objects.create(
+                    quiz=quiz,
+                    text=q["text"],
+                    option_1=q["options"][0],
+                    option_2=q["options"][1],
+                    option_3=q["options"][2],
+                    option_4=q["options"][3],
+                    is_correct_option_1=q.get("is_correct_option_1", False),
+                    is_correct_option_2=q.get("is_correct_option_2", False),
+                    is_correct_option_3=q.get("is_correct_option_3", False),
+                    is_correct_option_4=q.get("is_correct_option_4", False),
+                )
 
     def generate_questions(self, quiz):
         for _ in range(5):
@@ -169,6 +185,7 @@ class Command(BaseCommand):
             Question.objects.create(
                 quiz=quiz,
                 text=self.faker.text(),
+                question_type="MCQ",
                 option_1=self.faker.word(),
                 option_2=self.faker.word(),
                 option_3=self.faker.word(),
@@ -184,5 +201,3 @@ def create_username(first_name, last_name):
 
 def create_email(first_name, last_name):
     return first_name + '.' + last_name + '@example.org'
-
-
