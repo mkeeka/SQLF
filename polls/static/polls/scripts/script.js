@@ -1,12 +1,12 @@
-function slideLeft() {
-    let slider = document.querySelector('.quiz-slider');
+function slideLeft(sliderId) {
+    let slider = document.getElementById(sliderId);
     let cardWidth = document.querySelector('.quiz-card-slide').offsetWidth + 15; 
     let visibleCards = Math.floor(slider.offsetWidth / cardWidth);
     slider.scrollBy({ left: -visibleCards * cardWidth, behavior: 'smooth' });
 }
 
-function slideRight() {
-    let slider = document.querySelector('.quiz-slider');
+function slideRight(sliderId) {
+    let slider = document.getElementById(sliderId);
     let cardWidth = document.querySelector('.quiz-card-slide').offsetWidth + 15; 
     let visibleCards = Math.floor(slider.offsetWidth / cardWidth);
     slider.scrollBy({ left: visibleCards * cardWidth, behavior: 'smooth' });

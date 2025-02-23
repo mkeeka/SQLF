@@ -12,8 +12,8 @@
     {% if page_object %}
             <h2 class="quiz-title"> Your Quizzes: </h2>
             <div class="quiz-slider-cont">
-                <button class="slide-left" onclick="slideLeft()"> <i class="bi bi-arrow-left-square"></i> </button>
-                <div class="quiz-slider">
+                <button class="slide-left" onclick="slideLeft('yourQuizSlider')"> <i class="bi bi-arrow-left-square"></i> </button>
+                <div class="quiz-slider" id="yourQuizSlider">
                     {% for quiz in page_object|slice:":3" %}
                     <div class="quiz-card-slide">
                         <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
@@ -24,13 +24,13 @@
                     </div>
                     {% endfor %}
                 </div>
-                <button class="slide-right" onclick="slideRight()"> <i class="bi bi-arrow-right-square"></i> </button>
+                <button class="slide-right" onclick="slideRight('yourQuizSlider')"> <i class="bi bi-arrow-right-square"></i> </button>
             </div>
 
             <h2 class="quiz-title"> Most Popular Quizzes: </h2>
             <div class="quiz-slider-cont">
-                <button class="slide-left" onclick="slideLeft()"> <i class="bi bi-arrow-left-square"></i> </button>
-                <div class="quiz-slider">
+                <button class="slide-left" onclick="slideLeft('popularQuizSlider')"> <i class="bi bi-arrow-left-square"></i> </button>
+                <div class="quiz-slider" id="popularQuizSlider">
                     {% for quiz in quiz_all %}
                     <div class="quiz-card-slide">
                         <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
@@ -43,7 +43,7 @@
                     </div>
                     {% endfor %}
                 </div>
-                <button class="slide-right" onclick="slideRight()"> <i class="bi bi-arrow-right-square"></i> </button>
+                <button class="slide-right" onclick="slideRight('popularQuizSlider')"> <i class="bi bi-arrow-right-square"></i> </button>
             </div>
 
 

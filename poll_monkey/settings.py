@@ -86,6 +86,13 @@ WSGI_APPLICATION = 'poll_monkey.wsgi.application'
 
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-teacher-cache',
+    }
+}
+
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
