@@ -119,25 +119,34 @@ class ChatConsumer(AsyncWebsocketConsumer):
         try:
             chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
 
-            #Manually Overwrite 
-            # chosenQuiz = 9
-
             # Fetch all questions 
             questions_data = await sync_to_async(
                 lambda: list(Question.objects.filter(quiz_id=chosenQuiz)
-                            .values("text", "question_type", "option_1", "option_2", "option_3", "option_4", "correct_option", "correct_answer", "draggable_words"))
+                            .values("text", "question_type", "option_1", "option_2", "option_3", "option_4",
+                                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4",
+                                    "correct_answer", "draggable_words"))
             )()
 
             if not questions_data:
                 print("No questions found for quiz", chosenQuiz)
                 return
-            
+
             # Build a dictionary keyed by the question text.
             qAndA = {}
             for q in questions_data:
                 qtype = q["question_type"]
                 if qtype == "MCQ":
-                    # For MCQs, store options in a list and include the correct option as an integer.
+                    # Determine correct options (since multiple options can now be correct)
+                    correct_options = []
+                    if q["is_correct_option_1"]:
+                        correct_options.append(1)
+                    if q["is_correct_option_2"]:
+                        correct_options.append(2)
+                    if q["is_correct_option_3"]:
+                        correct_options.append(3)
+                    if q["is_correct_option_4"]:
+                        correct_options.append(4)
+
                     qAndA[q["text"]] = {
                         "question_type": "MCQ",
                         "options": [
@@ -146,36 +155,20 @@ class ChatConsumer(AsyncWebsocketConsumer):
                             str(q["option_3"]),
                             str(q["option_4"])
                         ],
-                        "correct_option": int(q["correct_option"])
+                        "correct_options": correct_options  # Updated to store multiple correct answers
                     }
                 elif qtype == "DRAG_DROP":
-                    # For Drag-and-Drop, send the incomplete sentence (q["text"]),
-                    # the correct answer text (q["correct_answer"]) and the draggable blocks (q["draggable_words"]).
-
-                    print(q["question_type"], q["text"], q["correct_answer"], q["draggable_words"])
-
                     qAndA[q["text"]] = {
                         "question_type": "DRAG_DROP",
                         "incomplete_sentence": q["text"],
                         "correct_answer": q["correct_answer"],
                         "draggable_words": q["draggable_words"]  
                     }
-                # (You can add additional branches for WRITTEN if needed.)
+            
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
         except Exception as e:
             print("Error loading quiz:", e)
-
-
-    async def sendQuizInformation(self):
-        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-        currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-        questionData = myQuiz[currentQuestion]  
-        await self.channel_layer.group_send(self.group_name, {
-            'type': 'qANDa',
-            'qData': currentQuestion,
-            'aData': questionData 
-        })
 
 
     async def disconnect(self, close_code):
@@ -195,7 +188,29 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         
-        if message_type == "answerSelection":         
+        if message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
+            self.showCorrectAnswer = not self.showCorrectAnswer 
+            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+            questionData = myQuiz[currentQuestion]
+            
+            if questionData["question_type"] == "MCQ":
+                correctOptions = questionData["correct_options"]
+                correctAnswers = [questionData["options"][i - 1] for i in correctOptions]  # Fetching correct answer texts
+
+            elif questionData["question_type"] == "DRAG_DROP":
+                correctAnswers = questionData["correct_answer"]
+            else:
+                correctAnswers = ""
+
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'displayCorrectAnswer',
+                'showAnswer': self.showCorrectAnswer,
+                'question': currentQuestion,
+                'correctAnswer': correctAnswers  # Updated to send multiple correct answers
+            })
+
+        elif message_type == "answerSelection":         
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
             username = self.scope['user'].username
@@ -236,31 +251,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'student_answers': answerArray  # Array with counts for each option
             })
 
-        elif message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
-            self.showCorrectAnswer = not self.showCorrectAnswer 
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-            questionData = myQuiz[currentQuestion]
-            
-            # For MCQ questions:
-            if questionData["question_type"] == "MCQ":
-                correctOption = questionData["correct_option"]
-                correctAnswer = questionData["options"][correctOption - 1]
-
-            # For Drag-and-Drop questions:
-            elif questionData["question_type"] == "DRAG_DROP":
-                correctAnswer = questionData["correct_answer"]
-            else:
-                correctAnswer = ""
-            
-            await self.channel_layer.group_send(self.group_name, {
-                'type': 'displayCorrectAnswer',
-                'showAnswer': self.showCorrectAnswer,
-                'question': currentQuestion,
-                'correctAnswer': correctAnswer
-            })
-
-   
+        
 
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
@@ -327,6 +318,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
         #     'isLatex': text_data_json.get('isLatex', False)
         # })
 
+    async def sendQuizInformation(self):
+        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+        currentQuestion = list(myQuiz)[self.currentQuestionIndex]
+        questionData = myQuiz[currentQuestion]  
+        await self.channel_layer.group_send(self.group_name, {
+            'type': 'qANDa',
+            'qData': currentQuestion,
+            'aData': questionData 
+        })
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({
