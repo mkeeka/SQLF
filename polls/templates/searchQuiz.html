@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="search-quiz-div">
-    <h2>Search Quizzes</h2>
+    <h2 class="title">Search Quizzes</h2>
 
     <form id="search-quiz-card" method="GET" action="{% url 'searchQuizzes' %}">
         <input class="search-quiz-form"type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">

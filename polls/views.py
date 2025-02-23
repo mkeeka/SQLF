@@ -222,7 +222,8 @@ class ProfileView(LoginRequiredMixin, UpdateView):
             "email": user.email
         }
 
-class CreateQuizView(View):
+
+class CreateQuizView(LoginRequiredMixin, View):
     def post(self, request):
         quiz_form = QuizForm(request.POST)
         if quiz_form.is_valid():
@@ -237,7 +238,14 @@ class CreateQuizView(View):
         return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
 
 
-class AddQuestionsView(View):
+class AddQuestionsView(LoginRequiredMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        if quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to add questions to this quiz!")
+            return redirect('home')
+        return super().dispatch(request, *args, **kwargs)
+
     def post(self, request, quiz_id):
         quiz = get_object_or_404(Quiz, id=quiz_id)
         question_form = QuestionForm(request.POST)
@@ -245,6 +253,7 @@ class AddQuestionsView(View):
             question = question_form.save(commit=False)
             question.quiz = quiz
             question.save()
+            messages.success(request, "Question added successfully!")
             return redirect('add_questions', quiz_id=quiz.id)
         messages.error(request, "This question is invalid, please ensure that you have marked at least one option as correct.")
         return render(request, 'add-questions.html', 

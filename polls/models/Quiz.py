@@ -33,10 +33,10 @@ class Question(models.Model):
     question_type = models.CharField(max_length=200, choices=QUESTION_TYPES, default='MCQ')
 
     # Multiple Choice Question fields
-    option_1 = models.CharField(max_length=200, blank=True, null=True)
-    option_2 = models.CharField(max_length=200, blank=True, null=True)
-    option_3 = models.CharField(max_length=200, blank=True, null=True)
-    option_4 = models.CharField(max_length=200, blank=True, null=True)
+    option_1 = models.CharField(max_length=200)
+    option_2 = models.CharField(max_length=200)
+    option_3 = models.CharField(max_length=200)
+    option_4 = models.CharField(max_length=200)
 
     is_correct_option_1 = models.BooleanField(default=False)
     is_correct_option_2 = models.BooleanField(default=False)

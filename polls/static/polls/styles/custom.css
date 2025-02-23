@@ -11,11 +11,10 @@ p {
 h1 {
 	color: #774936;
 	font-size: 50px;
-	padding: 30px;
 }
 
-h2 {
-	padding-left: 30px;
+.title {
+	padding: 20px;
 }
 
 .home-div {
@@ -44,7 +43,7 @@ h2 {
 
 .form-heading {
     margin-bottom: 30px;
-    margin-top: -30px;
+	padding-bottom: 30px;
 }
 
 .form-container {
@@ -112,9 +111,12 @@ a {     /* Colour for login/signup link*/
  * Search quiz form
  */
 
-.search-quiz-div, 
+.search-quiz-div {
+	margin: 10px;
+}
+
 .quiz-controller-div{
-    margin: 10px;
+    margin: 30px;
 }
 
 textarea,
@@ -131,7 +133,7 @@ input{
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-	margin-left: 30px;
+	margin-left: 20px;
 }
 
 .search-quiz-form {
@@ -174,7 +176,7 @@ input{
 
 .quiz-title {
     padding-top: 20px;
-    padding-left: 30px;
+    padding-left: 20px;
     padding-bottom: 0px;
     margin-bottom: 2px;
 }
@@ -645,3 +647,4 @@ button:hover, .quiz-slide-btn:hover {
 .form-button-light:hover {
     background: #cb997e;
 }
+
