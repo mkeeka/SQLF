@@ -14,7 +14,7 @@
             <div class="quiz-slider-cont">
                 <button class="slide-left" onclick="slideLeft('yourQuizSlider')"> <i class="bi bi-arrow-left-square"></i> </button>
                 <div class="quiz-slider" id="yourQuizSlider">
-                    {% for quiz in page_object|slice:":3" %}
+                    {% for quiz in quiz_user %}
                     <div class="quiz-card-slide">
                         <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
                         <p class="quiz-card-slide-text">{{ quiz.description }}</p>
