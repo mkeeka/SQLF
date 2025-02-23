@@ -2,11 +2,12 @@
 
 {% block content %}
 
-<a class="return-back" href="{% url 'searchQuizzes' %}"> <i class="bi bi-arrow-left"></i> Back to Search </a>
+	<a class="return-back" href="{% url 'searchQuizzes' %}"> <i class="bi bi-arrow-left"></i> Back to Search </a>
 
-<div class="quiz-view">
-    <h2 class="quiz-view-title">{{ quiz.title }}</h2>
-        <p class="quiz-view-description"><strong>Description:</strong> {{ quiz.description }}</p>
+	<div class="quiz-view">
+    	<h2 class="quiz-view-title">{{ quiz.title }}</h2>
+		<a class="return-back" href="{% url 'runQuiz' quiz.id %}">Run Quiz</a>
+		<p class="quiz-view-description"><strong>Description:</strong> {{ quiz.description }}</p>
         <div class="quiz-view-create">
             <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
             <p><strong>Created At:</strong> {{ quiz.created_at }}</p>

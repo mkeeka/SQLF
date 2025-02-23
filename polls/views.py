@@ -95,7 +95,8 @@ class HomeView(View):
         quizzes = []
         cache_key = f"recent_quizzes_{request.user.id}"
         rec = cache.get(cache_key, [])
-        print(f"________{rec}")
+        for quiz in rec:
+            quiz.refresh_from_db()
 
         if request.user.is_authenticated:
             if request.user.role == User.Role.TEACHER:   
@@ -138,7 +139,11 @@ def quizController(request, hostName):
         return render(request, 'webSockets/quizController.html', {'hostName': hostName})
     else:
         return redirect('login')
-    
+
+def runQuiz(request, quiz_id):
+    selectedQuiz[request.user.username] = quiz_id
+    return redirect('quizController', hostName=request.user.username)
+
 
 class SearchQuizzes(LoginRequiredMixin, View):
     template_name = 'searchQuiz.html'
@@ -159,16 +164,17 @@ class SearchQuizzes(LoginRequiredMixin, View):
         quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
 
 
-        INVOICES_PER_PAGE = 18
+        QUIZZES_PER_PAGE = 18
 
-    
-        paginator = Paginator(quizzes, INVOICES_PER_PAGE)
+        paginator = Paginator(quizzes, QUIZZES_PER_PAGE)
         page_object = paginator.get_page(page_number)
-        tmp = Quiz.objects.all().order_by('-hits')
+        top_quizzes = Quiz.objects.all().order_by('-hits')
+        users_quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
 
         context = {
             'page_object': page_object,
-            'quiz_all': tmp,
+            'quiz_all': top_quizzes,
+            'quiz_user': users_quizzes,
             'query': query,
         }
 
@@ -184,12 +190,15 @@ class ViewQuiz(LoginRequiredMixin, View):
             return HttpResponseForbidden(forbidden_message.encode('utf-8'))
 
         quiz = Quiz.objects.get(id=quiz_id)
+        quiz.hits += 1
+        quiz.save()
+
         questions = Question.objects.filter(quiz=quiz)
         cache_key = f"recent_quizzes_{request.user.id}"
         recent_quizzes = cache.get(cache_key, [])
         CACHE_EXP_DAYS = 1
 
-        if quiz.id not in recent_quizzes:
+        if quiz not in recent_quizzes:
             recent_quizzes.append(quiz)
             cache.set(cache_key, recent_quizzes, timeout=86400*CACHE_EXP_DAYS)
         return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
