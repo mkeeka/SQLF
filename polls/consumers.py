@@ -35,22 +35,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             else:
                 # Check if guests are allowed
                 if not ChatConsumer.allow_guests:
-                    # **Send redirect instruction before closing**
-                    await self.accept()  # Accept connection so we can send a message
+                    await self.accept()  
                     await self.send(text_data=json.dumps({
                         'type': 'redirect',
                         'url': '/home/'  # Redirect to home page
                     }))
                     await self.close()
-                    return  # Stop further execution
+                    return
 
                 self.username = 'guest' + str(ChatConsumer.guestCounter)
                 ChatConsumer.guestCounter += 1
-
-            if self.group_name in ChatConsumer.user:
-                ChatConsumer.user[self.group_name].append(self.username)
-            else:
-                ChatConsumer.user[self.group_name] = [self.username]
 
         elif self.user_type == "teacher":
             self.username = self.scope["user"].username
@@ -58,6 +52,23 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         else:
             ChatConsumer.user[self.group_name] = []
+
+        #Prevent duplicate logins
+        if self.username in ChatConsumer.user.get(self.group_name, []):
+            users_in_group = ChatConsumer.user.get("polls_janedoe", [])
+            await self.accept()
+            await self.send(text_data=json.dumps({
+                'type': 'redirect',
+                'url': '/home/'
+            }))
+            await self.close()
+            return
+
+        #Add username to user 
+        if self.group_name in ChatConsumer.user:
+            ChatConsumer.user[self.group_name].append(self.username)
+        else:
+            ChatConsumer.user[self.group_name] = [self.username]
 
         # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
@@ -173,15 +184,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
-        if self.user_type == 'teacher' and self.host_name in authorisedHosts:
-            authorisedHosts.remove(self.host_name)
-            
+
+        # If the user was in the room, remove them
         if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
-            if self.user_type == "student":
-                ChatConsumer.user[self.group_name].remove(self.username)
+            ChatConsumer.user[self.group_name].remove(self.username)
+
+            # If the host (teacher) leaves, remove all students
+            if self.user_type == "teacher":
+                ChatConsumer.user[self.group_name] = []
 
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
+
+        # If the teacher was in the list of authorised hosts, remove them
+        if self.user_type == 'teacher' and self.host_name in authorisedHosts:
+            authorisedHosts.remove(self.host_name)
+
 
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
@@ -250,7 +268,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'answer_counts': total_answers,  # Total number of answers
                 'student_answers': answerArray  # Array with counts for each option
             })
-
         
 
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
