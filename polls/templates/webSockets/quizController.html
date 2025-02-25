@@ -31,13 +31,13 @@
         
         <!-- MCQ Container -->
         <div id="mcqContainer" style="display: none;">
-        <h2>Answers</h2>
-        <div id="radioAnswers"></div>
-        <h2 id="totalAnswers">Total answers: 0</h2>
-        <br>
-        <button id="PrevQuestion" type="button">Prev></button>
-        <button id="NextQuestion" type="button">Next</button>
-        <br>
+            <h2>Answers</h2>
+            <div id="radioAnswers"></div>
+            <h2 id="totalAnswers">Total answers: 0</h2>
+            <br>
+            <button id="PrevQuestion" type="button">Prev></button>
+            <button id="NextQuestion" type="button">Next</button>
+            <br>
         </div>
         
         <!-- Drag-and-Drop Container (Teacher View) -->
@@ -47,6 +47,10 @@
             <p id="options" >Options for drag and drop</p>
             <h3>Correct Answer:</h3>
             <p id="correctAnswerText"></p>  
+            <br>
+            <button id="PrevQuestion" type="button">Prev></button>
+            <button id="NextQuestion" type="button">Next</button>
+            <br>
         </div>
         
         <!-- Button for teacher to reveal the correct answer -->
@@ -88,34 +92,6 @@
                 // data.aData is the structured question object.
                 document.getElementById('question').textContent = data.qData;
                 const qData = data.aData;
-
-                //MCQ QUESTION
-                // if (data.type === "qANDa") {
-                //     const radioAnswersDiv = document.getElementById('radioAnswers');
-                //     radioAnswersDiv.innerHTML = "";
-                //     document.getElementById('question').textContent = data.qData;
-                    
-                //     const answers = data.aData;
-                //     let correctAnswerIndex = answers.pop();  
-                //     let correctAnswerText = answers[correctAnswerIndex - 1];
-
-                //     // for keeping student answer counts
-                //     let answerCounter = 1;
-                //     answers.forEach((a, index) => {
-                //         let answerId = `answer-${index + 1}`;
-                //         radioAnswersDiv.innerHTML += `
-                //             <p>
-                //                 ${a} 
-                //                 <span id="${answerId}-count" class="answer-count">(0 students)</span>
-                //             </p>
-                //         `;
-                //     });
-
-                //     // Show the correct answer
-                //     radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
-                //     const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
-                //     document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
-                // }
 
                 if (data.type === "qANDa") {
                     // data.qData contains the question text.
