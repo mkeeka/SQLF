@@ -65,10 +65,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
 
         #Add username to user 
-        if self.group_name in ChatConsumer.user:
-            ChatConsumer.user[self.group_name].append(self.username)
-        else:
-            ChatConsumer.user[self.group_name] = [self.username]
+        if  (self.username != self.host_name):
+            if (self.group_name in ChatConsumer.user):
+                ChatConsumer.user[self.group_name].append(self.username)
+            else:
+                ChatConsumer.user[self.group_name] = [self.username]
 
         # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
@@ -185,29 +186,28 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
 
+        # If the host (teacher) leaves, remove all students
+        if self.username == self.host_name and self.group_name in ChatConsumer.user:
+            if self.user_type == 'teacher' and self.host_name in authorisedHosts:
+                authorisedHosts.remove(self.host_name)
+
+            for student in ChatConsumer.user[self.group_name]:  # Notify all students
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'redirectMessage',
+                    'url': '/home/'
+                })
+
+            # Clear all users in the group
+            ChatConsumer.user[self.group_name] = []
+
         # If the user was in the room, remove them
-        if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
-            ChatConsumer.user[self.group_name].remove(self.username)
-
-            # If the host (teacher) leaves, remove all students
-            if self.username == self.host_name:  # Host is leaving
-                if self.group_name in ChatConsumer.user:
-                    for student in ChatConsumer.user[self.group_name]:  # Notify all students
-                        await self.channel_layer.group_send(self.group_name, {
-                            'type': 'redirectMessage',
-                            'url': '/home/'
-                        })
-
-                    # Clear all users in the group
-                    ChatConsumer.user[self.group_name] = []
+        elif self.group_name in ChatConsumer.user:
+            if self.username in ChatConsumer.user[self.group_name]: 
+                ChatConsumer.user[self.group_name].remove(self.username)
 
             # Remove the user from the WebSocket group
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
-
-        # If the teacher was in the list of authorised hosts, remove them
-        if self.user_type == 'teacher' and self.host_name in authorisedHosts:
-            authorisedHosts.remove(self.host_name)
 
 
     async def receive(self, text_data):
