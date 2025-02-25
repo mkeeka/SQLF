@@ -74,7 +74,7 @@
         let allowGuests = true;
 
         function createWebSocket() {
-            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");

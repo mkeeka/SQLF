@@ -78,7 +78,7 @@
 			}
 
 			function initializeWebSocket() {
-				quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
 				
 				quizSocket.onopen = function () {
 					console.log("WebSocket connected successfully");
