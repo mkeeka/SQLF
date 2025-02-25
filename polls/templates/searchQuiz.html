@@ -6,7 +6,7 @@
 
     <form id="search-quiz-card" method="GET" action="{% url 'searchQuizzes' %}">
         <input class="search-quiz-form"type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
-        <button class="search-quiz-button" type="submit"><i class="bi bi-search"></i></button>
+        <button class="search-quiz-button" type="submit">Search</button>
     </form>
 
     {% if page_object %}
