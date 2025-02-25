@@ -72,7 +72,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
-        await self.accept()  # Ensure connection is accepted before sending messages
+        await self.accept()  
 
         # Send the username to the front-end
         await self.send(text_data=json.dumps({
@@ -190,9 +190,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
             ChatConsumer.user[self.group_name].remove(self.username)
 
             # If the host (teacher) leaves, remove all students
-            if self.user_type == "teacher":
-                ChatConsumer.user[self.group_name] = []
+            if self.username == self.host_name:  # Host is leaving
+                if self.group_name in ChatConsumer.user:
+                    for student in ChatConsumer.user[self.group_name]:  # Notify all students
+                        await self.channel_layer.group_send(self.group_name, {
+                            'type': 'redirectMessage',
+                            'url': '/home/'
+                        })
 
+                    # Clear all users in the group
+                    ChatConsumer.user[self.group_name] = []
+
+            # Remove the user from the WebSocket group
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
@@ -225,7 +234,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'type': 'displayCorrectAnswer',
                 'showAnswer': self.showCorrectAnswer,
                 'question': currentQuestion,
-                'correctAnswer': correctAnswers  # Updated to send multiple correct answers
+                'correctAnswer': correctAnswers  
             })
 
         elif message_type == "answerSelection":         
@@ -398,5 +407,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'correctAnswer': event['correctAnswer'],
             'showAnswer': event['showAnswer']
         }))
+
+    async def redirectMessage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'redirect',
+            'url': event['url']
+        }))
+
 
         
