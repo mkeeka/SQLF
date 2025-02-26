@@ -58,6 +58,7 @@
 			const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
 			let correctAnswerIndex = null;
 			let correctAnswerText = "";
+			let username = "";
 
 			if (!authHosts.includes(hostName)) {
 				window.location.pathname = '/home/';
@@ -218,10 +219,11 @@
 						}
 					}
 
-					if (data.type === "username") {
-						const usernameElement = document.getElementById("username");
+					else if (data.type === "username") {
+						usernameElement = document.getElementById("username");
+						username = data.username;
 						const roomTitleElement = document.getElementById("roomTitle");
-						if (usernameElement) {
+						if (username) {
 							usernameElement.textContent = data.username;
 						}
 						if(roomTitleElement){
@@ -260,6 +262,7 @@
 						if (event.target.type === "radio") {
 							quizSocket.send(JSON.stringify({
 								"type": "answerSelection",
+								"username": username,
 								"question": document.getElementById('question').textContent,
 								"selected_option": event.target.value
 							}));
