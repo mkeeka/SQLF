@@ -14,6 +14,13 @@
             <div class="quiz-slider-cont">
                 <button class="slide-left" onclick="slideLeft('yourQuizSlider')"> <i class="bi bi-arrow-left-square"></i> </button>
                 <div class="quiz-slider" id="yourQuizSlider">
+                    <!-- Static Create Quiz Card -->
+                    <div class="quiz-card-slide create-quiz-card">
+                        <a href="{% url 'create_quiz' %}" class="create-quiz-link">
+                            <h2 class="create-quiz-text"><i class="bi bi-plus-square"></i></h2>
+                            <p class="create-quiz-subtext">Create Quiz</p>
+                        </a>
+                    </div>
                     {% for quiz in quiz_user %}
                     <div class="quiz-card-slide">
                         <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
