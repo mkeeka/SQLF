@@ -53,6 +53,7 @@
 		<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 		<script>
 			const hostName = "{{ hostName }}";
+			const environment = "{{ environment }}";
 			let quizSocket = null;
 			const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 			const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
@@ -79,7 +80,12 @@
 			}
 
 			function initializeWebSocket() {
-				quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				if (environment === 'production') {
+					quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				}
+				else {
+					quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				}
 				
 				quizSocket.onopen = function () {
 					console.log("WebSocket connected successfully");
