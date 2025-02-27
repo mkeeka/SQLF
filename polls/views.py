@@ -10,11 +10,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
-from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuestionForm, QuizForm
-from polls.models import Quiz, User, Question
+from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuizForm
+from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQuestionForm, QuestionTypeForm, WrittenQuestionForm
+from polls.models import Quiz, User, MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion, BaseQuestion
 from django.core.cache import cache
 import json
-
 
 
 class LoginProhibitedMixin:
@@ -140,7 +140,7 @@ def quizController(request, hostName):
     else:
         return redirect('login')
 
-def runQuiz(request, quiz_id):
+def run_quiz_view(request, quiz_id):
     selectedQuiz[request.user.username] = quiz_id
     return redirect('quizController', hostName=request.user.username)
 
@@ -179,7 +179,7 @@ class SearchQuizzes(LoginRequiredMixin, View):
         }
 
         return render(request, self.template_name, context)
-
+    
 
 class ViewQuiz(LoginRequiredMixin, View):
     template_name = 'quizView.html'
@@ -193,7 +193,13 @@ class ViewQuiz(LoginRequiredMixin, View):
         quiz.hits += 1
         quiz.save()
 
-        questions = Question.objects.filter(quiz=quiz)
+        drag_drop_questions = DragDropQuestion.objects.filter(quiz=quiz)
+        multiple_choice_questions = MultipleChoiceQuestion.objects.filter(quiz=quiz)
+        written_questions = WrittenQuestion.objects.filter(quiz=quiz)
+
+        context = {'quiz': quiz, 'drag_drop_questions': drag_drop_questions, 
+                   'multiple_choice_questions': multiple_choice_questions, 'written_questions': written_questions}
+
         cache_key = f"recent_quizzes_{request.user.id}"
         recent_quizzes = cache.get(cache_key, [])
         CACHE_EXP_DAYS = 1
@@ -201,7 +207,8 @@ class ViewQuiz(LoginRequiredMixin, View):
         if quiz not in recent_quizzes:
             recent_quizzes.append(quiz)
             cache.set(cache_key, recent_quizzes, timeout=86400*CACHE_EXP_DAYS)
-        return render(request, self.template_name, {'quiz': quiz, 'questions': questions})
+        
+        return render(request, self.template_name, context)
 
 
 class ProfileView(LoginRequiredMixin, UpdateView):
@@ -223,22 +230,35 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         }
 
 
-class CreateQuizView(LoginRequiredMixin, View):
+class TeacherRequiredMixin:
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.role != 'teacher':
+            return HttpResponseForbidden("You must be a teacher to access this page.")
+        return super().dispatch(request, *args, **kwargs)
+    
+
+class CreateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    template_name = 'create-quiz.html'
+
     def post(self, request):
         quiz_form = QuizForm(request.POST)
         if quiz_form.is_valid():
             quiz = quiz_form.save(commit=False)
             quiz.created_by = request.user
             quiz.save()
+            messages.success(request, "Quiz created successfully!")
             return redirect('add_questions', quiz_id=quiz.id)
-        return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
-
+        return render(request, self.template_name, {'quiz_form': quiz_form})
+    
     def get(self, request):
         quiz_form = QuizForm()
-        return render(request, 'create-quiz.html', {'quiz_form': quiz_form})
+        return render(request, self.template_name, {'quiz_form': quiz_form})
 
 
-class AddQuestionsView(LoginRequiredMixin, View):
+class SelectQuestionTypeView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    template_name = 'select-question-type.html'
+
     def dispatch(self, request, *args, **kwargs):
         quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
         if quiz.created_by != request.user:
@@ -246,22 +266,88 @@ class AddQuestionsView(LoginRequiredMixin, View):
             return redirect('home')
         return super().dispatch(request, *args, **kwargs)
 
-    def post(self, request, quiz_id):
-        quiz = get_object_or_404(Quiz, id=quiz_id)
-        question_form = QuestionForm(request.POST)
-        if question_form.is_valid():
-            question = question_form.save(commit=False)
-            question.quiz = quiz
-            question.save()
-            messages.success(request, "Question added successfully!")
-            return redirect('add_questions', quiz_id=quiz.id)
-        messages.error(request, "This question is invalid, please ensure that you have marked at least one option as correct.")
-        return render(request, 'add-questions.html', 
-                     {'question_form': question_form, 'quiz': quiz})
-
     def get(self, request, quiz_id):
         quiz = get_object_or_404(Quiz, id=quiz_id)
-        question_form = QuestionForm(initial={'quiz': quiz})
-        return render(request, 'add-questions.html', 
-                     {'question_form': question_form, 'quiz': quiz})
+        question_type_form = QuestionTypeForm()
+        return render(request, self.template_name, {
+            'question_type_form': question_type_form,
+            'quiz': quiz
+        })
+
+    def post(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        question_type_form = QuestionTypeForm(request.POST)
+        
+        if question_type_form.is_valid():
+            question_type = question_type_form.cleaned_data['question_type']
+            return redirect('add_question', quiz_id=quiz.id, question_type=question_type)
+        
+        return render(request, self.template_name, {
+            'question_type_form': question_type_form,
+            'quiz': quiz
+        })
+
+
+class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    template_name = 'add-questions.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        if quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to add questions to this quiz!")
+            return redirect('home')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, quiz_id, question_type=None):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        
+        if not question_type:
+            return redirect('select_question_type', quiz_id=quiz_id)
+        
+        form = self._get_form_for_type(question_type, quiz=quiz)
+        
+        context = {
+            'quiz': quiz,
+            'question_form': form,
+            'question_type': question_type
+        }
+        
+        return render(request, self.template_name, context)
+
+    def post(self, request, quiz_id, question_type):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        
+        form = self._get_form_for_type(question_type, data=request.POST, quiz=quiz)
+        
+        if form.is_valid():
+            question = form.save(commit=False)
+            question.quiz = quiz
+            question.save()
+            
+            # Redirect based on what the user wants to do next
+            if 'add_another' in request.POST:
+                messages.success(request, "Question added successfully!")
+                return redirect('select_question_type', quiz_id=quiz.id)
+            else:
+                messages.success(request, "Quiz saved successfully!")
+                return redirect('quizDetails', quiz_id=quiz.id)
+        
+        context = {
+            'quiz': quiz,
+            'question_form': form,
+            'question_type': question_type
+        }
+        
+        return render(request, self.template_name, context)
+    
+    def _get_form_for_type(self, question_type, data=None, quiz=None):
+        """Helper method to get the appropriate form based on question type"""
+        if question_type == 'MCQ':
+            return MultipleChoiceQuestionForm(data=data, quiz=quiz)
+        elif question_type == 'DRAG_DROP':
+            return DragDropQuestionForm(data=data, quiz=quiz)
+        elif question_type == 'WRITTEN':
+            return WrittenQuestionForm(data=data, quiz=quiz)
+        else:
+            raise ValueError(f"Unknown question type: {question_type}")
 
