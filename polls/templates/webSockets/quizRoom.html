@@ -53,11 +53,13 @@
 		<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 		<script>
 			const hostName = "{{ hostName }}";
+			const environment = "{{ environment }}";
 			let quizSocket = null;
 			const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 			const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
 			let correctAnswerIndex = null;
 			let correctAnswerText = "";
+			let username = "";
 
 			if (!authHosts.includes(hostName)) {
 				window.location.pathname = '/home/';
@@ -78,7 +80,12 @@
 			}
 
 			function initializeWebSocket() {
-				quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				if (environment === 'production') {
+					quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				}
+				else {
+					quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+				}
 				
 				quizSocket.onopen = function () {
 					console.log("WebSocket connected successfully");
@@ -218,10 +225,11 @@
 						}
 					}
 
-					if (data.type === "username") {
-						const usernameElement = document.getElementById("username");
+					else if (data.type === "username") {
+						usernameElement = document.getElementById("username");
+						username = data.username;
 						const roomTitleElement = document.getElementById("roomTitle");
-						if (usernameElement) {
+						if (username) {
 							usernameElement.textContent = data.username;
 						}
 						if(roomTitleElement){
@@ -260,6 +268,7 @@
 						if (event.target.type === "radio") {
 							quizSocket.send(JSON.stringify({
 								"type": "answerSelection",
+								"username": username,
 								"question": document.getElementById('question').textContent,
 								"selected_option": event.target.value
 							}));

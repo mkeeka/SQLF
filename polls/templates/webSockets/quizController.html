@@ -30,13 +30,10 @@
         
         <!-- MCQ Container -->
         <div id="mcqContainer" style="display: none;">
-        <h2>Answers</h2>
-        <div id="radioAnswers"></div>
-        <h2 id="totalAnswers">Total answers: 0</h2>
-        <br>
-        <button id="PrevQuestion" type="button">Prev></button>
-        <button id="NextQuestion" type="button">Next</button>
-        <br>
+            <h2>Answers</h2>
+            <div id="radioAnswers"></div>
+            <h2 id="totalAnswers">Total answers: 0</h2>
+            
         </div>
         
         <!-- Drag-and-Drop Container (Teacher View) -->
@@ -47,17 +44,21 @@
             <h3>Correct Answer:</h3>
             <p id="correctAnswerText"></p>  
         </div>
+        <br>
+            <button id="PrevQuestion" type="button">Prev></button>
+            <button id="NextQuestion" type="button">Next</button>
+            <br>
         
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
         <p id="showAnswerStatus">Showing Answer: Off</p>
 
 		<!-- Display log of all questions -->
-		<h3>Questions Sent</h3>
-		<div id="questionLog"></div>
+		<!-- <h3>Questions Sent</h3>
+		<div id="questionLog"></div> -->
 		<!-- Display log of all student responses -->
-		<h3>Student Responses</h3>
-		<div id="responseLog"></div>
+		<!-- <h3>Student Responses</h3>
+		<div id="responseLog"></div> -->
 
         <!-- Display active students -->
 		<h4>Active Students</h4>
@@ -68,12 +69,18 @@
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
+        const environment = "{{ environment }}";
         let quizSocket = null;
         const userType = "teacher";
         let allowGuests = true;
 
         function createWebSocket() {
-            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            if (environment === 'production') {
+                quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            }
+            else {
+                quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            }
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");
@@ -87,34 +94,6 @@
                 // data.aData is the structured question object.
                 document.getElementById('question').textContent = data.qData;
                 const qData = data.aData;
-
-                //MCQ QUESTION
-                // if (data.type === "qANDa") {
-                //     const radioAnswersDiv = document.getElementById('radioAnswers');
-                //     radioAnswersDiv.innerHTML = "";
-                //     document.getElementById('question').textContent = data.qData;
-                    
-                //     const answers = data.aData;
-                //     let correctAnswerIndex = answers.pop();  
-                //     let correctAnswerText = answers[correctAnswerIndex - 1];
-
-                //     // for keeping student answer counts
-                //     let answerCounter = 1;
-                //     answers.forEach((a, index) => {
-                //         let answerId = `answer-${index + 1}`;
-                //         radioAnswersDiv.innerHTML += `
-                //             <p>
-                //                 ${a} 
-                //                 <span id="${answerId}-count" class="answer-count">(0 students)</span>
-                //             </p>
-                //         `;
-                //     });
-
-                //     // Show the correct answer
-                //     radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
-                //     const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
-                //     document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
-                // }
 
                 if (data.type === "qANDa") {
                     // data.qData contains the question text.
@@ -243,6 +222,7 @@
 
         document.querySelector('#NextQuestion').onclick = function () {
             document.getElementById('radioAnswers').innerHTML = "";
+            document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
             if (quizSocket.readyState === WebSocket.OPEN) {
                 quizSocket.send(JSON.stringify({
                     "type": "nextQuestion",
@@ -252,6 +232,7 @@
 
         document.querySelector('#PrevQuestion').onclick = function () {
             document.getElementById('radioAnswers').innerHTML = "";
+            document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
             if (quizSocket.readyState === WebSocket.OPEN) {
                 quizSocket.send(JSON.stringify({
                     "type": "prevQuestion",

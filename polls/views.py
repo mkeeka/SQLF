@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -128,15 +129,17 @@ authorisedHosts = []
 
 
 def quizRoom(request, hostName):
+    environment = settings.ENVIRONMENT
     return render(request, 'webSockets/quizRoom.html',
-                  {'hostName': hostName, 'authorisedHosts': json.dumps(authorisedHosts)})
+                  {'hostName': hostName, 'authorisedHosts': json.dumps(authorisedHosts), 'environment': environment})
 
 
 def quizController(request, hostName):
     if request.user.is_authenticated:
         hostName = request.user.username
+        environment = settings.ENVIRONMENT
         authorisedHosts.append(hostName)
-        return render(request, 'webSockets/quizController.html', {'hostName': hostName})
+        return render(request, 'webSockets/quizController.html', {'hostName': hostName, 'environment': environment})
     else:
         return redirect('login')
 
@@ -161,8 +164,7 @@ class SearchQuizzes(LoginRequiredMixin, View):
         except ValueError:
             page_number = 1, 1
 
-        quizzes = Quiz.objects.filter(title__icontains=query) if query else Quiz.objects.all()
-
+        quizzes = list(Quiz.objects.filter(title__icontains=query)) if query else list(Quiz.objects.all())
 
         QUIZZES_PER_PAGE = 18
 

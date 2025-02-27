@@ -35,22 +35,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             else:
                 # Check if guests are allowed
                 if not ChatConsumer.allow_guests:
-                    # **Send redirect instruction before closing**
-                    await self.accept()  # Accept connection so we can send a message
+                    await self.accept()  
                     await self.send(text_data=json.dumps({
                         'type': 'redirect',
                         'url': '/home/'  # Redirect to home page
                     }))
                     await self.close()
-                    return  # Stop further execution
+                    return
 
                 self.username = 'guest' + str(ChatConsumer.guestCounter)
                 ChatConsumer.guestCounter += 1
-
-            if self.group_name in ChatConsumer.user:
-                ChatConsumer.user[self.group_name].append(self.username)
-            else:
-                ChatConsumer.user[self.group_name] = [self.username]
 
         elif self.user_type == "teacher":
             self.username = self.scope["user"].username
@@ -59,9 +53,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
         else:
             ChatConsumer.user[self.group_name] = []
 
+        #Prevent duplicate logins
+        if self.username in ChatConsumer.user.get(self.group_name, []):
+            users_in_group = ChatConsumer.user.get("polls_janedoe", [])
+            await self.accept()
+            await self.send(text_data=json.dumps({
+                'type': 'redirect',
+                'url': '/home/'
+            }))
+            await self.close()
+            return
+
+        #Add username to user 
+        if  (self.username != self.host_name):
+            if (self.group_name in ChatConsumer.user):
+                ChatConsumer.user[self.group_name].append(self.username)
+            else:
+                ChatConsumer.user[self.group_name] = [self.username]
+
         # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
-        await self.accept()  # Ensure connection is accepted before sending messages
+        await self.accept()  
 
         # Send the username to the front-end
         await self.send(text_data=json.dumps({
@@ -173,15 +185,30 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
-        if self.user_type == 'teacher' and self.host_name in authorisedHosts:
-            authorisedHosts.remove(self.host_name)
-            
-        if self.group_name in ChatConsumer.user and self.username in ChatConsumer.user[self.group_name]:
-            if self.user_type == "student":
+
+        # If the host (teacher) leaves, remove all students
+        if self.username == self.host_name and self.group_name in ChatConsumer.user:
+            if self.user_type == 'teacher' and self.host_name in authorisedHosts:
+                authorisedHosts.remove(self.host_name)
+
+            for student in ChatConsumer.user[self.group_name]:  # Notify all students
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'redirectMessage',
+                    'url': '/home/'
+                })
+
+            # Clear all users in the group
+            ChatConsumer.user[self.group_name] = []
+
+        # If the user was in the room, remove them
+        elif self.group_name in ChatConsumer.user:
+            if self.username in ChatConsumer.user[self.group_name]: 
                 ChatConsumer.user[self.group_name].remove(self.username)
 
+            # Remove the user from the WebSocket group
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
+
 
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
@@ -207,40 +234,49 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'type': 'displayCorrectAnswer',
                 'showAnswer': self.showCorrectAnswer,
                 'question': currentQuestion,
-                'correctAnswer': correctAnswers  # Updated to send multiple correct answers
+                'correctAnswer': correctAnswers  
             })
 
         elif message_type == "answerSelection":         
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
-            username = self.scope['user'].username
+            username = text_data_json["username"]
 
+            uniqueUsername = self.host_name + username
+            uniqueQuestion = self.host_name + question_text
+
+            
             # Initialize dictionaries if they do not exist
-            if question_text not in self.student_answers:
-                self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
+            if uniqueQuestion not in ChatConsumer.student_answers:
+                ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
 
-            if username not in self.student_selections:
-                self.student_selections[username] = {}
+            if uniqueUsername not in ChatConsumer.student_selections:
+                ChatConsumer.student_selections[uniqueUsername] = {}
 
             #Get the students previous answer
-            previous_answer = self.student_selections.get(username, {}).get(question_text, None)
+            previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
 
             # Decrement the previous selection count
             if previous_answer is not None:
-                self.student_answers[question_text][previous_answer] = max(0, self.student_answers[question_text][previous_answer] - 1)
+                ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
+                    0,
+                    ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
+                )
+            
 
             # Increment new selection count
-            if selected_option in self.student_answers.get(question_text, {}):
-                self.student_answers[question_text][selected_option] += 1
+            if selected_option in ChatConsumer.student_answers.get(uniqueQuestion, {}):
+                ChatConsumer.student_answers[uniqueQuestion][selected_option] += 1
 
             # Update student's latest answer
-            self.student_selections[username][question_text] = selected_option
+            ChatConsumer.student_selections[uniqueUsername][uniqueQuestion] = selected_option
+            
 
             answerArray = [
-                self.student_answers[question_text].get("1", 0),
-                self.student_answers[question_text].get("2", 0),
-                self.student_answers[question_text].get("3", 0),
-                self.student_answers[question_text].get("4", 0)
+                ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
             ]
             total_answers = sum(answerArray)
 
@@ -250,7 +286,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'answer_counts': total_answers,  # Total number of answers
                 'student_answers': answerArray  # Array with counts for each option
             })
-
+            
         
 
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
@@ -381,5 +417,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'correctAnswer': event['correctAnswer'],
             'showAnswer': event['showAnswer']
         }))
+
+    async def redirectMessage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'redirect',
+            'url': event['url']
+        }))
+
 
         
