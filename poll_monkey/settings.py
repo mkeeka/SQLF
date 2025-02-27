@@ -36,7 +36,7 @@ if ENVIRONMENT == 'production':
     ALLOWED_HOSTS = ['code-monkeys-production-90247167a8ff.herokuapp.com', 'www.pollmonkey.tech', 'pollmonkey.live', 'www.pollmonkey.live']
 else:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
-    
+    #ALLOWED_HOSTS = ['own latop ip address']
 # Application definition
 
 INSTALLED_APPS = [

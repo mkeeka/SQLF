@@ -240,34 +240,43 @@ class ChatConsumer(AsyncWebsocketConsumer):
         elif message_type == "answerSelection":         
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
-            username = self.scope['user'].username
+            username = text_data_json["username"]
 
+            uniqueUsername = self.host_name + username
+            uniqueQuestion = self.host_name + question_text
+
+            
             # Initialize dictionaries if they do not exist
-            if question_text not in self.student_answers:
-                self.student_answers[question_text] = {"1": 0, "2": 0, "3": 0, "4": 0}
+            if uniqueQuestion not in ChatConsumer.student_answers:
+                ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
 
-            if username not in self.student_selections:
-                self.student_selections[username] = {}
+            if uniqueUsername not in ChatConsumer.student_selections:
+                ChatConsumer.student_selections[uniqueUsername] = {}
 
             #Get the students previous answer
-            previous_answer = self.student_selections.get(username, {}).get(question_text, None)
+            previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
 
             # Decrement the previous selection count
             if previous_answer is not None:
-                self.student_answers[question_text][previous_answer] = max(0, self.student_answers[question_text][previous_answer] - 1)
+                ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
+                    0,
+                    ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
+                )
+            
 
             # Increment new selection count
-            if selected_option in self.student_answers.get(question_text, {}):
-                self.student_answers[question_text][selected_option] += 1
+            if selected_option in ChatConsumer.student_answers.get(uniqueQuestion, {}):
+                ChatConsumer.student_answers[uniqueQuestion][selected_option] += 1
 
             # Update student's latest answer
-            self.student_selections[username][question_text] = selected_option
+            ChatConsumer.student_selections[uniqueUsername][uniqueQuestion] = selected_option
+            
 
             answerArray = [
-                self.student_answers[question_text].get("1", 0),
-                self.student_answers[question_text].get("2", 0),
-                self.student_answers[question_text].get("3", 0),
-                self.student_answers[question_text].get("4", 0)
+                ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
+                ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
             ]
             total_answers = sum(answerArray)
 
@@ -277,6 +286,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'answer_counts': total_answers,  # Total number of answers
                 'student_answers': answerArray  # Array with counts for each option
             })
+            
         
 
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
