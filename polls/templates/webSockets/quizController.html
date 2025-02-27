@@ -69,12 +69,18 @@
     <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
+        const environment = "{{ environment }}";
         let quizSocket = null;
         const userType = "teacher";
         let allowGuests = true;
 
         function createWebSocket() {
-            quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            if (environment === 'production') {
+                quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            }
+            else {
+                quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+            }
                 
             quizSocket.onopen = function() {
                 console.log("WebSocket connected");
