@@ -6,8 +6,10 @@
     <h1>Create Quiz</h1>
     <form method="post">
         {% csrf_token %}
+
         {{ quiz_form|crispy }}
-        <button class="form-button-light" type="submit">Create Quiz</button>
+
+        <button class="btn btn-primary" type="submit">Create Quiz</button>
     </form>
 </div>
 {% endblock %}

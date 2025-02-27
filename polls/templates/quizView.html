@@ -1,39 +1,50 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-
 	<a class="return-back" href="{% url 'searchQuizzes' %}"> <i class="bi bi-arrow-left"></i> Back to Search </a>
 
 	<div class="quiz-view">
     	<h2 class="quiz-view-title">{{ quiz.title }}</h2>
-		<a class="return-back" href="{% url 'runQuiz' quiz.id %}">Run Quiz</a>
+		<a class="return-back" href="{% url 'run_quiz' quiz.id %}">Run Quiz</a>
 		<p class="quiz-view-description"><strong>Description:</strong> {{ quiz.description }}</p>
         <div class="quiz-view-create">
             <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
             <p><strong>Created At:</strong> {{ quiz.created_at }}</p>
         </div>
     <div class="quiz-view-questions">
-    <h3>Questions:</h3>
-        <ul>
-            {% for question in questions %}
+        <h3>Questions</h3>
+            <ul>
                 <li>
-                    <strong>{{ question.text }}</strong>
-                    <ul>
-                        <li>Option 1. {{ question.option_1 }}</li>
-                        <li>Option 2. {{ question.option_2 }}</li>
-                        <li>Option 3. {{ question.option_3 }}</li>
-                        <li>Option 4. {{ question.option_4 }}</li>
-                    </ul>
-                    <i class="bi bi-check-lg"></i> Correct Answers:
-                    <ul>
-                        {% if question.is_correct_option_1 %} <li>Option 1</li> {% endif %}
-                        {% if question.is_correct_option_2 %} <li>Option 2</li> {% endif %}
-                        {% if question.is_correct_option_3 %} <li>Option 3</li> {% endif %}
-                        {% if question.is_correct_option_4 %} <li>Option 4</li> {% endif %}
-                    </ul>
+                    <h5>Multiple Choice:</h5>
+                    <ol>
+                        {% for question in multiple_choice_questions %}
+                            <li>
+                                <strong>{{ question.text }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ol>
                 </li>
-            {% endfor %}
-        </ul>
+                <li>
+                    <h5>Drag and Drop:</h5>
+                    <ol>
+                        {% for question in drag_drop_questions %}
+                            <li>
+                                <strong>{{ question.text }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </li>
+                <li>
+                    <h5>Written Answer:</h5>
+                    <ol>
+                        {% for question in written_questions %}
+                            <li>
+                                <strong>{{ question.text }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </li>
+            </ul>
+        </div>
     </div>
-</div>
 {% endblock %}
