@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
-from polls.models import User, Quiz, Question
+from polls.models import User, Quiz, MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
+from random import randint
 from faker import Faker
-from random import randint, choice
 
 user_fixtures = [
     {'username': 'johndoe', 'email': 'john.doe@example.org', 'first_name': 'John', 'last_name': 'Doe', 'role': User.Role.STUDENT},
@@ -9,60 +9,20 @@ user_fixtures = [
 ]
 
 quiz_fixtures = [
-    {
-        "title": "Introduction to Python",
-        "description": "A beginner-friendly quiz on Python basics.",
-        "questions": [
-            {"text": "What is the output of print(2 * 3)?", "options": ["5", "6", "8", "None"], "is_correct_option_2": True},
-            {"text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "is_correct_option_3": True},
-            {"text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "is_correct_option_2": True},
-            {"text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "is_correct_option_2": True},
-            {"text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "is_correct_option_1": True},
-        ]
-    },
-    {
-        "title": "Data Structures",
-        "description": "A quiz covering key data structures like arrays, linked lists, and trees.",
-        "questions": [
-            {"text": "Which data structure follows FIFO?", "options": ["Stack", "Queue", "Heap", "Tree"], "is_correct_option_2": True},
-            {"text": "What is the time complexity of inserting an element in a binary search tree?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "is_correct_option_2": True},
-            {"text": "Which of these is not a linear data structure?", "options": ["Array", "Stack", "Graph", "Queue"], "is_correct_option_3": True},
-            {"text": "Which data structure is best for implementing recursion?", "options": ["Queue", "Stack", "Array", "Tree"], "is_correct_option_2": True},
-            {"text": "What is the worst-case time complexity of quicksort?", "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "is_correct_option_3": True},
-            {"text": "What data structure is commonly used for priority queues?", "options": ["Heap", "Stack", "Linked List", "Queue"], "is_correct_option_1": True},
-            {"text": "Which searching algorithm is best for sorted lists?", "options": ["Linear Search", "Binary Search", "BFS", "DFS"], "is_correct_option_2": True},
-            {"text": "Which of the following data structures can be used to implement a LRU Cache?", "options": ["HashMap + Linked List", "Array", "Stack", "Queue"], "is_correct_option_1": True},
-            {"text": "Which operation has O(1) time complexity in a hash table?", "options": ["Insertion", "Search", "Deletion", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
-            {"text": "Which of these operations is the slowest in an unsorted array?", "options": ["Access", "Search", "Insert", "Delete"], "is_correct_option_2": True},
-        ]
-    },
-    {
-        "title": "Machine Learning Basics",
-        "description": "An introduction to fundamental ML concepts and algorithms.",
-        "questions": [
-            {"text": "Which algorithm is used for classification?", "options": ["K-Means", "KNN", "PCA", "SVM"], "is_correct_option_4": True},
-            {"text": "What does a loss function do in ML?", "options": ["Measures accuracy", "Minimizes error", "Creates features", "Splits data"], "is_correct_option_2": True},
-            {"text": "Which type of learning is used in reinforcement learning?", "options": ["Supervised", "Unsupervised", "Semi-supervised", "Reward-based"], "is_correct_option_4": True},
-            {"text": "Which activation function is commonly used in neural networks?", "options": ["ReLU", "Sigmoid", "Tanh", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
-            {"text": "What is overfitting in machine learning?", "options": ["High bias", "Low variance", "Model memorizing data", "Model performing well on test data"], "is_correct_option_3": True},
-            {"text": "Which algorithm is best suited for dimensionality reduction?", "options": ["SVM", "PCA", "Random Forest", "Naive Bayes"], "is_correct_option_2": True},
-            {"text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "is_correct_option_3": True},
-            {"text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "is_correct_option_2": True},
-        ]
-    },
-    {
-        "title": "Drag and Drop Example",
-        "description": "A quiz featuring a drag and drop question.",
-        "questions": [
-            {"text": "The ___ jumps over the ___.", "question_type": "DRAG_DROP", "correct_answer": "fox dog", "draggable_words": ["fox", "dog", "cat", "cow"]},
-            {"text": "Hello my name is ___", "question_type": "DRAG_DROP", "correct_answer": "Mushtaq", "draggable_words": ["Mushtaq", "Keeka", "Efe", "Hossain", "Maiwand", "Rishi"]}
-        ]
-    }
+    {'title': 'Science Quiz', 'description': 'A quiz on basic science', 'created_by': 'janedoe'},
+    {'title': 'Math Quiz', 'description': 'A quiz on basic mathematics', 'created_by': 'janedoe'},
+    {'title': 'History Quiz', 'description': 'A quiz on world history', 'created_by': 'janedoe'},
 ]
 
+question_fixtures = [
+    {'type': 'MCQ', 'text': 'What is the capital of France?', 'options': ['Paris', 'London', 'Berlin', 'Rome'], 'correct_option': 0},
+    {'type': 'MCQ', 'text': 'Which element is known as the "king of metals"?', 'options': ['Gold', 'Silver', 'Iron', 'Copper'], 'correct_option': 0},
+    {'type': 'WRITTEN', 'text': 'Describe the process of photosynthesis.'},
+    {'type': 'WRITTEN', 'text': 'What are the main causes of climate change?'},
+    {'type': 'DRAG_DROP', 'text': 'Match the countries to their capitals.', 'draggable_words': ['Paris', 'London', 'Tokyo', 'Berlin'], 'correct_answer': 'Paris, France; London, England; Tokyo, Japan; Berlin, Germany'}
+]
 
 class Command(BaseCommand):
-    """Build automation command to seed the database."""
     USER_COUNT = 100
     QUIZ_COUNT = 100
     DEFAULT_PASSWORD = 'Password123@'
@@ -74,8 +34,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.create_users()
         self.users = User.objects.all()
-        self.generate_quizzes()
-        self.quizzes = Quiz.objects.all()
+        self.create_quizzes()
 
     def create_users(self):
         self.generate_user_fixtures()
@@ -96,8 +55,8 @@ class Command(BaseCommand):
     def generate_user(self):
         first_name = self.faker.first_name()
         last_name = self.faker.last_name()
-        email = create_email(first_name, last_name)
-        username = create_username(first_name, last_name)
+        email = self.create_email(first_name, last_name)
+        username = self.create_username(first_name, last_name)
         role = User.Role.STUDENT
         if randint(0, 29) == 0:
             role = User.Role.TEACHER
@@ -119,85 +78,90 @@ class Command(BaseCommand):
             role=data['role'],
         )
 
-    def generate_quizzes(self):
-        self.generate_quiz_fixtures()
+    def create_quizzes(self):
+        teacher_jane = User.objects.get(username='janedoe')
         quiz_count = Quiz.objects.count()
-        while quiz_count < self.QUIZ_COUNT:
+
+        while quiz_count < self.QUIZ_COUNT - len(quiz_fixtures):
+            title = self.faker.bs().title()
+            description = self.faker.text(max_nb_chars=200)
+            teacher_user = self.get_random_teacher()
+
             print(f"Seeding quiz {quiz_count}/{self.QUIZ_COUNT}", end='\r')
-            self.generate_quiz()
-            quiz_count = Quiz.objects.count()
+
+            quiz = Quiz.objects.create(
+                title=title,
+                description=description,
+                created_by=teacher_user,
+                created_at=self.faker.date_this_year(),
+            )
+            self.create_questions_for_quiz(quiz)
+            quiz_count += 1
+
+        for quiz_data in quiz_fixtures:
+            print(f"Seeding quiz {quiz_count}/{self.QUIZ_COUNT}", end='\r')
+            quiz = Quiz.objects.create(
+                title=quiz_data['title'],
+                description=quiz_data['description'],
+                created_by=teacher_jane,
+                created_at=self.faker.date_this_year(),
+            )
+            self.create_questions_for_quiz(quiz)
+            quiz_count += 1
+
         print("Quiz seeding complete.      ")
 
-    def generate_quiz_fixtures(self):
-        teacher = self.users.filter(role=User.Role.TEACHER).first()
-        if teacher:
-            for data in quiz_fixtures:
-                quiz = Quiz.objects.create(
-                    title=data['title'],
-                    description=data['description'],
-                    created_by=teacher,
-                    created_at=self.faker.date_time_this_year(),
-                )
-                self.create_questions(quiz, data["questions"])
 
-    def generate_quiz(self):
-        quiz = Quiz.objects.create(
-            title=self.faker.sentence(),
-            description=self.faker.text(),
-            created_by=choice(self.users.filter(role=User.Role.TEACHER)),
-            created_at=self.faker.date_time_this_year(),
-            hits=randint(0, 1000),
+
+    def create_questions_for_quiz(self, quiz):
+        question_count = randint(1, 5)
+
+        for _ in range(question_count):
+            question_data = self.faker.random_element(question_fixtures)
+
+            if question_data['type'] == 'MCQ':
+                self.create_mcq_question(quiz, question_data)
+            elif question_data['type'] == 'WRITTEN':
+                self.create_written_question(quiz, question_data)
+            elif question_data['type'] == 'DRAG_DROP':
+                self.create_dragdrop_question(quiz, question_data)
+
+    def create_mcq_question(self, quiz, data):
+        MultipleChoiceQuestion.objects.create(
+            quiz=quiz,
+            text=data['text'],
+            question_type='MCQ',
+            option_1=data['options'][0],
+            option_2=data['options'][1],
+            option_3=data['options'][2],
+            option_4=data['options'][3],
+            is_correct_option_1=data['correct_option'] == 0,
+            is_correct_option_2=data['correct_option'] == 1,
+            is_correct_option_3=data['correct_option'] == 2,
+            is_correct_option_4=data['correct_option'] == 3
         )
-        self.generate_questions(quiz)
 
-    def create_questions(self, quiz, questions):
-        for q in questions:
-            if q.get("question_type", "MCQ") == "DRAG_DROP":
-                Question.objects.create(
-                    quiz=quiz,
-                    text=q["text"],
-                    question_type="DRAG_DROP",
-                    correct_answer=q["correct_answer"],
-                    draggable_words=q["draggable_words"],
-                )
-            else:
-                Question.objects.create(
-                    quiz=quiz,
-                    text=q["text"],
-                    option_1=q["options"][0],
-                    option_2=q["options"][1],
-                    option_3=q["options"][2],
-                    option_4=q["options"][3],
-                    is_correct_option_1=q.get("is_correct_option_1", False),
-                    is_correct_option_2=q.get("is_correct_option_2", False),
-                    is_correct_option_3=q.get("is_correct_option_3", False),
-                    is_correct_option_4=q.get("is_correct_option_4", False),
-                )
+    def create_written_question(self, quiz, data):
+        WrittenQuestion.objects.create(
+            quiz=quiz,
+            text=data['text'],
+            question_type='WRITTEN'
+        )
 
-    def generate_questions(self, quiz):
-        for _ in range(5):
-            correct_option = randint(0, 3)
-            is_correct_option = [False, False, False, False]
-            is_correct_option[correct_option] = True
-            if randint(1, 3) == 1:
-                is_correct_option[randint(0, 3)] = True
+    def create_dragdrop_question(self, quiz, data):
+        DragDropQuestion.objects.create(
+            quiz=quiz,
+            text=data['text'],
+            question_type='DRAG_DROP',
+            correct_answer=data['correct_answer'],
+            draggable_words=data['draggable_words']
+        )
 
-            Question.objects.create(
-                quiz=quiz,
-                text=self.faker.text(),
-                question_type="MCQ",
-                option_1=self.faker.word(),
-                option_2=self.faker.word(),
-                option_3=self.faker.word(),
-                option_4=self.faker.word(),
-                is_correct_option_1=is_correct_option[0],
-                is_correct_option_2=is_correct_option[1],
-                is_correct_option_3=is_correct_option[2],
-                is_correct_option_4=is_correct_option[3],
-            )
+    def get_random_teacher(self):
+        return User.objects.filter(role=User.Role.TEACHER).order_by('?').first()
 
-def create_username(first_name, last_name):
-    return first_name.lower() + last_name.lower()
+    def create_email(self, first_name, last_name):
+        return f"{first_name.lower()}.{last_name.lower()}@example.com"
 
-def create_email(first_name, last_name):
-    return first_name + '.' + last_name + '@example.org'
+    def create_username(self, first_name, last_name):
+        return f"{first_name.lower()}{last_name.lower()}{randint(1, 100)}"
