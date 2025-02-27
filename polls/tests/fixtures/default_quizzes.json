@@ -6,7 +6,8 @@
 			"title": "Sample Quiz",
 			"description": "This is a sample quiz.",
 			"created_by": 2,
-			"created_at": "2025-02-04T19:08:49.475630Z"
+			"created_at": "2025-02-04T19:08:49.475630Z",
+			"hits": 0
 		}
 	},
 	{
@@ -16,20 +17,45 @@
 			"title": "Math Quiz",
 			"description": "Basic arithmetic questions.",
 			"created_by": 2,
-			"created_at": "2025-02-04T19:08:49.475630Z"
+			"created_at": "2025-02-04T19:08:49.475630Z",
+			"hits": 0
 		}
 	},
 	{
-		"model": "polls.question",
+		"model": "polls.multiplechoicequestion",
 		"pk": 1,
 		"fields": {
 			"quiz": 2,
 			"text": "What is 2 + 2?",
-            "option_1": "3",
-            "option_2": "4",
-            "option_3": "5",
-            "option_4": "6",
-            "is_correct_option_2": true 
+			"question_type": "MCQ",
+			"option_1": "3",
+			"option_2": "4",
+			"option_3": "5",
+			"option_4": "6",
+			"is_correct_option_1": false,
+			"is_correct_option_2": true,
+			"is_correct_option_3": false,
+			"is_correct_option_4": false
+		}
+	},
+	{
+		"model": "polls.dragdropquestion",
+		"pk": 2,
+		"fields": {
+			"quiz": 2,
+			"text": "Match the terms to their definitions.",
+			"question_type": "DRAG_DROP",
+			"correct_answer": "Definition 1 matches Term A, Definition 2 matches Term B",
+			"draggable_words": ["Term A", "Term B"]
+		}
+	},
+	{
+		"model": "polls.writtenquestion",
+		"pk": 3,
+		"fields": {
+			"quiz": 1,
+			"text": "Describe the process of photosynthesis.",
+			"question_type": "WRITTEN"
 		}
 	}
 ]
