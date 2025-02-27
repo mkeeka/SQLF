@@ -46,6 +46,7 @@ class Question(models.Model):
     # Drag and Drop Question fields
     correct_answer = models.TextField(blank=True, null=True)
     draggable_words = models.JSONField(blank=True, null=True)
+    is_latex = models.BooleanField(default=False)
 
 
     def clean(self):

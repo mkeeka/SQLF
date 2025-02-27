@@ -19,7 +19,7 @@ class QuestionForm(forms.ModelForm):
         model = Question
         fields = [
             'text', 'option_1', 'option_2', 'option_3', 'option_4',
-            'is_correct_option_1', 'is_correct_option_2', 'is_correct_option_3', 'is_correct_option_4'
+            'is_correct_option_1', 'is_correct_option_2', 'is_correct_option_3', 'is_correct_option_4', 'is_latex'
         ]
         labels = {
             'text': 'Question Text',
@@ -31,6 +31,7 @@ class QuestionForm(forms.ModelForm):
             'is_correct_option_2': 'Option 2',
             'is_correct_option_3': 'Option 3',
             'is_correct_option_4': 'Option 4',
+            'is_latex': 'Is LaTeX'
         }
 
     def __init__(self, *args, **kwargs):

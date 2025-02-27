@@ -17,7 +17,11 @@
         <ul>
             {% for question in questions %}
                 <li>
-                    <strong>{{ question.text }}</strong>
+                    {% if question.is_latex %}
+                        <strong><span class="latex">\( {{ question.text }} \)</span></strong>
+                    {% else %}
+                        <strong>{{ question.text }}</strong>
+                    {% endif %}
                     <ul>
                         <li>Option 1. {{ question.option_1 }}</li>
                         <li>Option 2. {{ question.option_2 }}</li>

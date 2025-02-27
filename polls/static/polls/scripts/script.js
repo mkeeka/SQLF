@@ -69,3 +69,6 @@ window.addEventListener('resize', resizeAllFonts);
 
 
 
+document.addEventListener("DOMContentLoaded", function() {
+    MathJax.typeset();
+});
