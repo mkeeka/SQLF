@@ -20,7 +20,7 @@
                     <ol>
                         {% for question in multiple_choice_questions %}
                             <li>
-                                <strong>{{ question.text }}</strong>
+                                <strong>Question: "{{ question.text }}"</strong>
                                 <br>
                                 <strong>Options: </strong>
                                 <ul>
@@ -50,18 +50,16 @@
                     <ol>
                         {% for question in drag_drop_questions %}
                             <li>
-                                <li>
-                                    <strong>{{ question.text }}</strong>
-                                    <br>
-                                    <strong>Draggable words: </strong>
-                                    <ul>
-                                        {% for word in question.draggable_words %}
-                                            <li> word </li>
-                                        {% endfor %}
-                                    </ul>
-                                    <br>
-                                    <strong>Correct Answer: {{ question.correct_answer }} </strong>   
-                                </li>
+                                <strong>Question: "{{ question.text }}"</strong>
+                                <br>
+                                <strong>Draggable words: </strong>
+                                <ul>
+                                    {% for word in question.draggable_words %}
+                                        <li> word </li>
+                                    {% endfor %}
+                                </ul>
+                                <br>
+                                <strong>Correct Answer: {{ question.correct_answer }} </strong>   
                                 <hr>
                             </li>
                         {% endfor %}
@@ -75,7 +73,7 @@
                     <ol>
                         {% for question in written_questions %}
                             <li>
-                                <strong>{{ question.text }}</strong>
+                                <strong>Question: "{{ question.text }}"</strong>
                             </li>
                         {% endfor %}
                     </ol>
