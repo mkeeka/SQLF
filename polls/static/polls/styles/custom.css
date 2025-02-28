@@ -13,6 +13,10 @@ h1 {
 	font-size: 50px;
 }
 
+ul {
+    list-style-type: circle;
+}
+
 .roomTitle {
 	padding-bottom: 20px;
 }
@@ -24,6 +28,27 @@ h1 {
 .home-div {
 	margin: 10px;
 }
+
+.create-quiz {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #b07d62;
+    padding: 7px;
+    padding-bottom: 0px !important;
+    padding-top: 5px !important;
+    border-radius: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+    margin-bottom: 10px !important;
+}
+
+.create-quiz:hover {
+	background-color: #ffedd8;
+    color: #774936;
+    border: 2px solid #774936;
+}
+
 
 .top-strip {
     display: flex;
@@ -525,7 +550,7 @@ button:hover, .quiz-slide-btn:hover {
     border: 2px solid #774936;
 }
 
-.btn:hover {
+.return-back:hover {
 	background-color: #ffedd8;
     color: #774936;
     border: 2px solid #774936;
