@@ -321,6 +321,56 @@ input{
     display: none;
 }
 
+
+.create-quiz-card {
+    color: #774936 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 30px;
+}
+
+.create-quiz-card .create-quiz-link {
+    text-decoration: none;
+    color: #b07d62;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-quiz-text {
+    font-size: 50px;
+    margin: 0;
+    color: #ffedd8;
+    transition: color 0.3s ease-in-out;
+}
+
+.create-quiz-subtext {
+    font-size: 18px;
+    margin: 5px 0 0 0;
+    color: #ffedd8 !important; 
+}
+
+.create-quiz-card:hover {
+    /* background-color: #a68a64; */
+    background-color: #ffedd8;
+    color: #774936 !important;
+}
+
+.create-quiz-card:hover .create-quiz-text {
+    color: #774936 !important; 
+}
+
+.create-quiz-card:hover .create-quiz-subtext {
+    color: #774936 !important; 
+}
+
+
 .quiz-card-slide {
     flex: 0 0 auto;
     width: 250px;
