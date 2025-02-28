@@ -14,36 +14,71 @@
     <div class="quiz-view-questions">
         <h3>Questions</h3>
             <ul>
+                {% if multiple_choice_questions %}
                 <li>
                     <h5>Multiple Choice:</h5>
                     <ol>
                         {% for question in multiple_choice_questions %}
                             <li>
-                                <strong>{{ question.text }}</strong>
+                                <strong>Question: "{{ question.text }}"</strong>
+                                <br>
+                                <strong>Options: </strong>
+                                <ul>
+                                    <li> Option 1: {{ question.option_1 }} </li>
+                                    <li> Option 2: {{ question.option_2 }} </li>
+                                    <li> Option 3: {{ question.option_3 }} </li>
+                                    <li> Option 4: {{ question.option_4 }} </li>
+                                </ul>
+                                <br>
+                                <strong>Correct Options: </strong>    
+                                <ul>
+                                    {% if question.is_correct_option_1 %}<li> Option 1 </li>{% endif %}
+                                    {% if question.is_correct_option_2 %}<li> Option 2 </li>{% endif %}
+                                    {% if question.is_correct_option_3 %}<li> Option 3 </li>{% endif %}
+                                    {% if question.is_correct_option_4 %}<li> Option 4 </li>{% endif %}
+                                </ul>
                             </li>
+                            <hr>
                         {% endfor %}
                     </ol>
                 </li>
+                {% endif %}
+
+                {% if drag_drop_questions %}
                 <li>
                     <h5>Drag and Drop:</h5>
                     <ol>
                         {% for question in drag_drop_questions %}
                             <li>
-                                <strong>{{ question.text }}</strong>
+                                <strong>Question: "{{ question.text }}"</strong>
+                                <br>
+                                <strong>Draggable words: </strong>
+                                <ul>
+                                    {% for word in question.draggable_words %}
+                                        <li> {{ word }} </li>
+                                    {% endfor %}
+                                </ul>
+                                <br>
+                                <strong>Correct Answer: {{ question.correct_answer }} </strong>   
+                                <hr>
                             </li>
                         {% endfor %}
                     </ol>
                 </li>
+                {% endif %}
+
+                {% if written_questions %}
                 <li>
                     <h5>Written Answer:</h5>
                     <ol>
                         {% for question in written_questions %}
                             <li>
-                                <strong>{{ question.text }}</strong>
+                                <strong>Question: "{{ question.text }}"</strong>
                             </li>
                         {% endfor %}
                     </ol>
                 </li>
+                {% endif %}
             </ul>
         </div>
     </div>
