@@ -21,72 +21,31 @@
 			<p id="incompleteSentence"></p>
 			<div id="draggableWordsContainer"></div>
 			<div id="dropZonesContainer"></div>
+			<button id="submitDragDropAnswer" style="margin-top: 10px; display: none;">Submit Answer</button>
 		</div>
 
+		<div id="writtenContainer" style="display: none;">
+			<h2>Answer</h2> 
+			<textarea id="writtenAnswer" rows="4" cols="50"></textarea>
+			<button id="submitWrittenAnswer">Submit Answer</button>
+		</div>
 
-		<!-- Display correct answers for MCQ -->
+		<!-- Display correct answers -->
 		<p id="correctAnswerDisplay" style="display: none; font-weight: bold; color: green;"></p>
 
-
-		<!-- BELOW IS CODE FOR MESSAGES -->
-
-		<!-- Display past questions
-		<h3>Questions</h3>
-		<div id="questionLog"></div> -->
-
-		<!-- Input for students to send answers
-		<h3>Your Answer</h3>
-		<label>
-			<input type="radio" name="latex" value="False" id="normalText" checked>Normal Text
-		</label>
-		<label>
-			<input type="radio" name="latex" value="True" id="latex">LaTeX
-		</label>
-		<br>
-		<input id="answerInput" type="text" size="100" placeholder="Type your answer here">
-		<button id="sendAnswer" type="button">Send Answer</button> -->
-
-		<!-- Display all student responses
-		<h3>Responses</h3>
-		<div id="responseLog"></div> -->
-
-		<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 		<script>
 			const hostName = "{{ hostName }}";
 			const environment = "{{ environment }}";
 			let quizSocket = null;
-			const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
-			const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
-			let correctAnswerIndex = null;
-			let correctAnswerText = "";
 			let username = "";
+			let correctAnswerText = "";
 
-			if (!authHosts.includes(hostName)) {
-				window.location.pathname = '/home/';
-			}else{
-				initializeWebSocket();
-
-			// document.querySelector('#sendAnswer').onclick = function () {
-			//     const answerInput = document.querySelector('#answerInput').value.trim();
-			//     if (answerInput && quizSocket.readyState === WebSocket.OPEN) {
-			//         quizSocket.send(JSON.stringify({
-			//             "type": "response",
-			//             "message": answerInput,
-			//             "isLatex": document.querySelector('#latex').checked
-			//         }));
-			//         document.querySelector('#answerInput').value = '';
-			//     }
-			// };
-			}
+			initializeWebSocket();
 
 			function initializeWebSocket() {
-				if (environment === 'production') {
-					quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
-				}
-				else {
-					quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=student');
-				}
-				
+				const protocol = environment === 'production' ? 'wss://' : 'ws://';
+				quizSocket = new WebSocket(protocol + window.location.host + '/ws/polls/' + hostName + '/?type=student');
+
 				quizSocket.onopen = function () {
 					console.log("WebSocket connected successfully");
 				};
@@ -94,165 +53,66 @@
 				quizSocket.onmessage = function (e) {
 					const data = JSON.parse(e.data);
 					console.log(data);
-				  
+
 					if (data.type === "qANDa") {
-						// data.aData is the question data structure we sent from the consumer.
 						document.getElementById('question').textContent = data.qData;
 						const qData = data.aData;
-						
-						// MCQ questions
+
+						// MCQ Handling
 						if (qData.question_type === "MCQ") {
 							document.getElementById("mcqContainer").style.display = "block";
 							document.getElementById("dragDropContainer").style.display = "none";
-							
-							// Render MCQ options:
-							let radioDiv = document.getElementById('radioAnswers');
-							radioDiv.innerHTML = "";
-							qData.options.forEach((option, index) => {
-							radioDiv.innerHTML += `
-								<p>
-								<input type="radio" name="options" value="${index+1}"> ${option} 
-								<span id="count${index+1}">(0)</span>
-								</p>
-							`;
-							});
+							document.getElementById("writtenContainer").style.display = "none";
+							renderMCQOptions(qData.options);
 						} 
-						//DRAG AND DROP
+						// DRAG AND DROP Handling
 						else if (qData.question_type === "DRAG_DROP") {
 							document.getElementById("mcqContainer").style.display = "none";
 							document.getElementById("dragDropContainer").style.display = "block";
+							document.getElementById("writtenContainer").style.display = "none";
 							document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
-							
-							let dragContainer = document.getElementById("draggableWordsContainer");
-							dragContainer.innerHTML = ""; // Clear previous content
-
-							qData.draggable_words.forEach(word => {
-								let wordDiv = document.createElement("div");
-								wordDiv.textContent = word;
-								wordDiv.classList.add("draggable");
-								wordDiv.setAttribute("draggable", "true"); // Make it draggable
-
-								// 🎨 Styling for visibility
-								wordDiv.style.border = "2px solid black";
-								wordDiv.style.padding = "10px";
-								wordDiv.style.display = "inline-block";
-								wordDiv.style.margin = "5px";
-								wordDiv.style.backgroundColor = "#f0f0f0";
-								wordDiv.style.cursor = "grab";
-
-								// 🔹 Drag event listener
-								wordDiv.addEventListener("dragstart", function (e) {
-									console.log("Dragging:", word); // ✅ Debugging log
-									e.dataTransfer.setData("text/plain", e.target.textContent); // Fix here
-								});
-
-								dragContainer.appendChild(wordDiv);
-							});
-
-							// Create Drop Zones
-							let dropContainer = document.getElementById("dropZonesContainer");
-							dropContainer.innerHTML = ""; // Clear previous drop zones
-
-							let gaps = document.getElementById("incompleteSentence").textContent.match(/___/g) || [];
-							console.log("Number of drop zones needed:", gaps.length); // ✅ Debugging log
-
-							for (let i = 0; i < gaps.length; i++) {
-								let dropZone = document.createElement("div");
-								dropZone.classList.add("dropZone");
-
-								// 🎨 Styling for visibility
-								dropZone.style.border = "2px dashed red";
-								dropZone.style.minWidth = "60px";
-								dropZone.style.minHeight = "30px";
-								dropZone.style.display = "inline-block";
-								dropZone.style.margin = "5px";
-								dropZone.style.textAlign = "center";
-								dropZone.style.verticalAlign = "middle";
-								dropZone.style.padding = "5px";
-								dropZone.style.backgroundColor = "#fff";
-
-								// 🔹 Allow dropping
-								dropZone.addEventListener("dragover", function (e) {
-									e.preventDefault(); // 🔥 Necessary to allow dropping
-									dropZone.style.backgroundColor = "#ddd"; // Highlight when hovered
-								});
-
-								dropZone.addEventListener("dragleave", function (e) {
-									dropZone.style.backgroundColor = "#fff";
-								});
-
-								dropZone.addEventListener("drop", function (e) {
-									e.preventDefault();
-									let droppedWord = e.dataTransfer.getData("text/plain"); // Fix here
-									console.log("Dropped word:", droppedWord); // ✅ Debugging log
-									dropZone.textContent = droppedWord;
-									dropZone.style.backgroundColor = "lightgreen"; // 🎨 Change colour to show success
-								});
-
-								dropContainer.appendChild(dropZone);
-							}
+							renderDragAndDrop(qData.draggable_words);
 						}
-					}
 
-						
+						// WRITTEN ANSWER
+						else if (qData.question_type === "WRITTEN") {
+							document.getElementById("mcqContainer").style.display = "none";
+							document.getElementById("dragDropContainer").style.display = "none";
+							document.getElementById("writtenContainer").style.display = "block";
+							document.getElementById("writtenAnswer").value = "";
+						}
+					}	
+
+					// Show Correct Answer for Drag-and-Drop
 					else if (data.type === "showCorrectAnswer") { 
+						const correctAnswer = data.correctAnswer;
+						const showAnswer = data.showAnswer;
 
-						console.log("ShowCorrectAnswer received");
-
-						let correctAnswer = data.correctAnswer;
-						let showAnswer = data.showAnswer; 
-						let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");                      
+						let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");
 
 						if (showAnswer) {
-							correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
-							correctAnswerDisplay.style.display = "block"; // Show the answer
-						} 
-						else {
-							correctAnswerDisplay.style.display = "none"; // Hide the answer
+							if (document.getElementById("dragDropContainer").style.display === "block") {
+								// Update drop zones with the correct answer
+								let dropZones = document.querySelectorAll(".dropZone");
+								correctAnswer.forEach((word, index) => {
+									if (dropZones[index]) {
+										dropZones[index].textContent = word;
+										dropZones[index].style.backgroundColor = "lightblue"; // Highlight correct words
+									}
+								});
+							} else {
+								// Standard MCQ display
+								correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
+								correctAnswerDisplay.style.display = "block";
+							}
+						} else {
+							correctAnswerDisplay.style.display = "none";
 						}
 					}
-
 
 					else if (data.type === 'redirect') { 
-						window.location.href = data.url; 
-
-					} 
-
-					else if (data.type === "guestStatus") {
-						if (!data.allow_guests && !userIsLoggedIn) {
-							alert("Guest access has been disabled. Redirecting to home page...");
-							window.location.href = "/home/"; 
-						}
+						window.location.href = data.url;
 					}
-
-					else if (data.type === "username") {
-						usernameElement = document.getElementById("username");
-						username = data.username;
-						const roomTitleElement = document.getElementById("roomTitle");
-						if (username) {
-							usernameElement.textContent = data.username;
-						}
-						if(roomTitleElement){
-							roomTitleElement.textContent = "Quiz Room hosted by: " + data.hostName;
-						}
-					}
-
-
-					//CODE FOR MESSAGES
-					// if (data.type === "question") {
-					//     document.querySelector("#questionLog").innerHTML += `<div>${data.message}</div>`;
-					// } 
-					// else if (data.type === "response") { 
-					//     document.querySelector("#responseLog").innerHTML += `<div>${data.message}</div>`;
-					// } 
-					// else if (data.type === "clearQuestions") {  
-					//     document.querySelector("#questionLog").innerHTML = "";
-					// } 
-					// else if (data.type === "clearResponses") {  
-					//     document.querySelector("#responseLog").innerHTML = "";
-					// }
-
-
 				};
 
 				quizSocket.onclose = function () {
@@ -261,19 +121,94 @@
 				};
 			}
 
+			// Render MCQ options
+			function renderMCQOptions(options) {
+				let radioDiv = document.getElementById('radioAnswers');
+				radioDiv.innerHTML = "";
+				options.forEach((option, index) => {
+					radioDiv.innerHTML += `
+						<p>
+							<input type="radio" name="options" value="${index+1}"> ${option} 
+							<span id="count${index+1}">(0)</span>
+						</p>
+					`;
+				});
+			}
+
+			// Render Drag-and-Drop Elements
+			function renderDragAndDrop(words) {
+			let dragContainer = document.getElementById("draggableWordsContainer");
+			let dropContainer = document.getElementById("dropZonesContainer");
+
+			dragContainer.innerHTML = ""; // Clear previous words
+			dropContainer.innerHTML = ""; // Clear previous drop zones
+
+			// Add draggable words
+			words.forEach(word => {
+				let wordDiv = document.createElement("div");
+				wordDiv.textContent = word;
+				wordDiv.classList.add("draggable");
+				wordDiv.setAttribute("draggable", "true");
+
+				// Style
+				wordDiv.style.border = "2px solid black";
+				wordDiv.style.padding = "10px";
+				wordDiv.style.display = "inline-block";
+				wordDiv.style.margin = "5px";
+				wordDiv.style.backgroundColor = "#f0f0f0";
+				wordDiv.style.cursor = "grab";
+
+				// Drag event
+				wordDiv.addEventListener("dragstart", function (e) {
+					e.dataTransfer.setData("text/plain", e.target.textContent);
+				});
+
+				dragContainer.appendChild(wordDiv);
+			});
+
+			
+			// Add Drop Zones
+			let gaps = document.getElementById("incompleteSentence").textContent.match(/___/g) || [];
+			for (let i = 0; i < gaps.length; i++) {
+				let dropZone = document.createElement("div");
+				dropZone.classList.add("dropZone");
+
+				// Style
+				dropZone.style.border = "2px dashed red";
+				dropZone.style.minWidth = "60px";
+				dropZone.style.minHeight = "30px";
+				dropZone.style.display = "inline-block";
+				dropZone.style.margin = "5px";
+				dropZone.style.textAlign = "center";
+				dropZone.style.padding = "5px";
+				dropZone.style.backgroundColor = "#fff";
+
+				// Drag-and-drop events
+				dropZone.addEventListener("dragover", (e) => e.preventDefault());
+				dropZone.addEventListener("drop", function (e) {
+					e.preventDefault();
+					dropZone.textContent = e.dataTransfer.getData("text/plain");
+				});
+
+				dropContainer.appendChild(dropZone);
+			}
 
 
-			// Listen for answer selection and send to WebSocket
-			document.getElementById("radioAnswers").addEventListener("change", function(event) {
-						if (event.target.type === "radio") {
-							quizSocket.send(JSON.stringify({
-								"type": "answerSelection",
-								"username": username,
-								"question": document.getElementById('question').textContent,
-								"selected_option": event.target.value
-							}));
-						}
-					});
+
+			}
+				
+
+			// Submit Drag-and-Drop Answer
+			document.getElementById("submitDragDropAnswer").addEventListener("click", function () {
+				let dropZones = document.querySelectorAll(".dropZone");
+				let selectedWords = Array.from(dropZones).map(zone => zone.textContent);
+
+				quizSocket.send(JSON.stringify({
+					"type": "answerSelection",
+					"username": username,
+					"selected_option": selectedWords
+				}));
+			});
 		</script>
 	</div>
 {% endblock %}

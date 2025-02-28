@@ -17,9 +17,9 @@ quiz_fixtures = [
 question_fixtures = [
     {'type': 'MCQ', 'text': 'What is the capital of France?', 'options': ['Paris', 'London', 'Berlin', 'Rome'], 'correct_option': 0},
     {'type': 'MCQ', 'text': 'Which element is known as the "king of metals"?', 'options': ['Gold', 'Silver', 'Iron', 'Copper'], 'correct_option': 0},
-    {'type': 'WRITTEN', 'text': 'Describe the process of photosynthesis.'},
-    {'type': 'WRITTEN', 'text': 'What are the main causes of climate change?'},
-    {'type': 'DRAG_DROP', 'text': 'Match the countries to their capitals.', 'draggable_words': ['Paris', 'London', 'Tokyo', 'Berlin'], 'correct_answer': 'Paris, France; London, England; Tokyo, Japan; Berlin, Germany'}
+    {'type': 'WRITTEN', 'text': 'Describe the process of photosynthesis.', 'answer': "The process is that plants take in sunlight to make energy"},
+    {'type': 'WRITTEN', 'text': 'What are the main causes of climate change?', 'answer': "Fossil fuels burn which warms up the planet"},
+    {'type': 'DRAG_DROP', 'text': 'The country France has the capital city ___ ', 'draggable_words': ['Paris', 'London', 'Tokyo', 'Berlin'], 'correct_answer': 'Paris'}
 ]
 
 class Command(BaseCommand):
@@ -145,8 +145,10 @@ class Command(BaseCommand):
         WrittenQuestion.objects.create(
             quiz=quiz,
             text=data['text'],
-            question_type='WRITTEN'
+            question_type='WRITTEN',
+            answer=data['answer']  
         )
+
 
     def create_dragdrop_question(self, quiz, data):
         DragDropQuestion.objects.create(
