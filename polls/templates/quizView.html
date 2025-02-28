@@ -22,7 +22,7 @@
                             <li>
                                 <strong>Question: "{{ question.text }}"</strong>
                                 <br>
-                                <strong>Options: </strong>
+                                <!-- <strong>Options: </strong> -->
                                 <ul>
                                     <li> Option 1: {{ question.option_1 }} </li>
                                     <li> Option 2: {{ question.option_2 }} </li>
@@ -30,7 +30,7 @@
                                     <li> Option 4: {{ question.option_4 }} </li>
                                 </ul>
                                 <br>
-                                <strong>Correct Options: </strong>    
+                                <i class="bi bi-check-lg"></i><strong> Correct Answers: </strong>    
                                 <ul>
                                     {% if question.is_correct_option_1 %}<li> Option 1 </li>{% endif %}
                                     {% if question.is_correct_option_2 %}<li> Option 2 </li>{% endif %}
