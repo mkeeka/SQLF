@@ -23,10 +23,26 @@
                         <strong>{{ question.text }}</strong>
                     {% endif %}
                     <ul>
-                        <li>Option 1. {{ question.option_1 }}</li>
-                        <li>Option 2. {{ question.option_2 }}</li>
-                        <li>Option 3. {{ question.option_3 }}</li>
-                        <li>Option 4. {{ question.option_4 }}</li>
+                        {% if question.is_latex_option_1%}
+                            <li><span class="latex">Option 1. \( {{ question.option_1 }} \)</span></li>
+                        {% else %}
+                            <li>Option 1. {{ question.option_1 }}</li>
+                        {% endif %}
+                        {% if question.is_latex_option_2 %}
+                            <li><span class="latex">Option 2. \( {{ question.option_2 }} \)</span></li>
+                        {% else %}
+                            <li>Option 2. {{ question.option_2 }}</li>
+                        {% endif %}
+                        {% if question.is_latex_option_3 %}
+                            <li><span class="latex">Option 3. \( {{ question.option_3 }} \)</span></li>
+                        {% else %}
+                            <li>Option 3. {{ question.option_3 }}</li>
+                        {% endif %}
+                        {% if question.is_latex_option_4 %}
+                            <li><span class="latex">Option 4. \( {{ question.option_4 }} \)</span></li>
+                        {% else %}
+                            <li>Option 4. {{ question.option_4 }}</li>
+                        {% endif %}
                     </ul>
                     <i class="bi bi-check-lg"></i> Correct Answers:
                     <ul>

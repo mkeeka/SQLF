@@ -38,6 +38,11 @@ class Question(models.Model):
     option_3 = models.CharField(max_length=200)
     option_4 = models.CharField(max_length=200)
 
+    is_latex_option_1 = models.BooleanField(default=False)
+    is_latex_option_2 = models.BooleanField(default=False)
+    is_latex_option_3 = models.BooleanField(default=False)
+    is_latex_option_4 = models.BooleanField(default=False)
+
     is_correct_option_1 = models.BooleanField(default=False)
     is_correct_option_2 = models.BooleanField(default=False)
     is_correct_option_3 = models.BooleanField(default=False)
@@ -61,3 +66,4 @@ class Question(models.Model):
 
     def __str__(self):
         return self.text
+

@@ -6,14 +6,18 @@
     <h1>Add Question to "{{ quiz.title }}"</h1>
     <form method="post">
         {% csrf_token %}
-        
+
         {{ question_form.is_latex|as_crispy_field }}
 
         {{ question_form.text|as_crispy_field }}
         {{ question_form.option_1|as_crispy_field }}
+        {{ question_form.is_latex_option_1|as_crispy_field }}
         {{ question_form.option_2|as_crispy_field }}
+        {{ question_form.is_latex_option_2|as_crispy_field }}
         {{ question_form.option_3|as_crispy_field }}
+        {{ question_form.is_latex_option_3|as_crispy_field }}
         {{ question_form.option_4|as_crispy_field }}
+        {{ question_form.is_latex_option_4|as_crispy_field }}
         
         <div class="correct-options-header">
             <h3>Correct Options:</h3>
