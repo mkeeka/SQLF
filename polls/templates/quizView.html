@@ -32,10 +32,10 @@
                                 <br>
                                 <strong>Correct Options: </strong>    
                                 <ul>
-                                    <li> Option 1 </li>
-                                    <li> Option 2 </li>
-                                    <li> Option 3 </li>
-                                    <li> Option 4 </li>
+                                    {% if question.is_correct_option_1 %}<li> Option 1 </li>{% endif %}
+                                    {% if question.is_correct_option_2 %}<li> Option 2 </li>{% endif %}
+                                    {% if question.is_correct_option_3 %}<li> Option 3 </li>{% endif %}
+                                    {% if question.is_correct_option_4 %}<li> Option 4 </li>{% endif %}
                                 </ul>
                             </li>
                             <hr>
