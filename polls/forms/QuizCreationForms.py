@@ -58,9 +58,9 @@ class DragDropQuestionForm(forms.ModelForm):
     )
     
     correct_answer_field = forms.CharField(
-        widget=forms.Textarea(attrs={'placeholder': 'Enter the correct answer as a sentence or phrase'}),
+        widget=forms.Textarea(attrs={'placeholder': 'Enter the correct draggable words in the order they should appear in the sentence.'}),
         label="Correct Answer",
-        help_text="Enter the correct answer as a full sentence or phrase."
+        help_text="Enter the answer as the correct ordering of draggable words."
     )
     
     class Meta:

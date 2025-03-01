@@ -9,18 +9,65 @@ user_fixtures = [
 ]
 
 quiz_fixtures = [
-    {'title': 'Science Quiz', 'description': 'A quiz on basic science', 'created_by': 'janedoe'},
-    {'title': 'Math Quiz', 'description': 'A quiz on basic mathematics', 'created_by': 'janedoe'},
-    {'title': 'History Quiz', 'description': 'A quiz on world history', 'created_by': 'janedoe'},
+    {
+        "title": "Introduction to Python",
+        "description": "A beginner-friendly quiz on Python basics.",
+        "questions": [
+            {"question_type": "MCQ", "text": "What is the output of print(2 * 3)?", "options": ["5", "6", "8", "None"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "is_correct_option_3": True},
+            {"question_type": "MCQ", "text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "is_correct_option_1": True},
+        ]
+    },
+    {
+        "title": "Data Structures",
+        "description": "A quiz covering key data structures like arrays, linked lists, and trees.",
+        "questions": [
+            {"question_type": "MCQ", "text": "Which data structure follows FIFO?", "options": ["Stack", "Queue", "Heap", "Tree"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "What is the time complexity of inserting an element in a binary search tree?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "Which of these is not a linear data structure?", "options": ["Array", "Stack", "Graph", "Queue"], "is_correct_option_3": True},
+            {"question_type": "MCQ", "text": "Which data structure is best for implementing recursion?", "options": ["Queue", "Stack", "Array", "Tree"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "What is the worst-case time complexity of quicksort?", "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"], "is_correct_option_3": True},
+            {"question_type": "MCQ", "text": "What data structure is commonly used for priority queues?", "options": ["Heap", "Stack", "Linked List", "Queue"], "is_correct_option_1": True},
+            {"question_type": "MCQ", "text": "Which searching algorithm is best for sorted lists?", "options": ["Linear Search", "Binary Search", "BFS", "DFS"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "Which of the following data structures can be used to implement a LRU Cache?", "options": ["HashMap + Linked List", "Array", "Stack", "Queue"], "is_correct_option_1": True},
+            {"question_type": "MCQ", "text": "Which operation has O(1) time complexity in a hash table?", "options": ["Insertion", "Search", "Deletion", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
+            {"question_type": "MCQ", "text": "Which of these operations is the slowest in an unsorted array?", "options": ["Access", "Search", "Insert", "Delete"], "is_correct_option_2": True},
+        ]
+    },
+    {
+        "title": "Machine Learning Basics",
+        "description": "An introduction to fundamental ML concepts and algorithms.",
+        "questions": [
+            {"question_type": "MCQ", "text": "Which algorithm is used for classification?", "options": ["K-Means", "KNN", "PCA", "SVM"], "is_correct_option_4": True},
+            {"question_type": "MCQ", "text": "What does a loss function do in ML?", "options": ["Measures accuracy", "Minimizes error", "Creates features", "Splits data"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "Which type of learning is used in reinforcement learning?", "options": ["Supervised", "Unsupervised", "Semi-supervised", "Reward-based"], "is_correct_option_4": True},
+            {"question_type": "MCQ", "text": "Which activation function is commonly used in neural networks?", "options": ["ReLU", "Sigmoid", "Tanh", "All of the above"], "is_correct_option_1": True, "is_correct_option_2": True, "is_correct_option_3": True, "is_correct_option_4": True},
+            {"question_type": "MCQ", "text": "What is overfitting in machine learning?", "options": ["High bias", "Low variance", "Model memorizing data", "Model performing well on test data"], "is_correct_option_3": True},
+            {"question_type": "MCQ", "text": "Which algorithm is best suited for dimensionality reduction?", "options": ["SVM", "PCA", "Random Forest", "Naive Bayes"], "is_correct_option_2": True},
+            {"question_type": "MCQ", "text": "What does a confusion matrix measure?", "options": ["Accuracy", "Precision & Recall", "Both", "None"], "is_correct_option_3": True},
+            {"question_type": "MCQ", "text": "Which of the following is an ensemble learning technique?", "options": ["Decision Tree", "Random Forest", "SVM", "Gradient Descent"], "is_correct_option_2": True},
+        ]
+    },
+    {
+        "title": "Drag and Drop Example",
+        "description": "A quiz featuring a drag and drop question.",
+        "questions": [
+            {"question_type": "DRAG_DROP", "text": "The ___ jumps over the ___.", "correct_answer": "fox dog", "draggable_words": ["fox", "dog", "cat", "cow"]},
+            {"question_type": "DRAG_DROP", "text": "Hello my name is ___", "correct_answer": "Mushtaq", "draggable_words": ["Mushtaq", "Keeka", "Efe", "Hossain", "Maiwand", "Rishi"]}
+        ]
+    },
+        {
+        "title": "Written Answer Example",
+        "description": "A quiz featuring a written answer question.",
+        "questions": [
+            {"question_type": "WRITTEN", "text": "What is the time?", "answer": "10am"},
+            {"question_type": "WRITTEN", "text": "What did you have for breakfast today?", "answer": "cereal"}
+        ]
+    },
 ]
 
-question_fixtures = [
-    {'type': 'MCQ', 'text': 'What is the capital of France?', 'options': ['Paris', 'London', 'Berlin', 'Rome'], 'correct_option': 0},
-    {'type': 'MCQ', 'text': 'Which element is known as the "king of metals"?', 'options': ['Gold', 'Silver', 'Iron', 'Copper'], 'correct_option': 0},
-    {'type': 'WRITTEN', 'text': 'Describe the process of photosynthesis.', 'answer': "The process is that plants take in sunlight to make energy"},
-    {'type': 'WRITTEN', 'text': 'What are the main causes of climate change?', 'answer': "Fossil fuels burn which warms up the planet"},
-    {'type': 'DRAG_DROP', 'text': 'The country France has the capital city ___ ', 'draggable_words': ['Paris', 'London', 'Tokyo', 'Berlin'], 'correct_answer': 'Paris'}
-]
 
 class Command(BaseCommand):
     """Build automation command to seed the database."""
@@ -99,9 +146,7 @@ class Command(BaseCommand):
                     created_by=teacher,
                     created_at=self.faker.date_time_this_year(),
                 )
-                # Generate questions for the quiz
-                self.generate_questions(quiz)
-
+                self.create_questions(quiz, data["questions"])
 
     def generate_quiz(self):
         quiz = Quiz.objects.create(
@@ -112,7 +157,6 @@ class Command(BaseCommand):
             hits=randint(0, 1000),
         )
         self.generate_questions(quiz)
-
 
     def create_questions(self, quiz, questions):
         for q in questions:
@@ -143,6 +187,7 @@ class Command(BaseCommand):
                     quiz=quiz,
                     text=q["text"],
                     question_type="WRITTEN",
+                    answer=q["answer"],
                 )
 
     def generate_questions(self, quiz):
