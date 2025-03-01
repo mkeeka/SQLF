@@ -99,7 +99,9 @@ class Command(BaseCommand):
                     created_by=teacher,
                     created_at=self.faker.date_time_this_year(),
                 )
-                self.create_questions(quiz, data["questions"])
+                # Generate questions for the quiz
+                self.generate_questions(quiz)
+
 
     def generate_quiz(self):
         quiz = Quiz.objects.create(
@@ -110,6 +112,7 @@ class Command(BaseCommand):
             hits=randint(0, 1000),
         )
         self.generate_questions(quiz)
+
 
     def create_questions(self, quiz, questions):
         for q in questions:
