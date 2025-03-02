@@ -26,7 +26,7 @@ class CreateQuizViewTestCase(TestCase):
         quiz = Quiz.objects.latest("id")
         self.assertEqual(quiz.title, "New Quiz")
         self.assertEqual(quiz.created_by, self.teacher)
-        self.assertRedirects(response, reverse("add_questions", kwargs={"quiz_id": quiz.id}))
+        self.assertRedirects(response, reverse("select_question_type", kwargs={"quiz_id": quiz.id}))
 
     def test_post_invalid_quiz_form_renders_form_again(self):
         response = self.client.post(self.url, {"title": ""})

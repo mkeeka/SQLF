@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 
 from django.shortcuts import redirect
-from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, SearchQuizzes, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, logout_view, quizRoom, quizController, runQuiz
+from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, SearchQuizzes, SelectQuestionTypeView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, logout_view, quizRoom, quizController, run_quiz_view
 from django.urls import path
 
 
@@ -35,7 +35,9 @@ urlpatterns = [
     path('search/<int:quiz_id>/', ViewQuiz.as_view(), name='quizDetails'),
     path('profile/', ProfileView.as_view(), name='editProfile'),
     path('password/', PasswordChangeView.as_view(), name='changePassword'),
-    path('create/', CreateQuizView.as_view(), name='create_quiz'),
-    path('quiz/<int:quiz_id>/add_questions/', AddQuestionsView.as_view(), name='add_questions'),
-    path('runQuiz/<int:quiz_id>', runQuiz, name='runQuiz'),
+    path('run-quiz/<int:quiz_id>', run_quiz_view, name='run_quiz'),
+    path('create-quiz/', CreateQuizView.as_view(), name='create_quiz'),
+    path('quiz/<int:quiz_id>/select-question-type/', SelectQuestionTypeView.as_view(), name='select_question_type'),
+    path('quiz/<int:quiz_id>/add-question/<str:question_type>/', AddQuestionsView.as_view(), name='add_question'),
+    path('quiz/<int:quiz_id>/add-questions/', AddQuestionsView.as_view(), name='add_questions'),
 ]
