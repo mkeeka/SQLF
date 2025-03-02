@@ -102,6 +102,9 @@
                 
                 // data.qData contains the question text.
                 // data.aData is the structured question object.
+                if (data.is_latex){
+                    console.log("Latex");
+                }
                 document.getElementById('question').textContent = data.qData;
                 const qData = data.aData;
 

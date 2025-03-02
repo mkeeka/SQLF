@@ -27,19 +27,24 @@ class MultipleChoiceQuestionForm(forms.ModelForm):
     class Meta:
         model = MultipleChoiceQuestion
         fields = [
-            'text', 'option_1', 'option_2', 'option_3', 'option_4',
+            'text','is_latex', 'option_1', 'is_latex_option_1', 'option_2', 'is_latex_option_2', 'option_3', 'is_latex_option_3', 'option_4','is_latex_option_4', 
             'is_correct_option_1', 'is_correct_option_2', 'is_correct_option_3', 'is_correct_option_4'
         ]
         labels = {
             'text': 'Question Text',
             'option_1': 'Option 1',
+            'is_latex_option_1': 'Is Option 1 LaTeX',
             'option_2': 'Option 2',
+            'is_latex_option_2': 'Is Option 2 LaTeX',
             'option_3': 'Option 3',
+            'is_latex_option_3': 'Is Option 3 LaTeX',
             'option_4': 'Option 4',
+            'is_latex_option_4': 'Is Option 4 LaTeX',
             'is_correct_option_1': 'Is Option 1 Correct?',
             'is_correct_option_2': 'Is Option 2 Correct?',
             'is_correct_option_3': 'Is Option 3 Correct?',
             'is_correct_option_4': 'Is Option 4 Correct?',
+            'is_latex': 'Is Question LaTeX'
         }
     
     def __init__(self, *args, **kwargs):
@@ -54,7 +59,7 @@ class DragDropQuestionForm(forms.ModelForm):
     draggable_words_field = forms.CharField(
         widget=forms.Textarea(attrs={'placeholder': 'Enter draggable words, one per line'}),
         label="Draggable Words",
-        help_text="Enter one word per line. These will be the options users can drag."
+        help_text="Enter one word per line. These will be the options users can drag.",
     )
     
     correct_answer_field = forms.CharField(
@@ -65,9 +70,10 @@ class DragDropQuestionForm(forms.ModelForm):
     
     class Meta:
         model = DragDropQuestion
-        fields = ['text']
+        fields = ['text', 'is_latex']
         labels = {
             'text': 'Question Text',
+            'is_latex': 'Is Question LaTeX'
         }
     
     def __init__(self, *args, **kwargs):
@@ -104,9 +110,10 @@ class DragDropQuestionForm(forms.ModelForm):
 class WrittenQuestionForm(forms.ModelForm):
     class Meta:
         model = WrittenQuestion
-        fields = ['text']
+        fields = ['text', 'is_latex']
         labels = {
             'text': 'Question Text',
+            'is_latex': 'Is Question LaTeX'
         }
     
     def __init__(self, *args, **kwargs):
