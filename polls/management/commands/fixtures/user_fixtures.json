@@ -1,0 +1,17 @@
+[
+    {
+        "username": "johndoe",
+        "email": "john.doe@example.org",
+        "first_name": "John",
+        "last_name": "Doe",
+        "role": "STUDENT"
+    },
+    {
+        "username": "janedoe",
+        "email": "jane.doe@example.org",
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "role": "TEACHER"
+    }
+]
+
