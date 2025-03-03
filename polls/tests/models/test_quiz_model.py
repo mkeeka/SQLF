@@ -4,7 +4,10 @@ from polls.models import User, Quiz, MultipleChoiceQuestion, DragDropQuestion, W
 
 
 class QuizModelTest(TestCase):
-    fixtures = ['polls/tests/fixtures/default_users.json', 'polls/tests/fixtures/default_quizzes.json']
+    fixtures = [
+        'polls/tests/fixtures/default_users.json',
+        'polls/tests/fixtures/default_quizzes.json'
+    ]
     
     def test_quiz_creation(self):
         quiz = Quiz.objects.get(pk=1)

@@ -2,7 +2,7 @@
 
 {% block content %}
 	<div class="quiz-room-div">
-		<h1 class="roomTitle">Quiz Room</h1>
+		<h1 id="roomTitle">Quiz Room</h1>
 
 		<!-- Question -->
 		<h3>Question</h3>
@@ -37,10 +37,16 @@
 			const hostName = "{{ hostName }}";
 			const environment = "{{ environment }}";
 			let quizSocket = null;
+			const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
+	const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
 			let username = "";
 			let correctAnswerText = "";
-
-			initializeWebSocket();
+			if(!authHosts.includes(hostName)) {
+				window.location.pathname = '/home/';
+			}
+			else {
+				initializeWebSocket();
+			}
 
 			function initializeWebSocket() {
 				const protocol = environment === 'production' ? 'wss://' : 'ws://';
@@ -113,6 +119,26 @@
 					else if (data.type === 'redirect') { 
 						window.location.href = data.url;
 					}
+
+					//TODO: Fix this not displaying
+					else if (data.type === 'username') {
+						usernameElement = document.getElementById('username');
+						username = data.username;
+						const roomTitleElement = document.getElementById('roomTitle');
+						if (username) {
+							usernameElement.textContent = data.username;
+						}
+						if (roomTitleElement) {
+							roomTitleElement.textContent = "Quiz Room hosted by: " + data.hostName;
+						}
+					}
+
+					else if (data.type === 'guestStatus') {
+						if (!data.allow_guests && !userIsLoggedIn) {
+							alert("Guests are not allowed in this room. Please log in to continue. Redirecting to home page...");
+							window.location.href = '/home/';
+						}
+					}
 				};
 
 				quizSocket.onclose = function () {
@@ -137,65 +163,74 @@
 
 			// Render Drag-and-Drop Elements
 			function renderDragAndDrop(words) {
-			let dragContainer = document.getElementById("draggableWordsContainer");
-			let dropContainer = document.getElementById("dropZonesContainer");
+				let dragContainer = document.getElementById("draggableWordsContainer");
+				let dropContainer = document.getElementById("dropZonesContainer");
 
-			dragContainer.innerHTML = ""; // Clear previous words
-			dropContainer.innerHTML = ""; // Clear previous drop zones
+				dragContainer.innerHTML = ""; // Clear previous words
+				dropContainer.innerHTML = ""; // Clear previous drop zones
 
-			// Add draggable words
-			words.forEach(word => {
-				let wordDiv = document.createElement("div");
-				wordDiv.textContent = word;
-				wordDiv.classList.add("draggable");
-				wordDiv.setAttribute("draggable", "true");
+				// Add draggable words
+				words.forEach(word => {
+					let wordDiv = document.createElement("div");
+					wordDiv.textContent = word;
+					wordDiv.classList.add("draggable");
+					wordDiv.setAttribute("draggable", "true");
 
-				// Style
-				wordDiv.style.border = "2px solid black";
-				wordDiv.style.padding = "10px";
-				wordDiv.style.display = "inline-block";
-				wordDiv.style.margin = "5px";
-				wordDiv.style.backgroundColor = "#f0f0f0";
-				wordDiv.style.cursor = "grab";
+					// Style
+					wordDiv.style.border = "2px solid black";
+					wordDiv.style.padding = "10px";
+					wordDiv.style.display = "inline-block";
+					wordDiv.style.margin = "5px";
+					wordDiv.style.backgroundColor = "#f0f0f0";
+					wordDiv.style.cursor = "grab";
 
-				// Drag event
-				wordDiv.addEventListener("dragstart", function (e) {
-					e.dataTransfer.setData("text/plain", e.target.textContent);
+					// Drag event
+					wordDiv.addEventListener("dragstart", function (e) {
+						e.dataTransfer.setData("text/plain", e.target.textContent);
+					});
+
+					dragContainer.appendChild(wordDiv);
 				});
+				
+				// Add Drop Zones
+				let gaps = document.getElementById("incompleteSentence").textContent.match(/___/g) || [];
+				for (let i = 0; i < gaps.length; i++) {
+					let dropZone = document.createElement("div");
+					dropZone.classList.add("dropZone");
 
-				dragContainer.appendChild(wordDiv);
+					// Style
+					dropZone.style.border = "2px dashed red";
+					dropZone.style.minWidth = "60px";
+					dropZone.style.minHeight = "30px";
+					dropZone.style.display = "inline-block";
+					dropZone.style.margin = "5px";
+					dropZone.style.textAlign = "center";
+					dropZone.style.padding = "5px";
+					dropZone.style.backgroundColor = "#fff";
+
+					// Drag-and-drop events
+					dropZone.addEventListener("dragover", (e) => e.preventDefault());
+					dropZone.addEventListener("drop", function (e) {
+						e.preventDefault();
+						dropZone.textContent = e.dataTransfer.getData("text/plain");
+					});
+
+					dropContainer.appendChild(dropZone);
+				}
+			}
+
+
+			// Listen for answer selection and send to WebSocket
+			document.getElementById("radioAnswers").addEventListener("change", function(event) {
+				if (event.target.type === "radio") {
+					quizSocket.send(JSON.stringify({
+						"type": "answerSelection",
+						"username": username,
+						"question": document.getElementById("question").textContent,
+						"selected_option": event.target.value
+					}));
+				}
 			});
-
-			
-			// Add Drop Zones
-			let gaps = document.getElementById("incompleteSentence").textContent.match(/___/g) || [];
-			for (let i = 0; i < gaps.length; i++) {
-				let dropZone = document.createElement("div");
-				dropZone.classList.add("dropZone");
-
-				// Style
-				dropZone.style.border = "2px dashed red";
-				dropZone.style.minWidth = "60px";
-				dropZone.style.minHeight = "30px";
-				dropZone.style.display = "inline-block";
-				dropZone.style.margin = "5px";
-				dropZone.style.textAlign = "center";
-				dropZone.style.padding = "5px";
-				dropZone.style.backgroundColor = "#fff";
-
-				// Drag-and-drop events
-				dropZone.addEventListener("dragover", (e) => e.preventDefault());
-				dropZone.addEventListener("drop", function (e) {
-					e.preventDefault();
-					dropZone.textContent = e.dataTransfer.getData("text/plain");
-				});
-
-				dropContainer.appendChild(dropZone);
-			}
-
-
-
-			}
 				
 
 			// Submit Drag-and-Drop Answer
