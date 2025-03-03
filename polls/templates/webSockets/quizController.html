@@ -163,8 +163,22 @@
                         document.getElementById("mcqContainer").style.display = "none";
                         document.getElementById("dragDropContainer").style.display = "block";
                         document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
-                        document.getElementById("options").textContent = "Options:" + qData.draggable_words.join(", ");
-                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;r
+                        const tmp = document.getElementById("options");
+                        tmp.innerHTML = "Options:" + qData.draggable_words.map(word => {
+                            if (/^\$\$.*\$\$$/.test(word)) {
+                                return `<span class="latex">${word}</span>`;
+                            } else {
+                                return word;
+                            }
+                        }).join(", ");
+                        if (window.MathJax) {
+                                    console.log("MathJax:", window.MathJax);
+
+                                    MathJax.typesetPromise([tmp]).then(() => {
+                                        console.log("MathJax re-rendered successfully.");
+                                    }).catch((err) => console.error("MathJax error:", err));
+                                }
+                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;
                     }
 
                     else if (qData.question_type === "WRITTEN") {

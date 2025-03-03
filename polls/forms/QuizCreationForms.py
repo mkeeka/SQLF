@@ -57,13 +57,13 @@ class MultipleChoiceQuestionForm(forms.ModelForm):
 
 class DragDropQuestionForm(forms.ModelForm):
     draggable_words_field = forms.CharField(
-        widget=forms.Textarea(attrs={'placeholder': 'Enter draggable words, one per line'}),
+        widget=forms.Textarea(attrs={'placeholder': 'Enter draggable words, one per line (if LaTeX, formatting should be like: "$$ Answer $$").'}),
         label="Draggable Words",
         help_text="Enter one word per line. These will be the options users can drag.",
     )
     
     correct_answer_field = forms.CharField(
-        widget=forms.Textarea(attrs={'placeholder': 'Enter the correct draggable words in the order they should appear in the sentence.'}),
+        widget=forms.Textarea(attrs={'placeholder': 'Enter the correct draggable words in the order they should appear in the sentence (if LaTeX, formatting should be like: "$$ Answer $$").'}),
         label="Correct Answer",
         help_text="Enter the answer as the correct ordering of draggable words."
     )
@@ -72,8 +72,7 @@ class DragDropQuestionForm(forms.ModelForm):
         model = DragDropQuestion
         fields = ['text', 'is_latex']
         labels = {
-            'text': 'Question Text',
-            'is_latex': 'Is Question LaTeX'
+            'text': 'Question Text', 'is_latex': 'Is Question LaTeX'
         }
     
     def __init__(self, *args, **kwargs):

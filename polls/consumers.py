@@ -186,7 +186,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     "question_type": "DRAG_DROP",
                     "incomplete_sentence": q["text"],
                     "correct_answer": q["correct_answer"],
-                    "draggable_words": q["draggable_words"]
+                    "draggable_words": q["draggable_words"],
+                    'is_latex': q["is_latex"]
                 }
 
             # Process Written questions
