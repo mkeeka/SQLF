@@ -75,8 +75,6 @@
 		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 	</div>
 
-	<!-- Load MathJax -->
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         const hostName = "{{ hostName }}";
         const environment = "{{ environment }}";
@@ -102,17 +100,27 @@
                 
                 // data.qData contains the question text.
                 // data.aData is the structured question object.
-                if (data.is_latex){
-                    console.log("Latex");
-                }
-                document.getElementById('question').textContent = data.qData;
+                const questionElement = document.getElementById('question');
+                
                 const qData = data.aData;
 
                 if (data.type === "qANDa") {
                     // data.qData contains the question text.
                     // data.aData is the structured question object.
-                    document.getElementById('question').textContent = data.qData;
+                    questionElement.innerHTML = data.qData;
                     const qData = data.aData;
+
+                    if (data.is_latex){
+                        questionElement.innerHTML = `$$ ${data.qData} $$`;
+                        questionElement.classList.add("latex");
+                        if (window.MathJax) {
+                            console.log("MathJax:", window.MathJax);
+
+                            MathJax.typesetPromise([questionElement]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
+                    }
                     
                     if (qData.question_type === "MCQ") {
                         document.getElementById("mcqContainer").style.display = "block";
@@ -120,11 +128,29 @@
                         let radioDiv = document.getElementById('radioAnswers');
                         radioDiv.innerHTML = "";
                         qData.options.forEach((option, index) => {
-                        radioDiv.innerHTML += `
-                            <p>
-                            ${option} <span id="count${index+1}">(0)</span>
-                            </p>
-                        `;
+                            
+                            if (data.aData.latex_answers[index]){
+                                option = `$$ ${option} $$`;
+                                radioDiv.innerHTML += `
+                                    <p id="latex-option-${index}">
+                                    ${option} <span id="count${index+1}">(0)</span>
+                                    </p>
+                                `;
+                                const tmp = document.getElementById(`latex-option-${index}`);
+                                if (window.MathJax) {
+                                    console.log("MathJax:", window.MathJax);
+
+                                    MathJax.typesetPromise([tmp]).then(() => {
+                                        console.log("MathJax re-rendered successfully.");
+                                    }).catch((err) => console.error("MathJax error:", err));
+                                }
+                            }else{
+                                radioDiv.innerHTML += `
+                                <p>
+                                ${option} <span id="count${index+1}">(0)</span>
+                                </p>
+                            `;
+                            }
                         });
 
                         // Show the correct answer
@@ -144,8 +170,20 @@
                     else if (qData.question_type === "WRITTEN") {
                         document.getElementById("mcqContainer").style.display = "none";
                         document.getElementById("dragDropContainer").style.display = "none";
-                        document.getElementById("writtenContainer").style.display = "block";    
-                        document.getElementById("writtenQuestionText").textContent = qData.text;
+                        document.getElementById("writtenContainer").style.display = "block";  
+                        document.getElementById("writtenQuestionText").innerHTML = qData.text;  
+                        if (data.is_latex){
+                            const tmp = document.getElementById("writtenQuestionText")
+                            tmp.innerHTML = `$$ ${qData.text} $$`;
+                            tmp.classList.add("latex");
+                            if (window.MathJax) {
+                                console.log("MathJax:", window.MathJax);
+
+                                MathJax.typesetPromise([tmp]).then(() => {
+                                    console.log("MathJax re-rendered successfully.");
+                                }).catch((err) => console.error("MathJax error:", err));
+                            }
+                        }
                         document.getElementById("writtenAnswerText").textContent = qData.answer;                   
                     }
 

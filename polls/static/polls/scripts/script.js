@@ -70,5 +70,11 @@ window.addEventListener('resize', resizeAllFonts);
 
 
 document.addEventListener("DOMContentLoaded", function() {
-    MathJax.typeset();
+    if (window.MathJax) {
+        MathJax.typesetPromise().then(() => {
+            console.log("MathJax rendering completed.");
+        }).catch((err) => console.error("MathJax error:", err));
+    } else {
+        console.error("MathJax is not loaded yet!");
+    }
 });
