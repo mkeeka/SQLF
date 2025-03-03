@@ -9,6 +9,11 @@ user_fixtures_path = os.path.join(os.path.dirname(__file__), 'fixtures', 'user_f
 with open(user_fixtures_path, 'r') as file:
     user_fixtures = json.load(file)
 
+role_mapping = {
+    "STUDENT": User.Role.STUDENT,
+    "TEACHER": User.Role.TEACHER
+}
+
 quiz_fixtures_path = os.path.join(os.path.dirname(__file__), 'fixtures', 'quiz_fixtures.json')
 with open(quiz_fixtures_path, 'r') as file:
     quiz_fixtures = json.load(file)
@@ -34,8 +39,9 @@ class Command(BaseCommand):
         self.generate_random_users()
 
     def generate_user_fixtures(self):
-        for data in user_fixtures:
-            self.create_user(data)
+        for user in user_fixtures:
+            user['role'] = role_mapping[user['role']]
+            self.create_user(user)
 
     def generate_random_users(self):
         user_count = User.objects.count()

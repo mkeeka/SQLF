@@ -68,4 +68,12 @@ window.addEventListener('load', resizeAllFonts);
 window.addEventListener('resize', resizeAllFonts);
 
 
-
+// Button to reveal answers on quiz view 
+function toggleAnswers(id) {
+    var element = document.getElementById(id);
+    if (element.style.display === "none") {
+        element.style.display = "block";
+    } else {
+        element.style.display = "none";
+    }
+}
