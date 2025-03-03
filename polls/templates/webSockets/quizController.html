@@ -110,7 +110,10 @@
                     questionElement.innerHTML = data.qData;
                     const qData = data.aData;
 
-                    if (data.is_latex){
+                    if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+                        if (/^\$\$.*\$\$$/.test(data.qData)){
+                            data.qData = data.qData.slice(2, -2);
+                        }
                         questionElement.innerHTML = `$$ ${data.qData} $$`;
                         questionElement.classList.add("latex");
                         if (window.MathJax) {
