@@ -127,60 +127,81 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
     async def loadQuiz(self):
-        from polls.models.Quiz import Quiz, Question
+        from polls.models.Quiz import Quiz
+        from polls.models import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
+
         try:
             chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
 
-            # Fetch all questions 
-            questions_data = await sync_to_async(
-                lambda: list(Question.objects.filter(quiz_id=chosenQuiz)
-                            .values("text", "question_type", "option_1", "option_2", "option_3", "option_4",
-                                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4",
-                                    "correct_answer", "draggable_words"))
-            )()
+            # Fetch all questions separately from their respective models
+            mcq_questions = await sync_to_async(lambda: list(
+                MultipleChoiceQuestion.objects.filter(quiz_id=chosenQuiz).values(
+                    "text", "option_1", "option_2", "option_3", "option_4",
+                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4"
+                )
+            ))()
 
-            if not questions_data:
+            drag_drop_questions = await sync_to_async(lambda: list(
+                DragDropQuestion.objects.filter(quiz_id=chosenQuiz).values(
+                    "text", "correct_answer", "draggable_words"
+                )
+            ))()
+
+            written_questions = await sync_to_async(lambda: list(
+                WrittenQuestion.objects.filter(quiz_id=chosenQuiz).values(
+                    "text", "answer"  # Ensure 'answer' is part of the model
+                )
+            ))()
+
+            if not (mcq_questions or drag_drop_questions or written_questions):
                 print("No questions found for quiz", chosenQuiz)
                 return
 
-            # Build a dictionary keyed by the question text.
+            # Build a dictionary keyed by the question text
             qAndA = {}
-            for q in questions_data:
-                qtype = q["question_type"]
-                if qtype == "MCQ":
-                    # Determine correct options (since multiple options can now be correct)
-                    correct_options = []
-                    if q["is_correct_option_1"]:
-                        correct_options.append(1)
-                    if q["is_correct_option_2"]:
-                        correct_options.append(2)
-                    if q["is_correct_option_3"]:
-                        correct_options.append(3)
-                    if q["is_correct_option_4"]:
-                        correct_options.append(4)
 
-                    qAndA[q["text"]] = {
-                        "question_type": "MCQ",
-                        "options": [
-                            str(q["option_1"]),
-                            str(q["option_2"]),
-                            str(q["option_3"]),
-                            str(q["option_4"])
-                        ],
-                        "correct_options": correct_options  # Updated to store multiple correct answers
-                    }
-                elif qtype == "DRAG_DROP":
-                    qAndA[q["text"]] = {
-                        "question_type": "DRAG_DROP",
-                        "incomplete_sentence": q["text"],
-                        "correct_answer": q["correct_answer"],
-                        "draggable_words": q["draggable_words"]  
-                    }
-            
+            # Process MCQ questions
+            for q in mcq_questions:
+                correct_options = [
+                    i + 1 for i, is_correct in enumerate([
+                        q["is_correct_option_1"], 
+                        q["is_correct_option_2"], 
+                        q["is_correct_option_3"], 
+                        q["is_correct_option_4"]
+                    ]) if is_correct
+                ]
+
+                qAndA[q["text"]] = {
+                    "question_type": "MCQ",
+                    "options": [q["option_1"], q["option_2"], q["option_3"], q["option_4"]],
+                    "correct_options": correct_options
+                }
+
+            # Process Drag & Drop questions
+            for q in drag_drop_questions:
+                qAndA[q["text"]] = {
+                    "question_type": "DRAG_DROP",
+                    "incomplete_sentence": q["text"],
+                    "correct_answer": q["correct_answer"],
+                    "draggable_words": q["draggable_words"]
+                }
+
+            # Process Written questions
+            for q in written_questions:
+                qAndA[q["text"]] = {
+                    "question_type": "WRITTEN",
+                    "text": q["text"],
+                    "answer": q["answer"]  # Now includes the correct answer for the teacher
+                }
+
+            # Store the structured quiz data
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
+
         except Exception as e:
             print("Error loading quiz:", e)
+
+
 
 
     async def disconnect(self, close_code):
@@ -209,6 +230,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
+    
 
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
@@ -221,14 +243,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
             currentQuestion = list(myQuiz)[self.currentQuestionIndex]
             questionData = myQuiz[currentQuestion]
             
+            correctAnswers = None  # Default to None
+
             if questionData["question_type"] == "MCQ":
                 correctOptions = questionData["correct_options"]
-                correctAnswers = [questionData["options"][i - 1] for i in correctOptions]  # Fetching correct answer texts
+                correctAnswers = [questionData["options"][i - 1] for i in correctOptions]
 
             elif questionData["question_type"] == "DRAG_DROP":
                 correctAnswers = questionData["correct_answer"]
-            else:
-                correctAnswers = ""
+
+            elif questionData["question_type"] == "WRITTEN":
+                correctAnswers = questionData["answer"]  
+
+            
 
             await self.channel_layer.group_send(self.group_name, {
                 'type': 'displayCorrectAnswer',
@@ -236,6 +263,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'question': currentQuestion,
                 'correctAnswer': correctAnswers  
             })
+
 
         elif message_type == "answerSelection":         
             question_text = text_data_json["question"]

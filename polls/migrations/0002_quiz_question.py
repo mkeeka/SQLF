@@ -63,6 +63,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('text', models.TextField()),
                 ('question_type', models.CharField(choices=[('MCQ', 'Multiple Choice'), ('WRITTEN', 'Written Answer'), ('DRAG_DROP', 'Drag and Drop')], max_length=200)),
+                ('answer', models.TextField(blank=True, null=True)),  # Added answer field here
                 ('quiz', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='%(class)s_questions', to='polls.quiz')),
             ],
             options={

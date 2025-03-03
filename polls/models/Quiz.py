@@ -76,5 +76,6 @@ class WrittenQuestion(BaseQuestion):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Ensure question_type is set to 'WRITTEN'
         self.question_type = 'WRITTEN'
+    
+    answer = models.TextField(blank=True, null=True)

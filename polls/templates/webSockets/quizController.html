@@ -44,6 +44,16 @@
             <h3>Correct Answer:</h3>
             <p id="correctAnswerText"></p>  
         </div>
+
+        <!-- Written Question Container -->
+        <div id="writtenContainer" style="display: none;">
+            <h2>Written Question</h2>
+            <p id="writtenQuestionText"></p>  
+            <h3>Correct Answer:</h3>
+            <p id="writtenAnswerText"></p>  
+        </div>
+
+        
         <br>
             <button id="PrevQuestion" type="button">Prev></button>
             <button id="NextQuestion" type="button">Next</button>
@@ -127,6 +137,15 @@
                         document.getElementById("options").textContent = "Options:" + qData.draggable_words.join(", ");
                         document.getElementById("correctAnswerText").textContent = qData.correct_answer;r
                     }
+
+                    else if (qData.question_type === "WRITTEN") {
+                        document.getElementById("mcqContainer").style.display = "none";
+                        document.getElementById("dragDropContainer").style.display = "none";
+                        document.getElementById("writtenContainer").style.display = "block";    
+                        document.getElementById("writtenQuestionText").textContent = qData.text;
+                        document.getElementById("writtenAnswerText").textContent = qData.answer;                   
+                    }
+
                 }
                     
 
