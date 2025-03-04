@@ -144,6 +144,10 @@ def quizController(request, hostName):
         return redirect('login')
 
 def run_quiz_view(request, quiz_id):
+    quiz = Quiz.objects.get(id=quiz_id)
+    quiz.hits += 1
+    quiz.save()
+
     selectedQuiz[request.user.username] = quiz_id
     return redirect('quizController', hostName=request.user.username)
 
@@ -192,8 +196,6 @@ class ViewQuiz(LoginRequiredMixin, View):
             return HttpResponseForbidden(forbidden_message.encode('utf-8'))
 
         quiz = Quiz.objects.get(id=quiz_id)
-        quiz.hits += 1
-        quiz.save()
 
         drag_drop_questions = DragDropQuestion.objects.filter(quiz=quiz)
         multiple_choice_questions = MultipleChoiceQuestion.objects.filter(quiz=quiz)
