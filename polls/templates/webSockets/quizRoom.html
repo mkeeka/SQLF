@@ -38,7 +38,7 @@
 			const environment = "{{ environment }}";
 			let quizSocket = null;
 			const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
-	const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
+			const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
 			let username = "";
 			let correctAnswerText = "";
 			if(!authHosts.includes(hostName)) {
@@ -87,6 +87,7 @@
 							document.getElementById("writtenContainer").style.display = "block";
 							document.getElementById("writtenAnswer").value = "";
 						}
+
 					}	
 
 					// Show Correct Answer for Drag-and-Drop
