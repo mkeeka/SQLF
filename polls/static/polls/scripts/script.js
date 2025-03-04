@@ -69,6 +69,17 @@ window.addEventListener('resize', resizeAllFonts);
 
 
 
+// Button to reveal answers on quiz view 
+function toggleAnswers(id) {
+    var element = document.getElementById(id);
+    if (element.style.display === "none") {
+        element.style.display = "block";
+    } else {
+        element.style.display = "none";
+    }
+}
+
+
 document.addEventListener("DOMContentLoaded", function() {
     if (window.MathJax) {
         MathJax.typesetPromise().then(() => {
@@ -78,3 +89,4 @@ document.addEventListener("DOMContentLoaded", function() {
         console.error("MathJax is not loaded yet!");
     }
 });
+

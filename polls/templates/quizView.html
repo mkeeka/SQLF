@@ -45,7 +45,10 @@
                                     <li>Option 4. {{ question.option_4 }}</li>
                                 {% endif %}
                             </ul>
-                            <i class="bi bi-check-lg"></i> Correct Answers:
+                            <br>
+                                    <button onclick="toggleAnswers('answers-{{ question.id }}')">Show Answer</button>
+                                    <div id="answers-{{ question.id }}" style="display: none;">
+                                <i class="bi bi-check-lg"></i><strong> Correct Answer: </strong>   
                             <ul>
                                 {% if question.is_correct_option_1 %} <li>Option 1</li> {% endif %}
                                 {% if question.is_correct_option_2 %} <li>Option 2</li> {% endif %}
@@ -54,34 +57,40 @@
                             </ul>
                             {% endfor %}
                 </li>
+
                 {% endif %}
 
                 {% if drag_drop_questions %}
-                <li>
-                    <h5>Drag and Drop:</h5>
+                
+                    <!-- <h5>Drag and Drop:</h5> -->
                     <ol>
                         {% for question in drag_drop_questions %}
                             <li>
                                 <strong>Question: "{{ question.text }}"</strong>
                                 <br>
-                                <strong>Draggable words: </strong>
+                                <br><strong>Draggable options: </strong>
                                 <ul>
                                     {% for word in question.draggable_words %}
                                         <li> {{ word }} </li>
                                     {% endfor %}
                                 </ul>
                                 <br>
-                                <strong>Correct Answer: {{ question.correct_answer }} </strong>   
-                                <hr>
+                                    <button onclick="toggleAnswers('answers-{{ question.id }}')">Show Answer</button>
+                                    <div id="answers-{{ question.id }}" style="display: none;">
+                                <i class="bi bi-check-lg"></i><strong>Correct Answer: </strong>   
+                                <ul>
+                                    {{ question.correct_answer }} 
+                                </ul>
                             </li>
+                            <hr>
                         {% endfor %}
                     </ol>
-                </li>
+                
                 {% endif %}
 
                 {% if written_questions %}
-                <li>
-                    <h5>Written Answer:</h5>
+                
+                    <!-- <h5>Written Answer:</h5> -->
                     <ol>
                         {% for question in written_questions %}
                             <li>
@@ -90,10 +99,12 @@
                                 {% else %}
                                     <strong>{{ question.text }}</strong>
                                 {% endif %}
+
                             </li>
+                            <hr>
                         {% endfor %}
                     </ol>
-                </li>
+                
                 {% endif %}
             </ul>
         </div>
