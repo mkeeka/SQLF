@@ -61,6 +61,9 @@
 					console.log(data);
 
 					if (data.type === "qANDa") {
+						if (data.is_latex){
+							console.log("Latex");
+						}
 						document.getElementById('question').textContent = data.qData;
 						const qData = data.aData;
 
