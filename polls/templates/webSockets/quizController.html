@@ -114,7 +114,7 @@
                         if (/^\$\$.*\$\$$/.test(data.qData)){
                             data.qData = data.qData.slice(2, -2);
                         }
-                        questionElement.innerHTML = `$$ ${data.qData} $$`;
+                        questionElement.innerHTML = `\\( ${data.qData} \\)`;
                         questionElement.classList.add("latex");
                         if (window.MathJax) {
                             console.log("MathJax:", window.MathJax);
@@ -133,7 +133,7 @@
                         qData.options.forEach((option, index) => {
                             
                             if (data.aData.latex_answers[index]){
-                                option = `$$ ${option} $$`;
+                                option = `\\( ${option} \\)`;
                                 radioDiv.innerHTML += `
                                     <p id="latex-option-${index}">
                                     ${option} <span id="count${index+1}">(0)</span>
@@ -175,12 +175,12 @@
                             }
                         }).join(", ");
                         if (window.MathJax) {
-                                    console.log("MathJax:", window.MathJax);
+                            console.log("MathJax:", window.MathJax);
 
-                                    MathJax.typesetPromise([tmp]).then(() => {
-                                        console.log("MathJax re-rendered successfully.");
-                                    }).catch((err) => console.error("MathJax error:", err));
-                                }
+                            MathJax.typesetPromise([tmp]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
                         document.getElementById("correctAnswerText").textContent = qData.correct_answer;
                     }
 
@@ -191,7 +191,7 @@
                         document.getElementById("writtenQuestionText").innerHTML = qData.text;  
                         if (data.is_latex){
                             const tmp = document.getElementById("writtenQuestionText")
-                            tmp.innerHTML = `$$ ${qData.text} $$`;
+                            tmp.innerHTML = `\\( ${qData.text} \\)`;
                             tmp.classList.add("latex");
                             if (window.MathJax) {
                                 console.log("MathJax:", window.MathJax);

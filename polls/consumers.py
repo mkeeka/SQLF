@@ -192,7 +192,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Process Written questions
             for q in written_questions:
-                print(f"))))))))))))))) --- {q}")
+                #print(f"))))))))))))))) --- {q}")
                 qAndA[q["text"]] = {
                     "question_type": "WRITTEN",
                     "text": q["text"],
@@ -398,7 +398,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'aData': questionData,
             'is_latex': questionData['is_latex']
         })
-        print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
+        #print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({
