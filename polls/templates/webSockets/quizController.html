@@ -219,41 +219,6 @@
                     }
                 }
 
-                else if (data.type === "userLists") {
-
-                    const activeUsers = data.active_users;
-                    const bannedUsers = data.banned_users;
-                    const banDropdown = document.getElementById("to_ban");
-                    const unbanDropdown = document.getElementById("to_unban");
-                    const bannedUsersTextArea = document.getElementById("BannedUsers");
-
-                    // Clear 
-                    banDropdown.innerHTML = "";
-                    unbanDropdown.innerHTML = "";
-                    bannedUsersTextArea.value = ""; 
-
-                    // Populate text area for ban
-                    for (let i = 0; i < bannedUsers.length; i++) {
-                        bannedUsersTextArea.value += bannedUsers[i] + "\n"; 
-                    }
-
-                    // Populate ban 
-                    for (let i = 0; i < activeUsers.length; i++) {
-                        let option = document.createElement("option");
-                        option.value = activeUsers[i];
-                        option.textContent = activeUsers[i];
-                        banDropdown.appendChild(option);
-                    }
-
-                    // Populate unban 
-                    for (let i = 0; i < bannedUsers.length; i++) {
-                        let option = document.createElement("option");
-                        option.value = bannedUsers[i];
-                        option.textContent = bannedUsers[i];
-                        unbanDropdown.appendChild(option);
-                    }
-
-                }
 
                 //TOGGLE GUEST ACCESS
                 else if (data.type === "guestStatus") {

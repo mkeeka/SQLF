@@ -106,11 +106,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # Send active and banned users to the client
         await self.send(text_data=json.dumps({
-            'type': 'userListsMessage',
-            'username': self.username,
+            'type': '',
             'banned_users': list(ChatConsumer.banned_users),
             'active_users': list(ChatConsumer.user.get(self.group_name, []))
         }))
+        
 
         if self.user_type == 'teacher':
             asyncio.create_task(self.loadQuiz())
@@ -122,7 +122,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Send active and banned users to the teacher
             await self.send(text_data=json.dumps({
-                'type': 'userListsMessage',
+                'type': 'studentUpdateMessage',
                 'active_users': active_users,
                 'banned_users': banned_users
             }))
@@ -388,8 +388,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
                 # Notify all clients about the banned user
                 await self.channel_layer.group_send(self.group_name, {
-                    'type': 'userListsMessage',
-                    'username': username_to_ban,
+                    'type': 'studentUpdateMessage',
                     'banned_users': list(ChatConsumer.banned_users),
                     'active_users': ChatConsumer.user
                 })
@@ -407,8 +406,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 ChatConsumer.banned_users.remove(username_to_unban)
 
                 await self.channel_layer.group_send(self.group_name, {
-                    'type': 'userListsMessage',
-                    'username': username_to_unban,
+                    'type': 'studentUpdateMessage',
                     'banned_users': list(ChatConsumer.banned_users),
                     'active_users': ChatConsumer.user
                 })
@@ -483,26 +481,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def studentUpdateMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'studentUpdate',
-            'map': ChatConsumer.user.get(self.group_name, []),  
+            'map': ChatConsumer.user.get(self.group_name, []), 
             'banned_users': list(ChatConsumer.banned_users),
             'active_users': ChatConsumer.user.get(self.group_name, [])
         }))
  
-
     async def guestStatusMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
             'allow_guests': event['allow_guests']
-        }))
-
-    
-    async def userListsMessage(self, event):
-
-        await self.send(text_data=json.dumps({
-            'type': 'userLists',
-            'username': event['username'],
-            'banned_users': event['banned_users'],
-            'active_users': event['active_users']
         }))
 
     async def clearQuestionsMessage(self, event):
