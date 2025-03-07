@@ -394,7 +394,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
                 # If the banned user is currently connected, force disconnect them
                 await self.channel_layer.group_send(self.group_name, {
-                    'type': 'redirectMessage',
+                    'type': 'redirectSingleMesssage',
                     'url': '/home/',
                     'username': username_to_ban
                 })
@@ -524,6 +524,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             'type': 'redirect',
             'url': event['url']
+        }))
+
+    async def redirectSingleMesssage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'redirectSingle',
+            'url': event['url'],
+            'username': event['username']
         }))
 
 

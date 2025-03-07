@@ -3,6 +3,8 @@
 {% block content %}
 	<div class="quiz-room-div">
 		<h1 id="roomTitle">Quiz Room</h1>
+		<h1 id="username">Username</h1>
+
 
 		<!-- Question -->
 		<h3>Question</h3>
@@ -137,11 +139,17 @@
 						}
 					}
 
-					else if (data.type === 'redirect') { 
-						window.location.href = data.url;
+					else if (data.type === 'redirect') {
+						window.location.href = data.url;	
 					}
 
-					//TODO: Fix this not displaying
+					else if (data.type === 'redirectSingle') {
+						if (data.username === document.getElementById('username').textContent) {
+							window.location.href = data.url;
+						}
+					}
+
+					
 					else if (data.type === 'username') {
 						usernameElement = document.getElementById('username');
 						username = data.username;
