@@ -137,7 +137,6 @@ class Command(BaseCommand):
                     quiz=quiz,
                     text=q["text"],
                     question_type="WRITTEN",
-                    answer=q["answer"],
                 )
 
     def generate_questions(self, quiz):
