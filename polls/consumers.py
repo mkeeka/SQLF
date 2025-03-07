@@ -167,19 +167,20 @@ class ChatConsumer(AsyncWebsocketConsumer):
             mcq_questions = await sync_to_async(lambda: list(
                 MultipleChoiceQuestion.objects.filter(quiz_id=chosenQuiz).values(
                     "text", "option_1", "option_2", "option_3", "option_4",
-                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4"
+                    "is_correct_option_1", "is_correct_option_2", "is_correct_option_3", "is_correct_option_4", "is_latex",
+                    "is_latex_option_1", "is_latex_option_2", "is_latex_option_3", "is_latex_option_4"
                 )
             ))()
 
             drag_drop_questions = await sync_to_async(lambda: list(
                 DragDropQuestion.objects.filter(quiz_id=chosenQuiz).values(
-                    "text", "correct_answer", "draggable_words"
+                    "text", "correct_answer", "draggable_words", "is_latex"
                 )
             ))()
 
             written_questions = await sync_to_async(lambda: list(
                 WrittenQuestion.objects.filter(quiz_id=chosenQuiz).values(
-                    "text", "answer"  # Ensure 'answer' is part of the model
+                    "text", "answer", "is_latex"  # Ensure 'answer' is part of the model
                 )
             ))()
 
@@ -204,6 +205,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 qAndA[q["text"]] = {
                     "question_type": "MCQ",
                     "options": [q["option_1"], q["option_2"], q["option_3"], q["option_4"]],
+                    "is_latex": q["is_latex"],
+                    "latex_answers": [q["is_latex_option_1"], q["is_latex_option_2"], q["is_latex_option_3"], q["is_latex_option_4"]],
                     "correct_options": correct_options
                 }
 
@@ -213,15 +216,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     "question_type": "DRAG_DROP",
                     "incomplete_sentence": q["text"],
                     "correct_answer": q["correct_answer"],
-                    "draggable_words": q["draggable_words"]
+                    "draggable_words": q["draggable_words"],
+                    'is_latex': q["is_latex"]
                 }
 
             # Process Written questions
             for q in written_questions:
+                #print(f"))))))))))))))) --- {q}")
                 qAndA[q["text"]] = {
                     "question_type": "WRITTEN",
                     "text": q["text"],
-                    "answer": q["answer"]  # Now includes the correct answer for the teacher
+                    "answer": q["answer"],  # Now includes the correct answer for the teacher
+                    'is_latex': q["is_latex"]
                 }
 
             # Store the structured quiz data
@@ -453,21 +459,24 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_send(self.group_name, {
             'type': 'qANDa',
             'qData': currentQuestion,
-            'aData': questionData 
+            'aData': questionData,
+            'is_latex': questionData['is_latex']
         })
+        #print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({
             'type': 'qANDa',
             'qData': event['qData'],
             'aData': event['aData'],
+            'is_latex': event["is_latex"]
         }))
     
     async def quizMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': event['message_type'],
             'message': event['message'],
-            'isLatex': event.get('isLatex', False)
+            'is_latex': event.get('is_latex', False)
         }))
 
 

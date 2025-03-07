@@ -52,8 +52,90 @@
         "title": "Written Answer Example",
         "description": "A quiz featuring a written answer question.",
         "questions": [
-            {"question_type": "WRITTEN", "text": "What is the time?", "answer": "10am"},
-            {"question_type": "WRITTEN", "text": "What did you have for breakfast today?", "answer": "cereal"}
+            {"question_type": "WRITTEN", "text": "What is the time?"},
+            {"question_type": "WRITTEN", "text": "What did you have for breakfast today?"}
+        ]
+    },
+        {
+        "title": "Mathematics Fundamentals",
+        "description": "A quiz covering basic mathematical concepts.",
+        "questions": [
+            {"question_type": "MCQ", "text": "What is 7 × 8?", "options": ["48", "56", "64", "72"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "What is the square root of 144?", "options": ["10", "11", "12", "13"], "is_correct_option_3": true},
+            {"question_type": "MCQ", "text": "What is the value of π (pi) to two decimal places?", "options": ["3.12", "3.14", "3.16", "3.18"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "Which is a prime number?", "options": ["4", "6", "11", "15"], "is_correct_option_3": true},
+            {"question_type": "DRAG_DROP", "text": "Solve the equation: 3x + 5 = 11.     x = ___", "correct_answer": "2", "draggable_words": ["1", "2", "3", "4"]}
+        ]
+    },
+        {
+        "title": "Science Trivia",
+        "description": "A general science quiz with mixed topics.",
+        "questions": [
+            {"question_type": "MCQ", "text": "What is the chemical symbol for gold?", "options": ["Ag", "Au", "Fe", "Pb"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "What planet is known as the Red Planet?", "options": ["Venus", "Mars", "Jupiter", "Saturn"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "What gas do plants absorb from the atmosphere?", "options": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], "is_correct_option_3": true},
+            {"question_type": "DRAG_DROP", "text": "The process of water turning into gas is called ___.", "correct_answer": "Evaporation", "draggable_words": ["Condensation", "Evaporation", "Precipitation", "Sublimation"]}
+        ]
+    },
+        {
+        "title": "Programming Concepts",
+        "description": "A quiz on basic coding concepts and terminology.",
+        "questions": [
+            {"question_type": "MCQ", "text": "Which of these is a high-level programming language?", "options": ["Assembly", "C", "Python", "Machine Code"], "is_correct_option_3": true},
+            {"question_type": "MCQ", "text": "What does HTML stand for?", "options": ["HyperText Markup Language", "High-Level Text Machine", "Hyper Transfer Markup Language", "None"], "is_correct_option_1": true},
+            {"question_type": "MCQ", "text": "Which data structure uses LIFO?", "options": ["Queue", "Stack", "Array", "Tree"], "is_correct_option_2": true}
+        ]
+    },
+        {
+        "title": "Cybersecurity Essentials",
+        "description": "A quiz covering basic cybersecurity concepts.",
+        "questions": [
+            {"question_type": "MCQ", "text": "What does VPN stand for?", "options": ["Virtual Private Network", "Verified Protection Node", "Variable Process Name", "None"], "is_correct_option_1": true},
+            {"question_type": "MCQ", "text": "Which of these is a strong password?", "options": ["password123", "qwerty", "8fj#Kd!p9", "123456"], "is_correct_option_3": true},
+            {"question_type": "DRAG_DROP", "text": "A strong password should include: ___", "correct_answer": "uppercase lowercase number symbol", "draggable_words": ["uppercase", "lowercase", "number", "symbol"]}
+        ]
+    },
+        {
+        "title": "Physics Basics",
+        "description": "A quiz about fundamental physics concepts.",
+        "questions": [
+            {"question_type": "MCQ", "text": "What is the acceleration due to gravity on Earth?", "options": ["8.9 m/s²", "9.8 m/s²", "10.1 m/s²", "9.1 m/s²"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "Who formulated the three laws of motion?", "options": ["Einstein", "Newton", "Galileo", "Tesla"], "is_correct_option_2": true},
+            {"question_type": "MCQ", "text": "What is the SI unit of force?", "options": ["Joule", "Pascal", "Newton", "Watt"], "is_correct_option_3": true}
+        ]
+    },
+        {
+        "title": "Drag and Drop: Chemistry",
+        "description": "A quiz focused on chemistry terms using drag and drop.",
+        "questions": [
+            {"question_type": "DRAG_DROP", "text": "The chemical formula for water is ___.", "correct_answer": "H2O", "draggable_words": ["CO2", "H2O", "O2", "NaCl"]},
+            {"question_type": "DRAG_DROP", "text": "The atomic number of oxygen is ___.", "correct_answer": "8", "draggable_words": ["6", "7", "8", "9"]}
+        ]
+    },
+        {
+        "title": "Drag and Drop: Mathematics",
+        "description": "Solve mathematical expressions using drag and drop.",
+        "questions": [
+            {"question_type": "DRAG_DROP", "text": "The square root of 64 is ___.", "correct_answer": "8", "draggable_words": ["6", "7", "8", "9"]},
+            {"question_type": "DRAG_DROP", "text": "10 + 5 = ___", "correct_answer": "15", "draggable_words": ["12", "14", "15", "16"]}
+        ]
+    },
+        {
+        "title": "End of Lecture Discussions",
+        "description": "Written based Quiz. Questions and discussions to have after lecture. Intended to help lecturer see areas that need improvement.",
+        "questions": [
+            {"question_type": "WRITTEN", "text": "What topic would you like to me to go over and focus more on next week?"},
+            {"question_type": "WRITTEN", "text": "How do you prefer the teaching structure and revision materials provided?"},
+            {"question_type": "WRITTEN", "text": "What are some things you have found challenging so far that you've faced so far in this subject?"}
+        ]
+    },
+        {
+        "title": "Technology and Society",
+        "description": "Written based Quiz. Discussion-based questions on technology's impact.",
+        "questions": [
+            {"question_type": "WRITTEN", "text": "How do you think AI will shape the future?"},
+            {"question_type": "WRITTEN", "text": "Should social media have stricter regulations? Why or why not?"},
+            {"question_type": "WRITTEN", "text": "What are the ethical concerns surrounding data privacy?"}
         ]
     }
 ]

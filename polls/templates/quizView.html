@@ -15,35 +15,49 @@
         <h3>Questions</h3>
             <ul>
                 {% if multiple_choice_questions %}
-                
-                    <!-- <h5>Multiple Choice:</h5> -->
-                    <ol>
+                <li>
+                    <h5>Multiple Choice:</h5>
                         {% for question in multiple_choice_questions %}
-                            <li>
-                                <strong>Question: "{{ question.text }}"</strong>
-                                <br>
-                                <!-- <strong>Options: </strong> -->
-                                <ul>
-                                    <li> Option 1: {{ question.option_1 }} </li>
-                                    <li> Option 2: {{ question.option_2 }} </li>
-                                    <li> Option 3: {{ question.option_3 }} </li>
-                                    <li> Option 4: {{ question.option_4 }} </li>
-                                </ul>
-                                <br>
+                            {% if question.is_latex %}
+                                <strong><span class="latex">\( {{ question.text }} \)</span></strong>
+                            {% else %}
+                                <strong>{{ question.text }}</strong>
+                            {% endif %}
+                            <ul>
+                                {% if question.is_latex_option_1%}
+                                    <li><span class="latex">Option 1. \( {{ question.option_1 }} \)</span></li>
+                                {% else %}
+                                    <li>Option 1. {{ question.option_1 }}</li>
+                                {% endif %}
+                                {% if question.is_latex_option_2 %}
+                                    <li><span class="latex">Option 2. \( {{ question.option_2 }} \)</span></li>
+                                {% else %}
+                                    <li>Option 2. {{ question.option_2 }}</li>
+                                {% endif %}
+                                {% if question.is_latex_option_3 %}
+                                    <li><span class="latex">Option 3. \( {{ question.option_3 }} \)</span></li>
+                                {% else %}
+                                    <li>Option 3. {{ question.option_3 }}</li>
+                                {% endif %}
+                                {% if question.is_latex_option_4 %}
+                                    <li><span class="latex">Option 4. \( {{ question.option_4 }} \)</span></li>
+                                {% else %}
+                                    <li>Option 4. {{ question.option_4 }}</li>
+                                {% endif %}
+                            </ul>
+                            <br>
                                     <button onclick="toggleAnswers('answers-{{ question.id }}')">Show Answer</button>
                                     <div id="answers-{{ question.id }}" style="display: none;">
-                                <i class="bi bi-check-lg"></i><strong> Correct Answer: </strong>    
-                                <ul>
-                                    {% if question.is_correct_option_1 %}<li> Option 1 </li>{% endif %}
-                                    {% if question.is_correct_option_2 %}<li> Option 2 </li>{% endif %}
-                                    {% if question.is_correct_option_3 %}<li> Option 3 </li>{% endif %}
-                                    {% if question.is_correct_option_4 %}<li> Option 4 </li>{% endif %}
-                                </ul>
-                            </li>
-                            <hr>
-                        {% endfor %}
-                    </ol>
-                
+                                <i class="bi bi-check-lg"></i><strong> Correct Answer: </strong>   
+                            <ul>
+                                {% if question.is_correct_option_1 %} <li>Option 1</li> {% endif %}
+                                {% if question.is_correct_option_2 %} <li>Option 2</li> {% endif %}
+                                {% if question.is_correct_option_3 %} <li>Option 3</li> {% endif %}
+                                {% if question.is_correct_option_4 %} <li>Option 4</li> {% endif %}
+                            </ul>
+                            {% endfor %}
+                </li>
+
                 {% endif %}
 
                 {% if drag_drop_questions %}
@@ -80,7 +94,12 @@
                     <ol>
                         {% for question in written_questions %}
                             <li>
-                                <strong>Question: "{{ question.text }}"</strong><br>
+                                {% if question.is_latex %}
+                                    <strong><span class="latex">\( {{ question.text }} \)</span></strong>
+                                {% else %}
+                                    <strong>{{ question.text }}</strong>
+                                {% endif %}
+
                             </li>
                             <hr>
                         {% endfor %}
