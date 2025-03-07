@@ -16,6 +16,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     student_selections = {}  # Tracks each student's last selected option
     showCorrectAnswer = False # Default to no able to see
 
+
     async def connect(self):
         from polls.models import Messages, MessageResponse
         from polls.views import selectedQuiz
@@ -62,7 +63,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         else:
             ChatConsumer.user[self.group_name] = []
 
-        #Prevent duplicate loginsr
+        #Prevent duplicate logins
         if self.username in ChatConsumer.user.get(self.group_name, []):
             users_in_group = ChatConsumer.user.get("polls_janedoe", [])
             await self.accept()
@@ -104,18 +105,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'allow_guests': ChatConsumer.allow_guests
         }))
 
-        # Send active and banned users to the client
-        await self.send(text_data=json.dumps({
-            'type': '',
-            'banned_users': list(ChatConsumer.banned_users),
-            'active_users': list(ChatConsumer.user.get(self.group_name, []))
-        }))
-        
-
+  
         if self.user_type == 'teacher':
             asyncio.create_task(self.loadQuiz())
         
-        if self.user_type == "teacher":
             # Prepare lists of active and banned users
             active_users =  ChatConsumer.user.get(self.group_name, []) 
             banned_users = list(ChatConsumer.banned_users)
