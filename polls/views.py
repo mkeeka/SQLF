@@ -133,6 +133,9 @@ def quizRoom(request, hostName):
     return render(request, 'webSockets/quizRoom.html',
                   {'hostName': hostName, 'authorisedHosts': json.dumps(authorisedHosts), 'environment': environment})
 
+def runQuizButtons(request):
+    return render(request, 'webSockets/quizButtons.html')
+
 
 def quizController(request, hostName):
     if request.user.is_authenticated:

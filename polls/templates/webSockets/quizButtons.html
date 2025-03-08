@@ -1,0 +1,23 @@
+{% extends "webSockets/quizController.html" %}
+
+{% block content %}
+	<div class="quiz-controller-div">
+		<h1>Admin Page</h1>
+
+        <!-- Display active students -->
+		<h4>Active Students</h4>
+		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+	</div>
+
+    <script>
+        window.addEventListener("message", function(event) {
+            console.log("recieved");
+            let data = event.data;
+            if (data.type === "studentUpdate") {
+                const studentLog = document.querySelector('#studentLog');
+                studentLog.value = data.map.join('\n');
+            }
+        }); 
+    </script>
+
+{% endblock %}
