@@ -1,8 +1,17 @@
+import csv
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
+
+import django
+from polls.models import User
+from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
+from polls.models.QuestionResponse import QuestionResponse
 import asyncio
+from django.shortcuts import redirect
+from django.contrib import messages
+
 
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
@@ -13,6 +22,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     currentQuestionIndex = 0
     student_answers = {}  # Tracks counts of each option
     student_selections = {}  # Tracks each student's last selected option
+    student_CSV_export = {}
     showCorrectAnswer = False # Default to no able to see
 
 
@@ -274,7 +284,26 @@ class ChatConsumer(AsyncWebsocketConsumer):
         elif message_type == "answerSelection":         
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
+            # print(f"NEW_DATA_POINT_______________________{text_data_json}_______________________\n")
             username = text_data_json["username"]
+            question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text) 
+            host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
+
+            user, created = await sync_to_async(User.objects.get_or_create)(
+                username=username,
+                defaults={"email": f"{username}@example.com"}  
+            )
+    
+
+            response, created = await sync_to_async(QuestionResponse.objects.update_or_create)(
+                user=user,
+                question=question,
+                defaults={"response": selected_option, "host": host_teacher_user},
+            )
+
+            if response:
+                await sync_to_async(response.update_correctness)()
+
 
             uniqueUsername = self.host_name + username
             uniqueQuestion = self.host_name + question_text
@@ -286,9 +315,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             if uniqueUsername not in ChatConsumer.student_selections:
                 ChatConsumer.student_selections[uniqueUsername] = {}
+                ChatConsumer.student_CSV_export[question_text] = {}
 
             #Get the students previous answer
             previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
+            
 
             # Decrement the previous selection count
             if previous_answer is not None:
@@ -313,6 +344,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
             ]
             total_answers = sum(answerArray)
+            print(f"_______________________{ChatConsumer.student_selections}_______________________\n")
 
             await self.channel_layer.group_send(self.group_name, {
                 'type': 'updateCounts',  
@@ -460,6 +492,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type': 'redirect',
             'url': event['url']
         }))
+    
+
+
+                
+                
+
+            
+
+        
+
 
 
         

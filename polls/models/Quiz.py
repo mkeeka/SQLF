@@ -18,7 +18,6 @@ class Quiz(models.Model):
     def __str__(self):
         return self.title
 
-
 class BaseQuestion(models.Model):
     """Abstract base model for all questions."""
     
@@ -64,6 +63,7 @@ class MultipleChoiceQuestion(BaseQuestion):
         """Ensure at least one option is correct."""
         if not any([self.is_correct_option_1, self.is_correct_option_2, self.is_correct_option_3, self.is_correct_option_4]):
             raise ValidationError("At least one option must be marked as correct.")
+    
 
 
 class DragDropQuestion(BaseQuestion):
@@ -86,3 +86,4 @@ class WrittenQuestion(BaseQuestion):
         self.question_type = 'WRITTEN'
     
     answer = models.TextField(blank=True, null=True)
+
