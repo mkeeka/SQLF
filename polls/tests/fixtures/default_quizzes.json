@@ -14,8 +14,8 @@
 		"model": "polls.quiz",
 		"pk": 2,
 		"fields": {
-			"title": "Math Quiz",
-			"description": "Basic arithmetic questions.",
+			"title": "Test Quiz",
+			"description": "This is a test quiz.",
 			"created_by": 2,
 			"created_at": "2025-02-04T19:08:49.475630Z",
 			"hits": 0
@@ -43,10 +43,10 @@
 		"pk": 2,
 		"fields": {
 			"quiz": 2,
-			"text": "Match the terms to their definitions.",
+			"text": "Fill in the ___.",
 			"question_type": "DRAG_DROP",
-			"correct_answer": "Definition 1 matches Term A, Definition 2 matches Term B",
-			"draggable_words": ["Term A", "Term B"]
+			"correct_answer": "Fill in the blank.",
+			"draggable_words": ["blank", "gap"]
 		}
 	},
 	{
