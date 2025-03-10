@@ -1,0 +1,14 @@
+{% extends 'partials/base_content.html' %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h1>Are you sure you want to delete this question?</h1>
+<p><strong>{{ question.text }}</strong></p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete it!</button>
+    <a href="{% url 'quizDetails' quiz_id=quiz.id %}"><button type="button">Cancel</button></a>
+</form>
+{% endblock %}
