@@ -12,18 +12,6 @@
         <button id="clearQuestions" type="button">Clear All Questions</button>
         <button id="clearResponses" type="button">Clear All Responses</button>
 
-        <!-- Input for the teacher to type a question
-		<h3>Ask a Question</h3>
-		<label>
-			<input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
-		</label>
-		<label>
-			<input type="radio" name="latex" value="True" id="latex">LaTeX
-		</label>
-		<br>
-		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
-		<button id="sendQuestion" type="button">Send Question</button> -->
-
         <!-- Question display -->
         <h2 id="question">Question</h2>
         <br>
@@ -52,7 +40,6 @@
             <h3>Correct Answer:</h3>
             <p id="writtenAnswerText"></p>  
         </div>
-
         
         <br>
             <button id="PrevQuestion" type="button">Prev></button>
@@ -62,13 +49,6 @@
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
         <p id="showAnswerStatus">Showing Answer: Off</p>
-
-		<!-- Display log of all questions -->
-		<!-- <h3>Questions Sent</h3>
-		<div id="questionLog"></div> -->
-		<!-- Display log of all student responses -->
-		<!-- <h3>Student Responses</h3>
-		<div id="responseLog"></div> -->
 
         <!-- Display active students -->
 		<h4>Active Students</h4>
@@ -131,13 +111,6 @@
                         }
                         questionElement.innerHTML = `\\( ${data.qData} \\)`;
                         questionElement.classList.add("latex");
-                        if (window.MathJax) {
-                            console.log("MathJax:", window.MathJax);
-
-                            MathJax.typesetPromise([questionElement]).then(() => {
-                                console.log("MathJax re-rendered successfully.");
-                            }).catch((err) => console.error("MathJax error:", err));
-                        }
                     }
                     
                     if (qData.question_type === "MCQ") {
@@ -155,14 +128,9 @@
                                     </p>
                                 `;
                                 const tmp = document.getElementById(`latex-option-${index}`);
-                                if (window.MathJax) {
-                                    console.log("MathJax:", window.MathJax);
-
-                                    MathJax.typesetPromise([tmp]).then(() => {
-                                        console.log("MathJax re-rendered successfully.");
-                                    }).catch((err) => console.error("MathJax error:", err));
-                                }
-                            }else{
+                            
+                            }
+                            else {
                                 radioDiv.innerHTML += `
                                 <p>
                                 ${option} <span id="count${index+1}">(0)</span>
@@ -185,17 +153,12 @@
                         tmp.innerHTML = "Options:" + qData.draggable_words.map(word => {
                             if (/^\$\$.*\$\$$/.test(word)) {
                                 return `<span class="latex">${word}</span>`;
-                            } else {
+                            } 
+                            else {
                                 return word;
                             }
                         }).join(", ");
-                        if (window.MathJax) {
-                            console.log("MathJax:", window.MathJax);
-
-                            MathJax.typesetPromise([tmp]).then(() => {
-                                console.log("MathJax re-rendered successfully.");
-                            }).catch((err) => console.error("MathJax error:", err));
-                        }
+                   
                         document.getElementById("correctAnswerText").textContent = qData.correct_answer;
                     }
 
@@ -208,13 +171,7 @@
                             const tmp = document.getElementById("writtenQuestionText")
                             tmp.innerHTML = `\\( ${qData.text} \\)`;
                             tmp.classList.add("latex");
-                            if (window.MathJax) {
-                                console.log("MathJax:", window.MathJax);
-
-                                MathJax.typesetPromise([tmp]).then(() => {
-                                    console.log("MathJax re-rendered successfully.");
-                                }).catch((err) => console.error("MathJax error:", err));
-                            }
+                           
                         }
                         document.getElementById("writtenAnswerText").textContent = qData.answer;                   
                     }
@@ -238,7 +195,6 @@
 
                     document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
                 }
-
 
                 else if (data.type === "studentUpdate") {
                     const studentLog = document.querySelector('#studentLog');
@@ -277,13 +233,11 @@
                     }
                 }
 
-
                 //TOGGLE GUEST ACCESS
                 else if (data.type === "guestStatus") {
                     allowGuests = data.allow_guests;
                     document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
                 }
-
 
                 //USERNAMES AND HOSTNAME
                 else if (data.type === "username") {
@@ -304,23 +258,6 @@
 
                     }
                 
-                // //CODE FOR MESSAGES
-                // else if (data.type === "question") {
-                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
-                // }
-
-                // else if (data.type === "response") {
-                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
-                // }
-
-                // // CODE FOR CLEARING MESSAGES
-                // else if (data.type === "clearQuestions") {
-                //     document.querySelector("#questionLog").innerHTML = "";
-                // }
-                
-                // else if (data.type === "clearResponses") {
-                //     document.querySelector("#responseLog").innerHTML = "";
-                // }
                 else {
                     console.log("Unknown message type: ", data);
                 }
@@ -332,20 +269,10 @@
         	};
         }
 
+
         createWebSocket();
 
-        // document.querySelector('#sendQuestion').onclick = function () {
-        //     const questionInput = document.querySelector('#questionInput').value.trim();
-        //     if (questionInput && quizSocket.readyState === WebSocket.OPEN) {
-        //         quizSocket.send(JSON.stringify({
-        //             "type": "question",
-        //             "message": questionInput,
-        //             "isLatex": document.querySelector("#latex").checked
-        //         }));
-        //         document.querySelector('#questionInput').value = '';
-        //     }
-        // };
-
+        
         document.querySelector('#NextQuestion').onclick = function () {
             document.getElementById('radioAnswers').innerHTML = "";
             document.getElementById('totalAnswers').textContent = `Total Answers: 0`;

@@ -133,26 +133,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             except Exception:
                 pass
 
-        # # Send previous questions and responses
-        # questions = await sync_to_async(list)(Messages.objects.filter(host_name=self.host_name))
-        # responses = await sync_to_async(list)(MessageResponse.objects.filter(question__host_name=self.host_name))
-
-        # for question in questions:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'question',
-        #         'message': question.text,
-        #         'isLatex': question.isLatex,
-        #         'created_at': str(question.created_at)
-        #     }))
-
-        # for response in responses:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'response',
-        #         'message': response.text,
-        #         'created_at': str(response.created_at)
-        #     }))
-        
-
         # Update active students
         await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
@@ -222,7 +202,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Process Written questions
             for q in written_questions:
-                #print(f"))))))))))))))) --- {q}")
                 qAndA[q["text"]] = {
                     "question_type": "WRITTEN",
                     "text": q["text"],
@@ -238,8 +217,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             print("Error loading quiz:", e)
 
 
-
-
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
 
@@ -248,7 +225,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if self.user_type == 'teacher' and self.host_name in authorisedHosts:
                 authorisedHosts.remove(self.host_name)
 
-            for student in ChatConsumer.user[self.group_name]:  # Notify all students
+            for student in ChatConsumer.user[self.group_name]:  
                 await self.channel_layer.group_send(self.group_name, {
                     'type': 'redirectMessage',
                     'url': '/home/'
@@ -410,48 +387,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'active_users': ChatConsumer.user
                 })
 
-
-
-        """Stuff below heere is for the messages"""
-        # elif message_type == "clearQuestions" and self.scope["user"].role == User.Role.TEACHER:
-        #     await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
-        #     await self.channel_layer.group_send(self.group_name, {
-        #         "type": "clearQuestionsMessage"
-        #     })
-        #     return  
-
-        # elif message_type == "clearResponses" and self.scope["user"].role == User.Role.TEACHER:
-        #     await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
-        #     await self.channel_layer.group_send(self.group_name, {
-        #         "type": "clearResponsesMessage"
-        #     })
-        #     return    
-            
-        # message = text_data_json['message']
-        # sender = self.username
-        # formattedMessage = f"{sender}: {message}"
-
-        # if message_type == "question":
-        #     await sync_to_async(Messages.objects.create)(
-        #         host_name=self.host_name,
-        #         text=formattedMessage,
-        #         isLatex=text_data_json.get('isLatex', False)
-        #     )
-        # elif message_type == "response":
-        #     latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
-        #     if latest_question:
-        #         await sync_to_async(MessageResponse.objects.create)(
-        #             question=latest_question,
-        #             text=formattedMessage,
-        #         )
-
-        # await self.channel_layer.group_send(self.group_name, {
-        #     'type': 'quizMessage',
-        #     'message_type': message_type,
-        #     'message': formattedMessage,
-        #     'isLatex': text_data_json.get('isLatex', False)
-        # })
-
     async def sendQuizInformation(self):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
         currentQuestion = list(myQuiz)[self.currentQuestionIndex]
@@ -462,7 +397,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'aData': questionData,
             'is_latex': questionData['is_latex']
         })
-        #print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({

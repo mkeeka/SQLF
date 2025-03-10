@@ -26,6 +26,7 @@
 			<button id="submitDragDropAnswer" style="margin-top: 10px; display: none;">Submit Answer</button>
 		</div>
 
+		<!-- Container for Written questions -->
 		<div id="writtenContainer" style="display: none;">
 			<h2>Answer</h2> 
 			<textarea id="writtenAnswer" rows="4" cols="50"></textarea>
@@ -67,9 +68,6 @@
                 	const qData = data.aData;
 
 					if (data.type === "qANDa") {
-						if (data.is_latex){
-							console.log("Latex");
-						}
 						questionElement.textContent = data.qData;
 						if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
 							if (/^\$\$.*\$\$$/.test(data.qData)){
@@ -77,13 +75,6 @@
 							}
 							questionElement.innerHTML = `\\( ${data.qData} \\)`;
 							questionElement.classList.add("latex");
-							if (window.MathJax) {
-								console.log("MathJax:", window.MathJax);
-
-								MathJax.typesetPromise([questionElement]).then(() => {
-									console.log("MathJax re-rendered successfully.");
-								}).catch((err) => console.error("MathJax error:", err));
-							}
 						}
 
 						// MCQ Handling
@@ -141,7 +132,7 @@
 
 					else if (data.type === 'redirect') {
 						window.location.href = data.url;	
-					}
+					} 
 
 					else if (data.type === 'redirectSingle') {
 						if (data.username === document.getElementById('username').textContent) {
@@ -182,8 +173,6 @@
 				
 				radioDiv.innerHTML = "";
 				options.forEach((option, index) => {
-					console.log(data.aData.latex_answers[index])
-					console.log(data.aData.latex_answers[index])
 					option = `\\( ${option} \\)`;
 					radioDiv.innerHTML += `
 						<p id="latex-option-${index}">
@@ -192,13 +181,6 @@
 						</p>
 					`;
 					const tmp = document.getElementById(`latex-option-${index}`);
-					if (window.MathJax) {
-						console.log("MathJax:", window.MathJax);
-
-						MathJax.typesetPromise([tmp]).then(() => {
-							console.log("MathJax re-rendered successfully.");
-						}).catch((err) => console.error("MathJax error:", err));
-					}
 				});
 			}
 			
@@ -220,13 +202,6 @@
 					wordDiv.textContent = `\\( ${word} \\)`;
 
 					const tmp = wordDiv;
-					if (window.MathJax) {
-						console.log("MathJax:", window.MathJax);
-
-						MathJax.typesetPromise([tmp]).then(() => {
-							console.log("MathJax re-rendered successfully.");
-						}).catch((err) => console.error("MathJax error:", err));
-					}
 					
 					wordDiv.classList.add("draggable");
 					wordDiv.setAttribute("draggable", "true");
