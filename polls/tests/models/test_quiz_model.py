@@ -50,7 +50,6 @@ class MultipleChoiceQuestionModelTest(TestCase):
             question.clean()
 
     def test_multiple_choice_question_str_method(self):
-        quiz = Quiz.objects.get(pk=2)
         question = MultipleChoiceQuestion.objects.get(pk=1)
         self.assertEqual(str(question), "What is 2 + 2?")
 
@@ -62,9 +61,9 @@ class DragDropQuestionModelTest(TestCase):
         quiz = Quiz.objects.get(pk=2)
         question = DragDropQuestion.objects.get(pk=2)
         self.assertEqual(question.quiz, quiz)
-        self.assertEqual(question.text, "Match the terms to their definitions.")
-        self.assertEqual(question.correct_answer, "Definition 1 matches Term A, Definition 2 matches Term B")
-        self.assertEqual(question.draggable_words, ["Term A", "Term B"])
+        self.assertEqual(question.text, "Fill in the ___.")
+        self.assertEqual(question.correct_answer, "Fill in the blank.")
+        self.assertEqual(question.draggable_words, ["blank", "gap"])
 
     def test_drag_drop_question_validation(self):
         quiz = Quiz.objects.get(pk=2)
@@ -72,17 +71,16 @@ class DragDropQuestionModelTest(TestCase):
         with self.assertRaises(ValidationError):
             question = DragDropQuestion(
                 quiz=quiz,
-                text="Match the terms to their definitions.",
+                text="Fill in the ___.",
                 question_type="DRAG_DROP",
                 correct_answer="",
-                draggable_words=["Term A", "Term B"]
+                draggable_words=["blank", "gap"]
             )
             question.clean()
 
     def test_drag_drop_question_str_method(self):
-        quiz = Quiz.objects.get(pk=2)
         question = DragDropQuestion.objects.get(pk=2)
-        self.assertEqual(str(question), "Match the terms to their definitions.")
+        self.assertEqual(str(question), "Fill in the ___.")
 
 
 class WrittenQuestionModelTest(TestCase):
@@ -96,6 +94,5 @@ class WrittenQuestionModelTest(TestCase):
         self.assertEqual(question.question_type, "WRITTEN")
 
     def test_written_question_str_method(self):
-        quiz = Quiz.objects.get(pk=1)
         question = WrittenQuestion.objects.get(pk=3)
         self.assertEqual(str(question), "Describe the process of photosynthesis.")
