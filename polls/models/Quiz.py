@@ -4,9 +4,29 @@ from polls.models import User
 
 class Quiz(models.Model):
     """Model for a quiz."""
+
+    SUBJECTS = [
+        ('MATHS', 'Mathematics'),
+        ('SCIENCE', 'Science'),
+        ('ENGLISH', 'English'),
+        ('HISTORY', 'History'),
+        ('GEOGRAPHY', 'Geography'),
+        ('COMPUTER_SCIENCE', 'Computer Science'),
+        ('PHYSICS', 'Physics'),
+        ('CHEMISTRY', 'Chemistry'),
+        ('BIOLOGY', 'Biology'),
+        ('ECONOMICS', 'Economics'),
+        ('BUSINESS', 'Business Studies'),
+        ('ACCOUNTING', 'Accounting'),
+        ('ART', 'Art'),
+        ('MUSIC', 'Music'),
+        ('PE', 'Physical Education'),
+        ('OTHER', 'Other'),
+    ]
     
     title = models.CharField(max_length=200, unique=True)
     description = models.TextField(blank=True, null=True)
+    subject = models.CharField(max_length=200, choices=SUBJECTS, default='OTHER')
     created_by = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 

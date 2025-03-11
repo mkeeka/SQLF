@@ -20,7 +20,7 @@ class CreateQuizViewTestCase(TestCase):
         self.assertTemplateUsed(response, "create-quiz.html")
 
     def test_post_valid_quiz_form_creates_quiz(self):
-        quiz_data = {"title": "New Quiz", "description": "A test quiz"}
+        quiz_data = {"title": "New Quiz", "subject": "OTHER", "description": "A test quiz"}
         response = self.client.post(self.url, quiz_data, follow=True)
         self.assertEqual(Quiz.objects.count(), 3)
         quiz = Quiz.objects.latest("id")

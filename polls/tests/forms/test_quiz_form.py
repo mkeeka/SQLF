@@ -16,7 +16,7 @@ class QuizFormTest(TestCase):
         self.client.force_login(self.teacher)
 
     def test_create_quiz_form_with_teacher(self):
-        form_data = {'title': 'New Quiz', 'description': 'A test quiz'}
+        form_data = {'title': 'New Quiz', 'subject': 'OTHER', 'description': 'A test quiz'}
         form = QuizForm(data=form_data, user=self.teacher)
         self.assertTrue(form.is_valid())
         quiz = form.save()
