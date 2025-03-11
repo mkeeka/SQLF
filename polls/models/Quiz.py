@@ -4,9 +4,29 @@ from polls.models import User
 
 class Quiz(models.Model):
     """Model for a quiz."""
+
+    SUBJECTS = [
+        ('MATHS', 'Mathematics'),
+        ('SCIENCE', 'Science'),
+        ('ENGLISH', 'English'),
+        ('HISTORY', 'History'),
+        ('GEOGRAPHY', 'Geography'),
+        ('COMPUTER_SCIENCE', 'Computer Science'),
+        ('PHYSICS', 'Physics'),
+        ('CHEMISTRY', 'Chemistry'),
+        ('BIOLOGY', 'Biology'),
+        ('ECONOMICS', 'Economics'),
+        ('BUSINESS', 'Business Studies'),
+        ('ACCOUNTING', 'Accounting'),
+        ('ART', 'Art'),
+        ('MUSIC', 'Music'),
+        ('PE', 'Physical Education'),
+        ('OTHER', 'Other'),
+    ]
     
     title = models.CharField(max_length=200, unique=True)
     description = models.TextField(blank=True, null=True)
+    subject = models.CharField(max_length=200, choices=SUBJECTS, default='OTHER')
     created_by = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
@@ -28,6 +48,8 @@ class BaseQuestion(models.Model):
         ('DRAG_DROP', 'Drag and Drop'),
     ]
 
+    is_latex = models.BooleanField(default=False)
+
     quiz = models.ForeignKey("Quiz", on_delete=models.CASCADE, related_name="%(class)s_questions")
     text = models.TextField()
 
@@ -47,6 +69,11 @@ class MultipleChoiceQuestion(BaseQuestion):
     option_2 = models.CharField(max_length=200)
     option_3 = models.CharField(max_length=200)
     option_4 = models.CharField(max_length=200)
+
+    is_latex_option_1 = models.BooleanField(default=False)
+    is_latex_option_2 = models.BooleanField(default=False)
+    is_latex_option_3 = models.BooleanField(default=False)
+    is_latex_option_4 = models.BooleanField(default=False)
 
     is_correct_option_1 = models.BooleanField(default=False)
     is_correct_option_2 = models.BooleanField(default=False)

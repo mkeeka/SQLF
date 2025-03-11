@@ -69,10 +69,23 @@
         <!-- Display active students -->
 		<h4>Active Students</h4>
 		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+
+        <!-- Banning students -->
+        <h4>Banned students</h4>
+        <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
+
+        <select name="Ban a user" id="to_ban"></select>
+        <button id="banUsrBtn">Ban User</button>
+
+        <br>
+        <br>
+
+        <select name="Unban a user" id="to_unban"></select>
+        <button id="unbanUsrBtn">Unban User</button>
+
+
 	</div>
 
-	<!-- Load MathJax -->
-    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
         tempWindow = window.open('/quizButtons/', '_blank');
         const hostName = "{{ hostName }}";
@@ -102,14 +115,30 @@
                 
                 // data.qData contains the question text.
                 // data.aData is the structured question object.
-                document.getElementById('question').textContent = data.qData;
+                const questionElement = document.getElementById('question');
+                
                 const qData = data.aData;
 
                 if (data.type === "qANDa") {
                     // data.qData contains the question text.
                     // data.aData is the structured question object.
-                    document.getElementById('question').textContent = data.qData;
+                    questionElement.innerHTML = data.qData;
                     const qData = data.aData;
+
+                    if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+                        if (/^\$\$.*\$\$$/.test(data.qData)){
+                            data.qData = data.qData.slice(2, -2);
+                        }
+                        questionElement.innerHTML = `\\( ${data.qData} \\)`;
+                        questionElement.classList.add("latex");
+                        if (window.MathJax) {
+                            console.log("MathJax:", window.MathJax);
+
+                            MathJax.typesetPromise([questionElement]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
+                    }
                     
                     if (qData.question_type === "MCQ") {
                         document.getElementById("mcqContainer").style.display = "block";
@@ -117,11 +146,29 @@
                         let radioDiv = document.getElementById('radioAnswers');
                         radioDiv.innerHTML = "";
                         qData.options.forEach((option, index) => {
-                        radioDiv.innerHTML += `
-                            <p>
-                            ${option} <span id="count${index+1}">(0)</span>
-                            </p>
-                        `;
+                            
+                            if (data.aData.latex_answers[index]){
+                                option = `\\( ${option} \\)`;
+                                radioDiv.innerHTML += `
+                                    <p id="latex-option-${index}">
+                                    ${option} <span id="count${index+1}">(0)</span>
+                                    </p>
+                                `;
+                                const tmp = document.getElementById(`latex-option-${index}`);
+                                if (window.MathJax) {
+                                    console.log("MathJax:", window.MathJax);
+
+                                    MathJax.typesetPromise([tmp]).then(() => {
+                                        console.log("MathJax re-rendered successfully.");
+                                    }).catch((err) => console.error("MathJax error:", err));
+                                }
+                            }else{
+                                radioDiv.innerHTML += `
+                                <p>
+                                ${option} <span id="count${index+1}">(0)</span>
+                                </p>
+                            `;
+                            }
                         });
 
                         // Show the correct answer
@@ -134,15 +181,41 @@
                         document.getElementById("mcqContainer").style.display = "none";
                         document.getElementById("dragDropContainer").style.display = "block";
                         document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
-                        document.getElementById("options").textContent = "Options:" + qData.draggable_words.join(", ");
-                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;r
+                        const tmp = document.getElementById("options");
+                        tmp.innerHTML = "Options:" + qData.draggable_words.map(word => {
+                            if (/^\$\$.*\$\$$/.test(word)) {
+                                return `<span class="latex">${word}</span>`;
+                            } else {
+                                return word;
+                            }
+                        }).join(", ");
+                        if (window.MathJax) {
+                            console.log("MathJax:", window.MathJax);
+
+                            MathJax.typesetPromise([tmp]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
+                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;
                     }
 
                     else if (qData.question_type === "WRITTEN") {
                         document.getElementById("mcqContainer").style.display = "none";
                         document.getElementById("dragDropContainer").style.display = "none";
-                        document.getElementById("writtenContainer").style.display = "block";    
-                        document.getElementById("writtenQuestionText").textContent = qData.text;
+                        document.getElementById("writtenContainer").style.display = "block";  
+                        document.getElementById("writtenQuestionText").innerHTML = qData.text;  
+                        if (data.is_latex){
+                            const tmp = document.getElementById("writtenQuestionText")
+                            tmp.innerHTML = `\\( ${qData.text} \\)`;
+                            tmp.classList.add("latex");
+                            if (window.MathJax) {
+                                console.log("MathJax:", window.MathJax);
+
+                                MathJax.typesetPromise([tmp]).then(() => {
+                                    console.log("MathJax re-rendered successfully.");
+                                }).catch((err) => console.error("MathJax error:", err));
+                            }
+                        }
                         document.getElementById("writtenAnswerText").textContent = qData.answer;                   
                     }
 
@@ -166,19 +239,44 @@
                     document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
                 }
 
-                // //CODE FOR MESSAGES
-                // else if (data.type === "question") {
-                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
-                // }
-
-                // else if (data.type === "response") {
-                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
-                // }
 
                 else if (data.type === "studentUpdate") {
                     const studentLog = document.querySelector('#studentLog');
                     studentLog.value = data.map.join('\n');
+
+                    const activeUsers = data.active_users;
+                    const bannedUsers = data.banned_users;
+                    const banDropdown = document.getElementById("to_ban");
+                    const unbanDropdown = document.getElementById("to_unban");
+                    const bannedUsersTextArea = document.getElementById("BannedUsers");
+
+                    // Clear 
+                    banDropdown.innerHTML = "";
+                    unbanDropdown.innerHTML = "";
+                    bannedUsersTextArea.value = ""; 
+
+                    // Populate text area for ban
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        bannedUsersTextArea.value += bannedUsers[i] + "\n"; 
+                    }
+
+                    // Populate ban 
+                    for (let i = 0; i < activeUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = activeUsers[i];
+                        option.textContent = activeUsers[i];
+                        banDropdown.appendChild(option);
+                    }
+
+                    // Populate unban 
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = bannedUsers[i];
+                        option.textContent = bannedUsers[i];
+                        unbanDropdown.appendChild(option);
+                    }
                 }
+
 
                 //TOGGLE GUEST ACCESS
                 else if (data.type === "guestStatus") {
@@ -206,6 +304,15 @@
 
                     }
                 
+                // //CODE FOR MESSAGES
+                // else if (data.type === "question") {
+                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
+                // else if (data.type === "response") {
+                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
                 // // CODE FOR CLEARING MESSAGES
                 // else if (data.type === "clearQuestions") {
                 //     document.querySelector("#questionLog").innerHTML = "";
@@ -283,6 +390,27 @@
                     'type': 'showCorrectAnswer'
                 }));
             });
+
+        document.getElementById("banUsrBtn").addEventListener("click", function() {
+            const userToBan = document.getElementById("to_ban").value;
+            if (userToBan && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "banUser",
+                    "username": userToBan
+                }));
+            }
+        });
+
+        document.getElementById("unbanUsrBtn").addEventListener("click", function() {
+            const userToUnban = document.getElementById("to_unban").value;
+            if (userToUnban && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "unbanUser",
+                    "username": userToUnban
+                }));
+            }
+        });
+
             
     </script>
 {% endblock %}
