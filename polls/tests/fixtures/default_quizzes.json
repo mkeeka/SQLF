@@ -5,6 +5,7 @@
 		"fields": {
 			"title": "Sample Quiz",
 			"description": "This is a sample quiz.",
+			"subject": "OTHER",
 			"created_by": 2,
 			"created_at": "2025-02-04T19:08:49.475630Z",
 			"hits": 0
@@ -16,6 +17,7 @@
 		"fields": {
 			"title": "Test Quiz",
 			"description": "This is a test quiz.",
+			"subject": "OTHER",
 			"created_by": 2,
 			"created_at": "2025-02-04T19:08:49.475630Z",
 			"hits": 0
