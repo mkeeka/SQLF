@@ -81,7 +81,7 @@ class Command(BaseCommand):
         print("Quiz seeding complete.      ")
 
     def generate_quiz_fixtures(self):
-        teacher = self.users.filter(role=User.Role.TEACHER).first()
+        teacher = self.users.get(role=User.Role.TEACHER, username="janedoe")
         if teacher:
             for data in quiz_fixtures:
                 quiz = Quiz.objects.create(
