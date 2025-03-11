@@ -7,10 +7,6 @@
 		<!-- Toggle guest access -->
 		<button id="toggleGuests">Toggle Guest Access</button>
 		<p id="guestStatus">Guest Access: Enabled</p>
-        
-        <!-- clear messages code -->
-        <button id="clearQuestions" type="button">Clear All Questions</button>
-        <button id="clearResponses" type="button">Clear All Responses</button>
 
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
@@ -91,18 +87,21 @@
 	</div>
 
     <script>
+        tempWindow = window.open('/quizButtons/', '_blank');
         const hostName = "{{ hostName }}";
         const environment = "{{ environment }}";
-        let quizSocket = null;
+        var quizSocket = null;
         const userType = "teacher";
         let allowGuests = true;
 
         function createWebSocket() {
             if (environment === 'production') {
                 quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
             }
             else {
                 quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
             }
                 
             quizSocket.onopen = function() {
@@ -111,6 +110,7 @@
 
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
+                tempWindow.postMessage(data,"*");
                 console.log(data);
                 
                 // data.qData contains the question text.
@@ -373,18 +373,6 @@
                 "allow_guests": allowGuests
             }));
             document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
-        });
-
-        document.querySelector("#clearQuestions").addEventListener("click", function() {
-            if (confirm("Are you sure you want to delete all questions?")) {
-                quizSocket.send(JSON.stringify({ "type": "clearQuestions" }));
-            }
-        });
-
-        document.querySelector("#clearResponses").addEventListener("click", function() {
-            if (confirm("Are you sure you want to delete all responses?")) {
-                quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
-            }
         });
 
         document.getElementById("showAnswerBtn").addEventListener("click", function () {

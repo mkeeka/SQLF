@@ -3,8 +3,6 @@
 {% block content %}
 	<div class="quiz-room-div">
 		<h1 id="roomTitle">Quiz Room</h1>
-		<h1 id="username">Username</h1>
-
 
 		<!-- Question -->
 		<h3>Question</h3>
@@ -62,36 +60,16 @@
 					const data = JSON.parse(e.data);
 					console.log(data);
 
-					const questionElement = document.getElementById('question');
-                
-                	const qData = data.aData;
-
 					if (data.type === "qANDa") {
-						if (data.is_latex){
-							console.log("Latex");
-						}
-						questionElement.textContent = data.qData;
-						if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
-							if (/^\$\$.*\$\$$/.test(data.qData)){
-								data.qData = data.qData.slice(2, -2);
-							}
-							questionElement.innerHTML = `\\( ${data.qData} \\)`;
-							questionElement.classList.add("latex");
-							if (window.MathJax) {
-								console.log("MathJax:", window.MathJax);
-
-								MathJax.typesetPromise([questionElement]).then(() => {
-									console.log("MathJax re-rendered successfully.");
-								}).catch((err) => console.error("MathJax error:", err));
-							}
-						}
+						document.getElementById('question').textContent = data.qData;
+						const qData = data.aData;
 
 						// MCQ Handling
 						if (qData.question_type === "MCQ") {
 							document.getElementById("mcqContainer").style.display = "block";
 							document.getElementById("dragDropContainer").style.display = "none";
 							document.getElementById("writtenContainer").style.display = "none";
-							renderMCQOptions(qData.options, qData, data);
+							renderMCQOptions(qData.options);
 						} 
 						// DRAG AND DROP Handling
 						else if (qData.question_type === "DRAG_DROP") {
@@ -139,17 +117,11 @@
 						}
 					}
 
-					else if (data.type === 'redirect') {
-						window.location.href = data.url;	
+					else if (data.type === 'redirect') { 
+						window.location.href = data.url;
 					}
 
-					else if (data.type === 'redirectSingle') {
-						if (data.username === document.getElementById('username').textContent) {
-							window.location.href = data.url;
-						}
-					}
-
-					
+					//TODO: Fix this not displaying
 					else if (data.type === 'username') {
 						usernameElement = document.getElementById('username');
 						username = data.username;
@@ -177,32 +149,18 @@
 			}
 
 			// Render MCQ options
-			function renderMCQOptions(options, qData, data) {
+			function renderMCQOptions(options) {
 				let radioDiv = document.getElementById('radioAnswers');
-				
 				radioDiv.innerHTML = "";
 				options.forEach((option, index) => {
-					console.log(data.aData.latex_answers[index])
-					console.log(data.aData.latex_answers[index])
-					option = `\\( ${option} \\)`;
 					radioDiv.innerHTML += `
-						<p id="latex-option-${index}">
-							<input type="radio" name="options" value="${index+1}">
-							${option} <span id="count${index+1}">(0)</span>
+						<p>
+							<input type="radio" name="options" value="${index+1}"> ${option} 
+							<span id="count${index+1}"></span>
 						</p>
 					`;
-					const tmp = document.getElementById(`latex-option-${index}`);
-					if (window.MathJax) {
-						console.log("MathJax:", window.MathJax);
-
-						MathJax.typesetPromise([tmp]).then(() => {
-							console.log("MathJax re-rendered successfully.");
-						}).catch((err) => console.error("MathJax error:", err));
-					}
 				});
 			}
-			
-
 
 			// Render Drag-and-Drop Elements
 			function renderDragAndDrop(words) {
@@ -215,19 +173,7 @@
 				// Add draggable words
 				words.forEach(word => {
 					let wordDiv = document.createElement("div");
-					wordDiv.setAttribute("id", "options");
-					
-					wordDiv.textContent = `\\( ${word} \\)`;
-
-					const tmp = wordDiv;
-					if (window.MathJax) {
-						console.log("MathJax:", window.MathJax);
-
-						MathJax.typesetPromise([tmp]).then(() => {
-							console.log("MathJax re-rendered successfully.");
-						}).catch((err) => console.error("MathJax error:", err));
-					}
-					
+					wordDiv.textContent = word;
 					wordDiv.classList.add("draggable");
 					wordDiv.setAttribute("draggable", "true");
 
