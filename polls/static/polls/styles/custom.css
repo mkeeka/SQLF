@@ -311,6 +311,92 @@ input{
     border-radius: 10px;
 }
 
+.show-answer {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #b07d62;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-top: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+}
+
+.update-question {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #ffe603 !important;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-top: 5px !important;
+    color: #000000;
+    border: 2px solid #774936;
+}
+
+.update-question:hover {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #186000 !important;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+}
+
+.delete-question{
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #ff0000 !important;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-bottom: 10px;
+    padding-top: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+}
+
+.delete-question:hover {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #66ff00 !important;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-bottom: 10px;
+    padding-top: 10px;
+    margin-top: 5px !important;
+    color: #030303;
+    border: 2px solid #774936;
+}
+
+.edit-question {
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #b07d62;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 10px;
+    padding-top: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+}
+
+.hidden {
+    display: none;
+}
+
 
 /*
 * View quiz sliding content 
