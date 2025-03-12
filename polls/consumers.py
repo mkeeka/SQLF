@@ -289,14 +289,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
             question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text) 
             host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
-            user, created = await sync_to_async(User.objects.get_or_create)(
-                username=username,
-                defaults={"email": f"{username}@example.com"}  
-            )
+            # user, created = await sync_to_async(User.objects.get_or_create)(
+            #     username=username,
+            #     defaults={"email": f"{username}@example.com"}  
+            # )
     
 
             response, created = await sync_to_async(QuestionResponse.objects.update_or_create)(
-                user=user,
+                user=username,
                 question=question,
                 defaults={"response": selected_option, "host": host_teacher_user},
             )

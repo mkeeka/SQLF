@@ -371,7 +371,7 @@ class get_CSV(LoginRequiredMixin, View):
             responses = QuestionResponse.objects.filter(
                 question__quiz=quiz,
                 host=host  
-            ).select_related('user', 'question')
+            ).select_related('question', 'host')
 
             csv_response = HttpResponse(
                 content_type='text/csv',
@@ -401,7 +401,7 @@ class get_CSV(LoginRequiredMixin, View):
 
                 else:
                     response_text = answer  
-                writer.writerow([question.text, user.username, response_text, is_correct])
+                writer.writerow([question.text, user, response_text, is_correct])
 
             return csv_response
         

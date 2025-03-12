@@ -4,14 +4,14 @@ from polls.models import User, MultipleChoiceQuestion
 
 
 class QuestionResponse(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.TextField(default="")
     question = models.ForeignKey(MultipleChoiceQuestion, on_delete=models.CASCADE)
     response = models.TextField(default="")  
     is_correct = models.BooleanField(default=False)
     host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="hosted_responses")
 
     class Meta:
-        unique_together = ('user', 'question', 'host') 
+        unique_together = ('question', 'host') 
 
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):
