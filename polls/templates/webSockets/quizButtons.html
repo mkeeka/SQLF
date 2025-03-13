@@ -8,13 +8,13 @@
 		<textarea id="studentLog" cols="100" rows="10" readonly></textarea> -->
 
         <!-- Question display -->
-        <h2 id="question">Question</h2>
+        <h2 class="quizButton-titleCard"id="question">Question</h2>
         <br>
         
         <!-- MCQ Container -->
-        <div id="mcqContainer" style="display: none;">
-            <h2>Answers</h2>
-            <div id="radioAnswers"></div>
+        <div class="mcqContainer" id="mcqContainer" style="display: none;">
+            <h2>Options:</h2>
+            <div id="radioAnswers" class="mcq-bars"></div>
             <h2 id="totalAnswers">Total answers: 0</h2>
             
         </div>
@@ -77,37 +77,24 @@
                         document.getElementById("dragDropContainer").style.display = "none";
                         let radioDiv = document.getElementById('radioAnswers');
                         radioDiv.innerHTML = "";
+
                         qData.options.forEach((option, index) => {
-                            
-                            if (data.aData.latex_answers[index]){
-                                option = `\\( ${option} \\)`;
-                                radioDiv.innerHTML += `
-                                    <p id="latex-option-${index}">
-                                    ${option} <span id="count${index+1}">(0)</span>
-                                    </p>
-                                `;
-                                const tmp = document.getElementById(`latex-option-${index}`);
-                                if (window.MathJax) {
-                                    console.log("MathJax:", window.MathJax);
-
-                                    MathJax.typesetPromise([tmp]).then(() => {
-                                        console.log("MathJax re-rendered successfully.");
-                                    }).catch((err) => console.error("MathJax error:", err));
-                                }
-                            }else{
-                                radioDiv.innerHTML += `
-                                <p>
-                                ${option} <span id="count${index+1}">(0)</span>
-                                </p>
+                            const optionId = `option-${index}`;
+                            radioDiv.innerHTML += `
+                                <div class="answer-option">
+                                    <div class="answer-container">
+                                        <span class="answer-text">${option}</span>
+                                        <div class="bar-container">
+                                            <div class="answer-bar" id="${optionId}-bar"></div>
+                                        </div>
+                                    </div>
+                                    <span id="${optionId}-count">(0)</span>
+                                </div>
                             `;
-                            }
-                        });
 
-                        // Show the correct answer
-                        // radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
-                        // const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
-                        // document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
+                        });
                     }
+
                     // DRAG-AND-DROP QUESTION TYPE (for teacher view)
                     else if (qData.question_type === "DRAG_DROP") {
                         document.getElementById("mcqContainer").style.display = "none";
@@ -154,20 +141,33 @@
                 }
                 //UPDATING THE COUNTS FOR MCQ
                 else if (data.type === "updatingCounts") {
-                    // Update the counts next to each answerr
-                    counts = data.answer_counts;
-                    student_answers = data.student_answers;
+                    let student_answers = data.student_answers;
+                    let totalResponses = data.answer_counts > 0 ? data.answer_counts : 1; 
 
-                    // Loop through each answer option and update the count
-                    for (let i = 1; i <= 4; i++) {
-                        const answerCountElement = document.getElementById(`count${i}`);
-                        if (answerCountElement) {
-                            answerCountElement.textContent = `(${student_answers[i-1]} students)`;
-                        }
+                    let radioDiv = document.getElementById("radioAnswers");
+                    if (!radioDiv) {
+                        console.error("MCQ container not found.");
+                        return;
                     }
 
-                    document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
+                    let options = Array.from(radioDiv.getElementsByClassName("answer-option"));
+
+                    options.forEach((option, index) => {
+                        const countElement = option.querySelector(`#option-${index}-count`);
+                        const barElement = option.querySelector(`#option-${index}-bar`);
+
+                        let count = student_answers[index] || 0;
+                        countElement.textContent = `(${count} students)`;
+
+                        // Adjust the width of the bar dynamically
+                        let percentage = (count / totalResponses) * 100;
+                        barElement.style.width = `${percentage}%`;
+                    });
+
+                    document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
                 }
+
+
         }); 
     </script>
 

@@ -17,6 +17,22 @@ ul {
     list-style-type: circle;
 }
 
+button{
+    margin-left: 5px;
+    display: inline-block;
+    background-color: #b07d62;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 5px !important;
+    color: #ffedd8;
+    border: 2px solid #774936;
+}
+
+button:hover {
+	background-color: #ffedd8;
+    color: #774936;
+    border: 2px solid #774936;
+}
 .roomTitle {
 	padding-bottom: 20px;
 }
@@ -327,7 +343,7 @@ input{
 .update-question {
     margin-left: 5px;
     display: inline-block;
-    background-color: #ffe603 !important;
+    background-color: #ffb20f !important;
     padding-left: 10px;
     padding-right: 10px;
     border-radius: 10px;
@@ -341,21 +357,21 @@ input{
 .update-question:hover {
     margin-left: 5px;
     display: inline-block;
-    background-color: #186000 !important;
+    background-color: #ffe548 !important;
     padding-left: 10px;
     padding-right: 10px;
     border-radius: 10px;
     padding-top: 10px;
     padding-bottom: 10px;
     margin-top: 5px !important;
-    color: #ffedd8;
+    color: #000000;
     border: 2px solid #774936;
 }
 
 .delete-question{
     margin-left: 5px;
     display: inline-block;
-    background-color: #ff0000 !important;
+    background-color: #ff4b3e  !important;
     padding-left: 10px;
     padding-right: 10px;
     border-radius: 10px;
@@ -369,14 +385,14 @@ input{
 .delete-question:hover {
     margin-left: 5px;
     display: inline-block;
-    background-color: #66ff00 !important;
+    background-color: #972d07!important;
     padding-left: 10px;
     padding-right: 10px;
     border-radius: 10px;
     padding-bottom: 10px;
     padding-top: 10px;
     margin-top: 5px !important;
-    color: #030303;
+    color: #ffedd8;
     border: 2px solid #774936;
 }
 
@@ -544,7 +560,7 @@ input{
 }
 
 
-button, .quiz-slide-btn {  
+.quiz-slide-btn {  
     background: #b07d62;
     color: #ffedd8;
     padding: 10px 20px;
@@ -554,7 +570,7 @@ button, .quiz-slide-btn {
     font-size: 16px;
 }
 
-button:hover, .quiz-slide-btn:hover {
+.quiz-slide-btn:hover {
     background-color: #ffedd8;
     color: #774936;
 }
@@ -818,4 +834,107 @@ button:hover, .quiz-slide-btn:hover {
 
 .form-button-light:hover {
     background: #cb997e;
+}
+
+
+/* Live mcq bar chart*/
+
+.mcq-bars {
+    width: 100%;
+    /* max-width: 900px; */
+}
+
+.answer-option {
+    display: flex;
+    /* align-items: center; */
+    margin: 5px 0;
+    width: 90%;
+    font-size: 30px !important;
+}
+
+.answer-text {
+    flex-shrink: 0;
+    width: 150px;
+    margin-left: 30px !important;
+}
+
+.bar-container {
+    flex-grow: 1;
+    background-color: #ffedd8;
+    height: 40px;
+    width: 1000px !important;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-left: 30px !important;
+    margin-right: 10px;
+}
+
+.answer-bar {
+    height: 100%;
+    background-color: #774936 !important;
+    width: 0%;
+    transition: width 0.5s ease-in-out;
+    border-radius: 5px;
+}
+/**/
+
+
+.quizButton-titleCard{
+    font-size: 50px !important;
+    background-color: #774936;
+	color: #ffedd8;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: left;
+    text-align: center !important;
+    max-width: flex;
+    max-height: 80px !important;
+}
+
+.mcqContainer{
+    /* background-color: #774936; */
+    background-color: #8e6150;
+    border: 2px solid #774936;
+    border-radius: 10px !important;
+    color: #ffedd8;
+    font-size: 16px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    
+}
+
+.answer-text {
+    color: #ffedd8;
+    font-size: 30px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    margin: 0px !important;
+    margin-right: 0px !important;
+    margin-left: 30px !important;
+    max-width: 100px !important;
+    margin-bottom: 5px; /* Space between text and bar */
+}
+
+.answer-container {
+    display: flex;
+    flex-direction: column;
+}
+
+#option-0-count {
+    margin-top: 59px !important;
+}
+#option-1-count {
+    margin-top: 59px !important;
+}
+#option-2-count {
+    margin-top: 59px !important;
+}
+#option-3-count {
+    margin-top: 59px !important;
+}
+
+#totalAnswers{
+    padding-top: 10px !important;
 }
