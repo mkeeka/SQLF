@@ -21,39 +21,44 @@
 		<button id="sendQuestion" type="button">Send Question</button> -->
 
         <!-- Question display -->
-        <h2 id="question">Question</h2>
-        <br>
+        <div class="controller-box">
+            <h2 id="question">Question</h2>
+            <br>
+            
+            <!-- MCQ Container -->
+            <div id="mcqContainer" style="display: none;">
+                <h2>Answers</h2>
+                <div class="radioAnswers" id="radioAnswers"></div>
+                <h2 id="totalAnswers">Total answers: 0</h2>
+            </div>
+            
+            <!-- Drag-and-Drop Container (Teacher View) -->
+            <div id="dragDropContainer" style="display: none;">
+                <h2>Complete the Sentence</h2>
+                <p id="incompleteSentence">incomplete_sentence</p>
+                <p id="options" >Options for drag and drop</p>
+                <h3>Correct Answer:</h3>
+                <p id="correctAnswerText"></p>  
+            </div>
+
+            <!-- Written Question Container -->
+            <div id="writtenContainer" style="display: none;">
+                <h2>Written Question</h2>
+                <p id="writtenQuestionText"></p>  
+                <h3>Correct Answer:</h3>
+                <p id="writtenAnswerText"></p>  
+            </div>
+
+        </div>
+
         
-        <!-- MCQ Container -->
-        <div id="mcqContainer" style="display: none;">
-            <h2>Answers</h2>
-            <div id="radioAnswers"></div>
-            <h2 id="totalAnswers">Total answers: 0</h2>
+        <div class="button-contain">
+            <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
+            <button class="NextQuestion" id="NextQuestion" type="button">
+                Next&nbsp;<i class="bi bi-arrow-right-square"></i>
+            </button>
             
         </div>
-        
-        <!-- Drag-and-Drop Container (Teacher View) -->
-        <div id="dragDropContainer" style="display: none;">
-            <h2>Complete the Sentence</h2>
-            <p id="incompleteSentence">incomplete_sentence</p>
-            <p id="options" >Options for drag and drop</p>
-            <h3>Correct Answer:</h3>
-            <p id="correctAnswerText"></p>  
-        </div>
-
-        <!-- Written Question Container -->
-        <div id="writtenContainer" style="display: none;">
-            <h2>Written Question</h2>
-            <p id="writtenQuestionText"></p>  
-            <h3>Correct Answer:</h3>
-            <p id="writtenAnswerText"></p>  
-        </div>
-
-        
-        <br>
-            <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"> </i>Previous</i></button>
-            <button id="NextQuestion" type="button">Next <i class="bi bi-arrow-right-square"></i></button>
-            <br>
         
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
