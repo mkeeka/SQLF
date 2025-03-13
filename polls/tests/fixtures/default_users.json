@@ -24,5 +24,18 @@
       "is_active": true,
       "role": "teacher"
     }
+  },
+  {
+    "model": "polls.user",
+    "pk": 3,
+    "fields": {
+      "first_name": "Sam",
+      "last_name": "Smith",
+      "username": "samsmith",
+      "email": "samsmith@example.com",
+      "password": "pbkdf2_sha256$870000$54EB5AyVPDkYySulCILXzw$fOCfmyOUgX8uGYNDHWcBtIoF4bAkjuCs5bikVH+lm78=",
+      "is_active": true,
+      "role": "teacher"
+    }
   }
 ]

@@ -87,7 +87,7 @@ class WrittenQuestionModelTest(TestCase):
     fixtures = ['polls/tests/fixtures/default_users.json', 'polls/tests/fixtures/default_quizzes.json']
     
     def test_written_question_creation(self):
-        quiz = Quiz.objects.get(pk=1)
+        quiz = Quiz.objects.get(pk=2)
         question = WrittenQuestion.objects.get(pk=3)
         self.assertEqual(question.quiz, quiz)
         self.assertEqual(question.text, "Describe the process of photosynthesis.")

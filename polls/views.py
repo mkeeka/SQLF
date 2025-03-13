@@ -409,10 +409,6 @@ class UpdateQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
         except ValueError as e:
             messages.error(request, str(e))
             return redirect('quizDetails', quiz_id=self.quiz.id)
-        
-        if not self.question:
-            messages.error(request, "Question not found.")
-            return redirect('quizDetails', quiz_id=self.quiz.id)
 
         if self.quiz.created_by != request.user:
             messages.error(request, "You are not allowed to update this question!")
@@ -449,12 +445,10 @@ class UpdateQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
         """Helper method to get the appropriate form based on question type"""
         if isinstance(question, MultipleChoiceQuestion):
             return MultipleChoiceQuestionForm(data=data, instance=question, quiz=self.quiz)
-        elif isinstance(question, DragDropQuestion):
+        if isinstance(question, DragDropQuestion):
             return DragDropQuestionForm(data=data, instance=question, quiz=self.quiz)
-        elif isinstance(question, WrittenQuestion):
+        if isinstance(question, WrittenQuestion):
             return WrittenQuestionForm(data=data, instance=question, quiz=self.quiz)
-        else:
-            raise ValueError(f"Unknown question type: {question.__class__.__name__}")
 
 
 class DeleteQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
@@ -467,12 +461,10 @@ class DeleteQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, quiz_id):
-        quiz = get_object_or_404(Quiz, id=quiz_id)
-        return render(request, 'delete-quiz.html', {'quiz': quiz})
+        return render(request, 'delete-quiz.html', {'quiz': self.quiz})
 
     def post(self, request, quiz_id):
-        quiz = get_object_or_404(Quiz, id=quiz_id)
-        quiz.delete()
+        self.quiz.delete()
         messages.success(request, "Quiz deleted successfully!")
         return redirect('home')
 

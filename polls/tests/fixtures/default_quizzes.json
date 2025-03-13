@@ -55,7 +55,7 @@
 		"model": "polls.writtenquestion",
 		"pk": 3,
 		"fields": {
-			"quiz": 1,
+			"quiz": 2,
 			"text": "Describe the process of photosynthesis.",
 			"question_type": "WRITTEN"
 		}
