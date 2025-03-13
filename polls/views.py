@@ -28,6 +28,14 @@ class LoginProhibitedMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
+class TeacherRequiredMixin:
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.role != 'teacher':
+            return HttpResponseForbidden("You must be a teacher to access this page.")
+        return super().dispatch(request, *args, **kwargs)
+
+
 class CustomLoginView(LoginProhibitedMixin, LoginView):
     template_name = 'login.html'
 
@@ -170,14 +178,10 @@ def run_quiz_view(request, quiz_id):
     return redirect('quizController', hostName=request.user.username)
 
 
-class SearchQuizzes(LoginRequiredMixin, View):
+class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
     template_name = 'searchQuiz.html'
 
     def get(self, request, *args, **kwargs):
-        if request.user.role == User.Role.STUDENT:
-            forbidden_message = f"The currently logged-in user, {request.user.username}, does not have sufficient permissions to view this page"
-            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
-
         query = request.GET.get('quizSearch', '').strip()
         page_number = request.GET.get('page', 1)
 
@@ -205,14 +209,10 @@ class SearchQuizzes(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
     
 
-class ViewQuiz(LoginRequiredMixin, View):
+class ViewQuiz(LoginRequiredMixin, TeacherRequiredMixin, View):
     template_name = 'quizView.html'
 
     def get(self, request, quiz_id, *args, **kwargs):
-        forbidden_message = f"The currently logged in user, {request.user.username}, does not have sufficient permissions to view this page"
-        if request.user.role == User.Role.STUDENT:
-            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
-
         quiz = Quiz.objects.get(id=quiz_id)
 
         drag_drop_questions = DragDropQuestion.objects.filter(quiz=quiz)
@@ -250,14 +250,6 @@ class ProfileView(LoginRequiredMixin, UpdateView):
             "username": user.username,
             "email": user.email
         }
-
-
-class TeacherRequiredMixin:
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.role != 'teacher':
-            return HttpResponseForbidden("You must be a teacher to access this page.")
-        return super().dispatch(request, *args, **kwargs)
     
 
 class CreateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
