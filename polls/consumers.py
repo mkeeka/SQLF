@@ -16,6 +16,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
     showCorrectAnswer = False # Default to no able to see
 
 
+    #Insignificant comment for mush to check if he can push code to the remote
+
+
     async def connect(self):
         from polls.models import Messages, MessageResponse
         from polls.views import selectedQuiz
