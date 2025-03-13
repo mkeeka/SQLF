@@ -16,6 +16,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
     student_selections = {}  # Tracks each student's last selected option
     showCorrectAnswer = False # Default to no able to see
 
+    #COmment
+
 
     async def connect(self):
         from polls.models import Messages, MessageResponse
