@@ -852,12 +852,6 @@ input{
     font-size: 30px !important;
 }
 
-.answer-text {
-    flex-shrink: 0;
-    width: 150px;
-    margin-left: 30px !important;
-}
-
 .bar-container {
     flex-grow: 1;
     background-color: #ffedd8;
@@ -901,8 +895,45 @@ input{
     padding-left: 10px !important;
     padding-top: 10px !important;
     padding-bottom: 10px !important;
-    
 }
+
+.dragDropContainer{
+    /* background-color: #774936; */
+    background-color: #8e6150;
+    border: 2px solid #774936;
+    border-radius: 10px !important;
+    color: #ffedd8;
+    font-size: 16px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
+
+.writtenContainer{
+    /* background-color: #774936; */
+    background-color: #8e6150;
+    border: 2px solid #774936;
+    border-radius: 10px !important;
+    color: #ffedd8;
+    font-size: 16px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
+
+.quiz-code-card {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: white;
+    border: 2px solid #774936;
+    padding: 10px 15px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 8px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
 
 .answer-text {
     color: #ffedd8;
@@ -914,7 +945,9 @@ input{
     margin-right: 0px !important;
     margin-left: 30px !important;
     max-width: 100px !important;
-    margin-bottom: 5px; /* Space between text and bar */
+    margin-bottom: 5px;
+    flex-shrink: 0;
+    width: 150px;
 }
 
 .answer-container {
@@ -937,4 +970,52 @@ input{
 
 #totalAnswers{
     padding-top: 10px !important;
+}
+
+.incompleteSentence{
+    color: #ffedd8;
+    font-size: 30px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    margin: 0px !important;
+    margin-right: 0px !important;
+    margin-left: 30px !important;
+    margin-bottom: 5px;
+}
+
+.options{
+    color: #ffedd8;
+    font-size: 20px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 15px !important;
+    margin: 0px !important;
+    margin-right: 0px !important;
+    margin-left: 30px !important;
+    margin-bottom: 5px;
+}
+
+.correctAnswerText{
+    color: #59ff00;
+    font-size: 20px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    margin: 0px !important;
+    margin-right: 0px !important;
+    margin-left: 30px !important;
+    margin-bottom: 5px;
+}
+
+.writtenQuestionText{
+    color: #ffedd8;
+    font-size: 20px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 15px !important;
+    margin: 0px !important;
+    margin-right: 0px !important;
+    margin-left: 30px !important;
+    margin-bottom: 5px;
 }
