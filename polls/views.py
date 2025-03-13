@@ -1,3 +1,4 @@
+import uuid
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -96,11 +97,18 @@ class HomeView(View):
         quizzes = []
         cache_key = f"recent_quizzes_{request.user.id}"
         rec = cache.get(cache_key, [])
+
+        # Filter out deleted quizzes
+        valid_rec = []
         for quiz in rec:
-            quiz.refresh_from_db()
+            try:
+                quiz.refresh_from_db()
+                valid_rec.append(quiz)  # Only add quizzes that still exist
+            except Quiz.DoesNotExist:
+                continue  # Skip deleted quizzes
 
         if request.user.is_authenticated:
-            if request.user.role == User.Role.TEACHER:   
+            if request.user.role == User.Role.TEACHER:
                 quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
                 
             ## Temporary quiz selection
@@ -112,7 +120,14 @@ class HomeView(View):
                 {"text": "Create a new quiz", "link": "/"},
                 {"text": "Join a quiz now", "link": "/home/"},
             ]
-        return render(request, self.template_name, {'Role': User.Role, 'labels': messages, "quizzes": quizzes, "rec": rec})
+        
+        return render(request, self.template_name, {
+            'Role': User.Role,
+            'labels': messages,
+            "quizzes": quizzes,
+            "rec": valid_rec  # Use the updated list
+        })
+
 
 
 class HistoryView(LoginRequiredMixin, View):
@@ -133,6 +148,9 @@ def quizRoom(request, hostName):
     return render(request, 'webSockets/quizRoom.html',
                   {'hostName': hostName, 'authorisedHosts': json.dumps(authorisedHosts), 'environment': environment})
 
+def runQuizButtons(request):
+    return render(request, 'webSockets/quizButtons.html')
+
 
 def quizController(request, hostName):
     if request.user.is_authenticated:
@@ -144,6 +162,10 @@ def quizController(request, hostName):
         return redirect('login')
 
 def run_quiz_view(request, quiz_id):
+    quiz = Quiz.objects.get(id=quiz_id)
+    quiz.hits += 1
+    quiz.save()
+
     selectedQuiz[request.user.username] = quiz_id
     return redirect('quizController', hostName=request.user.username)
 
@@ -192,8 +214,6 @@ class ViewQuiz(LoginRequiredMixin, View):
             return HttpResponseForbidden(forbidden_message.encode('utf-8'))
 
         quiz = Quiz.objects.get(id=quiz_id)
-        quiz.hits += 1
-        quiz.save()
 
         drag_drop_questions = DragDropQuestion.objects.filter(quiz=quiz)
         multiple_choice_questions = MultipleChoiceQuestion.objects.filter(quiz=quiz)
@@ -352,4 +372,145 @@ class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
             return WrittenQuestionForm(data=data, quiz=quiz)
         else:
             raise ValueError(f"Unknown question type: {question_type}")
+
+
+class UpdateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    template_name = 'update-quiz.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        if self.quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to update this quiz!")
+            return redirect('home')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, quiz_id):
+        quiz_form = QuizForm(instance=self.quiz)
+        return render(request, self.template_name, {'quiz_form': quiz_form, 'quiz': self.quiz})
+
+    def post(self, request, quiz_id):
+        quiz_form = QuizForm(request.POST, instance=self.quiz)
+        if quiz_form.is_valid():
+            quiz_form.save()
+            messages.success(request, "Quiz updated successfully!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        
+        return render(request, self.template_name, {'quiz_form': quiz_form, 'quiz': self.quiz})
+
+
+class UpdateQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    template_name = 'update-question.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        
+        try:
+            self.question = self._get_question_by_id(self.kwargs['question_id']) 
+        except ValueError as e:
+            messages.error(request, str(e))
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        
+        if not self.question:
+            messages.error(request, "Question not found.")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+
+        if self.quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to update this question!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def _get_question_by_id(self, question_id):
+        """Helper method to get the concrete question type."""
+        question = None
+        for question_type in [MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion]:
+            question = question_type.objects.filter(id=question_id, quiz=self.quiz).first()
+            if question:
+                break
+        
+        if not question:
+            raise ValueError(f"Question with id {question_id} not found for the given quiz.")
+        
+        return question
+
+    def get(self, request, quiz_id, question_id):
+        form = self._get_form_for_question_type(self.question, data=None)
+        return render(request, self.template_name, {'form': form, 'quiz': self.quiz, 'question': self.question})
+
+    def post(self, request, quiz_id, question_id):
+        form = self._get_form_for_question_type(self.question, data=request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Question updated successfully!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        return render(request, self.template_name, {'form': form, 'quiz': self.quiz, 'question': self.question})
+
+    def _get_form_for_question_type(self, question, data=None):
+        """Helper method to get the appropriate form based on question type"""
+        if isinstance(question, MultipleChoiceQuestion):
+            return MultipleChoiceQuestionForm(data=data, instance=question, quiz=self.quiz)
+        elif isinstance(question, DragDropQuestion):
+            return DragDropQuestionForm(data=data, instance=question, quiz=self.quiz)
+        elif isinstance(question, WrittenQuestion):
+            return WrittenQuestionForm(data=data, instance=question, quiz=self.quiz)
+        else:
+            raise ValueError(f"Unknown question type: {question.__class__.__name__}")
+
+
+class DeleteQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+
+    def dispatch(self, request, *args, **kwargs):
+        self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        if self.quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to delete this quiz!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        return render(request, 'delete-quiz.html', {'quiz': quiz})
+
+    def post(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        quiz.delete()
+        messages.success(request, "Quiz deleted successfully!")
+        return redirect('home')
+
+
+class DeleteQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
+
+    def dispatch(self, request, *args, **kwargs):
+        self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        
+        try:
+            self.question = self._get_question_by_id(self.kwargs['question_id'])
+        except ValueError as e:
+            messages.error(request, str(e))
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        
+        if self.quiz.created_by != request.user:
+            messages.error(request, "You are not allowed to delete this question!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        return super().dispatch(request, *args, **kwargs)
+
+    def _get_question_by_id(self, question_id):
+        """Helper method to get the concrete question type."""
+        question = None
+        for question_type in [MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion]:
+            question = question_type.objects.filter(id=question_id, quiz=self.quiz).first()
+            if question:
+                break
+        
+        if not question:
+            raise ValueError(f"Question with id {question_id} not found for the given quiz.")
+        
+        return question
+
+    def get(self, request, quiz_id, question_id):
+        return render(request, 'delete-question.html', {'quiz': self.quiz, 'question': self.question})
+
+    def post(self, request, quiz_id, question_id):
+        self.question.delete()
+        messages.success(request, "Question deleted successfully!")
+        return redirect('quizDetails', quiz_id=self.quiz.id)
 
