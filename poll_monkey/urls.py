@@ -17,7 +17,9 @@ Including another URLconf
 from django.contrib import admin
 
 from django.shortcuts import redirect
-from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
+
+from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
+
 from django.urls import path
 
 urlpatterns = [
@@ -40,6 +42,7 @@ urlpatterns = [
     path('quiz/<int:quiz_id>/select-question-type/', SelectQuestionTypeView.as_view(), name='select_question_type'),
     path('quiz/<int:quiz_id>/add-question/<str:question_type>/', AddQuestionsView.as_view(), name='add_question'),
     path('quiz/<int:quiz_id>/add-questions/', AddQuestionsView.as_view(), name='add_questions'),
+    path('get_CSV/<int:quiz_id>', get_CSV.as_view(), name='export_quiz_csv'),
     path('quiz/<int:quiz_id>/edit/', UpdateQuizView.as_view(), name='update_quiz'),
     path('quiz/<int:quiz_id>/question/<uuid:question_id>/edit/', UpdateQuestionView.as_view(), name='update_question'),
     path('quiz/<int:quiz_id>/delete/', DeleteQuizView.as_view(), name='delete_quiz'),

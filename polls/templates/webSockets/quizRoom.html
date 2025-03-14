@@ -224,6 +224,7 @@
 			// Listen for answer selection and send to WebSocket
 			document.getElementById("radioAnswers").addEventListener("change", function(event) {
 				if (event.target.type === "radio") {
+					console.log("Selected option: ", event.target);
 					quizSocket.send(JSON.stringify({
 						"type": "answerSelection",
 						"username": username,
@@ -242,7 +243,7 @@
 				quizSocket.send(JSON.stringify({
 					"type": "answerSelection",
 					"username": username,
-					"selected_option": selectedWords
+					"selected_option": selectedWords,
 				}));
 			});
 		</script>

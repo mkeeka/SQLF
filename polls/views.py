@@ -1,3 +1,4 @@
+import csv
 import uuid
 from django.conf import settings
 from django.contrib import messages
@@ -7,14 +8,17 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
 from django.core.mail.backends import console
 from django.core.paginator import Paginator
-from django.http import HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
 from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuizForm
 from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQuestionForm, QuestionTypeForm, WrittenQuestionForm
-from polls.models import Quiz, User, MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion, BaseQuestion
+from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
+from polls.models.Quiz import Quiz
+from polls.models.User import User
+from polls.models.QuestionResponse import QuestionResponse
 from django.core.cache import cache
 import json
 
@@ -165,7 +169,8 @@ def quizController(request, hostName):
         hostName = request.user.username
         environment = settings.ENVIRONMENT
         authorisedHosts.append(hostName)
-        return render(request, 'webSockets/quizController.html', {'hostName': hostName, 'environment': environment})
+        quiz = Quiz.objects.get(id=selectedQuiz[hostName])
+        return render(request, 'webSockets/quizController.html', {'hostName': hostName, 'environment': environment, 'quiz': quiz})
     else:
         return redirect('login')
 
@@ -366,6 +371,54 @@ class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
             raise ValueError(f"Unknown question type: {question_type}")
 
 
+class get_CSV(LoginRequiredMixin, View):
+
+    def get(self, request, quiz_id):
+        try:
+            quiz = Quiz.objects.get(id=quiz_id)
+            host = request.user
+            responses = QuestionResponse.objects.filter(
+                question__quiz=quiz,
+                host=host  
+            ).select_related('question', 'host')
+
+            csv_response = HttpResponse(
+                content_type='text/csv',
+                headers={'Content-Disposition': f'attachment; filename="{quiz.title}_result.csv"'}
+            )
+
+            writer = csv.writer(csv_response)
+            writer.writerow(["Question Text", "Username", "User Answer", "Correct"])
+
+            for response_obj in responses: 
+                question = response_obj.question
+                user = response_obj.user
+                answer = response_obj.response
+                is_correct = "Yes" if response_obj.is_correct else "No"
+
+                if isinstance(question, MultipleChoiceQuestion):
+                    options = [question.option_1, question.option_2, question.option_3, question.option_4]
+                    
+                    try:
+                        answer_index = int(answer) - 1 
+                        if 0 <= answer_index < len(options):
+                            response_text = options[answer_index]
+                        else:
+                            response_text = "Invalid Choice"
+                    except ValueError:
+                        response_text = "Invalid Choice"
+
+                else:
+                    response_text = answer  
+                writer.writerow([question.text, user, response_text, is_correct])
+
+            return csv_response
+        
+        except Quiz.DoesNotExist:
+            messages.error(request, "Quiz not found!")
+            return redirect('home')
+
+        
 class UpdateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
     template_name = 'update-quiz.html'
 

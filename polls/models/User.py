@@ -30,7 +30,7 @@ class User(AbstractUser):
             message='Last name must consist of at least two alphanumericals, and must not contain special characters.'
         )]
     )
-    email = models.EmailField(unique=True, blank=False)
+    email = models.EmailField(unique=True,blank=False)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
 
     class Meta:

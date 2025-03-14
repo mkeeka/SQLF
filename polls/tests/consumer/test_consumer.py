@@ -62,8 +62,8 @@ class ChatConsumerTest(TransactionTestCase):
         
         await communicator.send_json_to({
             "type": "answerSelection", 
-            "question": "Sample Question", 
-            "selected_option": "1", 
+            "question": "What is 2 + 2?", 
+            "selected_option": "2", 
             "username": "testuser"
         })
 
