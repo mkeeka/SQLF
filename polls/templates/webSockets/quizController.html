@@ -76,21 +76,39 @@
         <!-- Display active students -->
 		<h4>Active Students</h4>
 		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+
+        <!-- Banning students -->
+        <h4>Banned students</h4>
+        <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
+
+        <select name="Ban a user" id="to_ban"></select>
+        <button id="banUsrBtn">Ban User</button>
+
+        <br>
+        <br>
+
+        <select name="Unban a user" id="to_unban"></select>
+        <button id="unbanUsrBtn">Unban User</button>
+
+
 	</div>
 
     <script>
+        tempWindow = window.open('/quizButtons/', '_blank');
         const hostName = "{{ hostName }}";
         const environment = "{{ environment }}";
-        let quizSocket = null;
+        var quizSocket = null;
         const userType = "teacher";
         let allowGuests = true;
 
         function createWebSocket() {
             if (environment === 'production') {
                 quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
             }
             else {
                 quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
             }
                 
             quizSocket.onopen = function() {
@@ -99,6 +117,7 @@
 
             quizSocket.onmessage = function (e) {
                 const data = JSON.parse(e.data);
+                tempWindow.postMessage(data,"*");
                 console.log(data);
                 
                 // data.qData contains the question text.
@@ -227,19 +246,44 @@
                     document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
                 }
 
-                // //CODE FOR MESSAGES
-                // else if (data.type === "question") {
-                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
-                // }
-
-                // else if (data.type === "response") {
-                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
-                // }
 
                 else if (data.type === "studentUpdate") {
                     const studentLog = document.querySelector('#studentLog');
                     studentLog.value = data.map.join('\n');
+
+                    const activeUsers = data.active_users;
+                    const bannedUsers = data.banned_users;
+                    const banDropdown = document.getElementById("to_ban");
+                    const unbanDropdown = document.getElementById("to_unban");
+                    const bannedUsersTextArea = document.getElementById("BannedUsers");
+
+                    // Clear 
+                    banDropdown.innerHTML = "";
+                    unbanDropdown.innerHTML = "";
+                    bannedUsersTextArea.value = ""; 
+
+                    // Populate text area for ban
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        bannedUsersTextArea.value += bannedUsers[i] + "\n"; 
+                    }
+
+                    // Populate ban 
+                    for (let i = 0; i < activeUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = activeUsers[i];
+                        option.textContent = activeUsers[i];
+                        banDropdown.appendChild(option);
+                    }
+
+                    // Populate unban 
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = bannedUsers[i];
+                        option.textContent = bannedUsers[i];
+                        unbanDropdown.appendChild(option);
+                    }
                 }
+
 
                 //TOGGLE GUEST ACCESS
                 else if (data.type === "guestStatus") {
@@ -267,6 +311,15 @@
 
                     }
                 
+                // //CODE FOR MESSAGES
+                // else if (data.type === "question") {
+                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
+                // else if (data.type === "response") {
+                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
                 // // CODE FOR CLEARING MESSAGES
                 // else if (data.type === "clearQuestions") {
                 //     document.querySelector("#questionLog").innerHTML = "";
@@ -329,18 +382,6 @@
             document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
         });
 
-        document.querySelector("#clearQuestions").addEventListener("click", function() {
-            if (confirm("Are you sure you want to delete all questions?")) {
-                quizSocket.send(JSON.stringify({ "type": "clearQuestions" }));
-            }
-        });
-
-        document.querySelector("#clearResponses").addEventListener("click", function() {
-            if (confirm("Are you sure you want to delete all responses?")) {
-                quizSocket.send(JSON.stringify({ "type": "clearResponses" }));
-            }
-        });
-
         document.getElementById("showAnswerBtn").addEventListener("click", function () {
                 
             let showAnswerStatus = document.getElementById("showAnswerStatus");
@@ -356,6 +397,27 @@
                     'type': 'showCorrectAnswer'
                 }));
             });
+
+        document.getElementById("banUsrBtn").addEventListener("click", function() {
+            const userToBan = document.getElementById("to_ban").value;
+            if (userToBan && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "banUser",
+                    "username": userToBan
+                }));
+            }
+        });
+
+        document.getElementById("unbanUsrBtn").addEventListener("click", function() {
+            const userToUnban = document.getElementById("to_unban").value;
+            if (userToUnban && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "unbanUser",
+                    "username": userToUnban
+                }));
+            }
+        });
+
             
     </script>
 {% endblock %}

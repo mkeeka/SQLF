@@ -16,6 +16,7 @@ from django.contrib import messages
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
     user = {}
+    banned_users = []
     allow_guests = True  # Default: Guests are allowed
     localSelectedQuiz = {}
     allActiveQuizzes = {}
@@ -42,6 +43,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if self.user_type == "student":
             if self.scope["user"].is_authenticated:
                 self.username = self.scope["user"].username
+                if self.username in ChatConsumer.banned_users:
+                    await self.accept()
+                    await self.send(text_data=json.dumps({
+                        'type': 'redirect',
+                        'url': '/home/'  # Redirect to home page
+                    }))
+                    await self.close()
+                    return
+
             else:
                 # Check if guests are allowed
                 if not ChatConsumer.allow_guests:
@@ -92,14 +102,34 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'hostName': self.host_name
         }))
 
+        # Send the username to the front-end
+        await self.send(text_data=json.dumps({
+            'type': 'username',
+            'username': self.username,  
+            'hostName': self.host_name
+        }))
+
         # Send guest permission status
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
             'allow_guests': ChatConsumer.allow_guests
         }))
 
+  
         if self.user_type == 'teacher':
             asyncio.create_task(self.loadQuiz())
+        
+            # Prepare lists of active and banned users
+            active_users =  ChatConsumer.user.get(self.group_name, []) 
+            banned_users = list(ChatConsumer.banned_users)
+
+            # Send active and banned users to the teacher
+            await self.send(text_data=json.dumps({
+                'type': 'studentUpdateMessage',
+                'active_users': active_users,
+                'banned_users': banned_users
+            }))
+
             
         elif self.user_type == 'student':
             try:
@@ -247,7 +277,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
 
     
-
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
         text_data_json = json.loads(text_data)
@@ -353,7 +382,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
             
         
-
         elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuizLength = len(list(myQuiz))
@@ -378,6 +406,42 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
             return
         
+
+        elif message_type == "banUser":
+            username_to_ban = text_data_json.get("username")
+            if username_to_ban != self.host_name:
+                ChatConsumer.banned_users.append(username_to_ban)
+
+                # Remove the banned user from active users list
+                if username_to_ban in ChatConsumer.user.get(self.group_name, []):
+                    ChatConsumer.user[self.group_name].remove(username_to_ban)
+
+                # Notify all clients about the banned user
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'studentUpdateMessage',
+                    'banned_users': list(ChatConsumer.banned_users),
+                    'active_users': ChatConsumer.user
+                })
+
+                # If the banned user is currently connected, force disconnect them
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'redirectSingleMesssage',
+                    'url': '/home/',
+                    'username': username_to_ban
+                })
+
+        elif message_type == "unbanUser":
+            username_to_unban = text_data_json.get("username")
+            if username_to_unban in ChatConsumer.banned_users:
+                ChatConsumer.banned_users.remove(username_to_unban)
+
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'studentUpdateMessage',
+                    'banned_users': list(ChatConsumer.banned_users),
+                    'active_users': ChatConsumer.user
+                })
+
+
 
         """Stuff below heere is for the messages"""
         # elif message_type == "clearQuestions" and self.scope["user"].role == User.Role.TEACHER:
@@ -450,10 +514,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def studentUpdateMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'studentUpdate',
-            'map': ChatConsumer.user.get(self.group_name, [])
+            'map': ChatConsumer.user.get(self.group_name, []), 
+            'banned_users': list(ChatConsumer.banned_users),
+            'active_users': ChatConsumer.user.get(self.group_name, [])
         }))
-
-
+ 
     async def guestStatusMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
@@ -474,8 +539,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             'type': 'updatingCounts',
             'question': event["question"],
-            'answer_counts': event["answer_counts"],  # Total number of answers
-            'student_answers': event["student_answers"]  # Array with counts for each option
+            'answer_counts': event["answer_counts"], 
+            'student_answers': event["student_answers"]  
         }))
     
     async def displayCorrectAnswer(self, event):
@@ -501,6 +566,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         
 
+
+    async def redirectSingleMesssage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'redirectSingle',
+            'url': event['url'],
+            'username': event['username']
+        }))
 
 
         

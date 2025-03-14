@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 
 from django.shortcuts import redirect
-from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, SearchQuizzes, SelectQuestionTypeView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view
-from django.urls import path
 
+from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
+
+from django.urls import path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -31,6 +32,7 @@ urlpatterns = [
     path('', lambda request: redirect('home'), name='root'),
     path('polls/<str:hostName>/', quizRoom, name='quizRoom'),
     path('polls/quizControl/<str:hostName>/', quizController, name='quizController'),
+    path('quizButtons/', runQuizButtons, name='runQuizButtons'),
     path('search/', SearchQuizzes.as_view(), name='searchQuizzes'),
     path('search/<int:quiz_id>/', ViewQuiz.as_view(), name='quizDetails'),
     path('profile/', ProfileView.as_view(), name='editProfile'),
@@ -41,4 +43,8 @@ urlpatterns = [
     path('quiz/<int:quiz_id>/add-question/<str:question_type>/', AddQuestionsView.as_view(), name='add_question'),
     path('quiz/<int:quiz_id>/add-questions/', AddQuestionsView.as_view(), name='add_questions'),
     path('get_CSV/<int:quiz_id>', get_CSV.as_view(), name='export_quiz_csv'),
+    path('quiz/<int:quiz_id>/edit/', UpdateQuizView.as_view(), name='update_quiz'),
+    path('quiz/<int:quiz_id>/question/<uuid:question_id>/edit/', UpdateQuestionView.as_view(), name='update_question'),
+    path('quiz/<int:quiz_id>/delete/', DeleteQuizView.as_view(), name='delete_quiz'),
+    path('quiz/<int:quiz_id>/question/<uuid:question_id>/delete/', DeleteQuestionView.as_view(), name='delete_question'),
 ]

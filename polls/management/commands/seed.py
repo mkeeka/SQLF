@@ -9,11 +9,6 @@ user_fixtures_path = os.path.join(os.path.dirname(__file__), 'fixtures', 'user_f
 with open(user_fixtures_path, 'r') as file:
     user_fixtures = json.load(file)
 
-role_mapping = {
-    "STUDENT": User.Role.STUDENT,
-    "TEACHER": User.Role.TEACHER
-}
-
 quiz_fixtures_path = os.path.join(os.path.dirname(__file__), 'fixtures', 'quiz_fixtures.json')
 with open(quiz_fixtures_path, 'r') as file:
     quiz_fixtures = json.load(file)
@@ -40,7 +35,6 @@ class Command(BaseCommand):
 
     def generate_user_fixtures(self):
         for user in user_fixtures:
-            user['role'] = role_mapping[user['role']]
             self.create_user(user)
 
     def generate_random_users(self):
@@ -87,21 +81,23 @@ class Command(BaseCommand):
         print("Quiz seeding complete.      ")
 
     def generate_quiz_fixtures(self):
-        teacher = self.users.filter(role=User.Role.TEACHER).first()
+        teacher = self.users.get(role=User.Role.TEACHER, username="janedoe")
         if teacher:
             for data in quiz_fixtures:
                 quiz = Quiz.objects.create(
                     title=data['title'],
                     description=data['description'],
+                    subject=data['subject'],
                     created_by=teacher,
                     created_at=self.faker.date_time_this_year(),
                 )
                 self.create_questions(quiz, data["questions"])
 
-    def generate_quiz(self):
+    def generate_quiz(self): 
         quiz = Quiz.objects.create(
             title=self.faker.sentence(),
             description=self.faker.text(),
+            subject=choice(Quiz.SUBJECTS)[0],
             created_by=choice(self.users.filter(role=User.Role.TEACHER)),
             created_at=self.faker.date_time_this_year(),
             hits=randint(0, 1000),
