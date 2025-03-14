@@ -344,7 +344,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
             ]
             total_answers = sum(answerArray)
-            print(f"_______________________{ChatConsumer.student_selections}_______________________\n")
 
             await self.channel_layer.group_send(self.group_name, {
                 'type': 'updateCounts',  
