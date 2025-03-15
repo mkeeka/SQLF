@@ -11,7 +11,8 @@ class QuestionResponse(models.Model):
     host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="hosted_responses")
 
     class Meta:
-        unique_together = ('question', 'host') 
+        # unique_together = ('question', 'host') 
+        pass
 
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):

@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from polls.models import User, Quiz
 from polls.models.QuestionResponse import QuestionResponse
+from polls.models.Quiz import MultipleChoiceQuestion
 
 class GetCSVViewTestCase(TestCase):
     fixtures = [
@@ -51,3 +52,36 @@ class GetCSVViewTestCase(TestCase):
         self.client.force_login(self.student)
         response = self.client.get(self.export_url)
         self.assertEqual(response.status_code, 403)
+
+    def test_csv_multiple_correct_answers(self):
+        mcq = MultipleChoiceQuestion.objects.create(
+            quiz=self.quiz,
+            text="Select even numbers",
+            option_1="1",
+            option_2="2",
+            option_3="3",
+            option_4="4",
+            is_correct_option_2=True,
+            is_correct_option_4=True
+        )
+        
+        QuestionResponse.objects.create(
+            user="johndoe",
+            question=mcq,
+            response="2",
+            host=self.teacher,
+            is_correct=True  
+        )
+        QuestionResponse.objects.create(
+            user="bobdoe",
+            question=mcq,
+            response="4",
+            host=self.teacher,
+            is_correct=True
+        )
+
+        response = self.client.get(self.export_url)
+        csv_content = response.content.decode("utf-8")
+        
+        self.assertIn("Select even numbers,johndoe,2,Yes", csv_content)
+        self.assertIn("Select even numbers,bobdoe,4,Yes", csv_content)
