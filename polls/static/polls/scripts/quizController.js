@@ -2,6 +2,7 @@
 let tempWindow = window.open('/quizButtons/', '_blank');
 
 let hostName = window.hostName;
+tempWindow.postMessage(hostName, "*");
 let environment = window.environment;
 
 var quizSocket = null;

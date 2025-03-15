@@ -38,7 +38,7 @@
 	</div>
 
     <div id="quiz-code-card" class="quiz-code-card">
-        The code to join is: <span id="quiz-code">{{ hostName }}</span>
+        The code to join is: <span id="quiz-code"></span>
     </div>
     
 
@@ -46,13 +46,17 @@
         window.addEventListener("message", function(event) {
             console.log("recieved");
             let data = event.data;
-            // if (data.type === "studentUpdate") {
-            //     const studentLog = document.querySelector('#studentLog');
-            //     studentLog.value = data.map.join('\n');
-            // }
 
-            const questionElement = document.getElementById('question');
-                
+            if(typeof data === "string"){
+                document.getElementById("quiz-code").textContent = data;
+            }else{
+                // if (data.type === "studentUpdate") {
+                //     const studentLog = document.querySelector('#studentLog');
+                //     studentLog.value = data.map.join('\n');
+                // }
+
+                const questionElement = document.getElementById('question');
+                    
                 const qData = data.aData;
 
                 if (data.type === "qANDa") {
@@ -171,7 +175,7 @@
                     document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
                 }
 
-
+            }
         }); 
     </script>
 
