@@ -46,3 +46,8 @@ class GetCSVViewTestCase(TestCase):
         response = self.client.get(self.export_url)
         csv_content = response.content.decode("utf-8").splitlines()
         self.assertEqual(csv_content[0], "Question Text,Username,User Answer,Correct")
+
+    def test_export_csv_as_student(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.export_url)
+        self.assertEqual(response.status_code, 403)

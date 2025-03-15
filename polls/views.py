@@ -371,7 +371,7 @@ class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
             raise ValueError(f"Unknown question type: {question_type}")
 
 
-class get_CSV(LoginRequiredMixin, View):
+class get_CSV(LoginRequiredMixin,TeacherRequiredMixin, View):
 
     def get(self, request, quiz_id):
         try:
