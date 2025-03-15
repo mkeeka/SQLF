@@ -108,6 +108,7 @@ button:hover {
     border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
+    margin: 0px !important;
 }
 
 .button-container {
@@ -118,6 +119,36 @@ button:hover {
 .form-button:hover {
     background-color: #ffedd8;
     color: #774936;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 0px !important;
+}
+
+.register-button{
+    background: #b07d62;
+    color: #ffedd8;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 0px !important;
+    margin-top: -25px !important;
+}
+
+.register-button:hover {
+    background-color: #ffedd8;
+    color: #774936;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 0px !important;
+    margin-top: -25px !important;
 }
 
 .login-signup-form {  /* Form for login and signup*/
