@@ -1,14 +1,14 @@
 // Open quiz buttons in a new window
-let tempWindow = window.open('/quizButtons/', '_blank');
+const tempWindow = window.open('/quizButtons/', '_blank');
 
 const hostName = window.hostName;
-console.log(hostName);
 
 let environment = window.environment;
 
 var quizSocket = null;
 const userType = "teacher";
 let allowGuests = true;
+var tempData = null;
 
 function createWebSocket() {
     // Determine WebSocket URL based on environment
@@ -24,11 +24,13 @@ function createWebSocket() {
         console.log("WebSocket connected");
     };
 
+
     quizSocket.onmessage = function (e) {
+        setTimeout(1000);
         const data = JSON.parse(e.data);
-        setTimeout(()=>{
-            tempWindow.postMessage(data, "*");
-        }, 100);
+        tempData = data;
+
+        tempWindow.postMessage(data, "*");
         
         
         const questionElement = document.getElementById('question');
@@ -193,7 +195,6 @@ function createWebSocket() {
         else if (data.type === "username") {
             const usernameElement = document.getElementById("username");
             const roomTitleElement = document.getElementById("roomTitle");  
-            const hostName = data.hostName;
             if (usernameElement) {
                 usernameElement.textContent = data.username;
             }
@@ -209,6 +210,7 @@ function createWebSocket() {
         else {
             console.log("Unknown message type: ", data);
         }
+        tempWindow.postMessage(data, "*");
     };
 
     quizSocket.onclose = function() {
@@ -219,6 +221,7 @@ function createWebSocket() {
 
 // Initialize WebSocket connection
 createWebSocket();
+
 
 // Event Listeners
 document.querySelector('#NextQuestion').onclick = function () {
@@ -239,6 +242,12 @@ document.querySelector('#PrevQuestion').onclick = function () {
             "type": "prevQuestion",
         }));
     }
+};
+
+document.querySelector('#RefreshBtn').onclick = function () {
+    console.log("refresh");
+    console.log(tempData);
+    tempWindow.postMessage(tempData, "*");
 };
 
 document.querySelector("#toggleGuests").addEventListener("click", function() {
