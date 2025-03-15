@@ -24,6 +24,52 @@
 		}
 	},
 	{
+		"model": "polls.quiz",
+		"pk": 3,
+		"fields": {
+			"title": "MCQ Quiz",
+			"description": "This is a MCQ quiz for testing",
+			"subject": "OTHER",
+			"created_by": 2,
+			"created_at": "2025-02-04T19:08:49.475630Z",
+			"hits": 0
+		}
+	},
+	{
+		"model": "polls.multiplechoicequestion",
+		"pk": 4,
+		"fields": {
+			"quiz": 3,
+			"text": "What is 1 + 1?",
+			"question_type": "MCQ",
+			"option_1": "1",
+			"option_2": "2",
+			"option_3": "3",
+			"option_4": "4",
+			"is_correct_option_1": false,
+			"is_correct_option_2": true,
+			"is_correct_option_3": false,
+			"is_correct_option_4": false
+		}
+	},
+	{
+		"model": "polls.multiplechoicequestion",
+		"pk": 5,
+		"fields": {
+			"quiz": 3,
+			"text": "What is the sun?",
+			"question_type": "MCQ",
+			"option_1": "Moon",
+			"option_2": "Comet",
+			"option_3": "Satelite",
+			"option_4": "Star",
+			"is_correct_option_1": false,
+			"is_correct_option_2": false,
+			"is_correct_option_3": false,
+			"is_correct_option_4": true
+		}
+	},
+	{
 		"model": "polls.multiplechoicequestion",
 		"pk": 1,
 		"fields": {

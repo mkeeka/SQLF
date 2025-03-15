@@ -1,0 +1,24 @@
+[
+    {
+      "model": "polls.questionresponse",
+      "pk": 1,
+      "fields": {
+        "user": "johndoe",                        
+        "question": 4,                    
+        "response": "2",                  
+        "is_correct": true,
+        "host": 2     
+      }
+    },
+    {
+      "model": "polls.questionresponse",
+      "pk": 2,
+      "fields": {
+        "user": "johndoe",                       
+        "question": 5,              
+        "response": "1",                
+        "is_correct": false,
+        "host": 2         
+      }
+    }
+  ]
