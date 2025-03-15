@@ -92,6 +92,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'hostName': self.host_name
         }))
 
+        # Send the username to the front-end
+        await self.send(text_data=json.dumps({
+            'type': 'username',
+            'username': self.username,  
+            'hostName': self.host_name
+        }))
+
         # Send guest permission status
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
@@ -265,7 +272,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         
-        if message_type == "showCorrectAnswer" and self.user_type == 'teacher':
+        if message_type == "showCorrectAnswer" and self.scope["user"].role == User.Role.TEACHER:
             self.showCorrectAnswer = not self.showCorrectAnswer 
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuestion = list(myQuiz)[self.currentQuestionIndex]
@@ -344,7 +351,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
             
         
-        elif message_type == "nextQuestion" and self.user_type == 'teacher':
+        elif message_type == "nextQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuizLength = len(list(myQuiz))
 
@@ -352,7 +359,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.sendQuizInformation()
             return
 
-        elif message_type == "prevQuestion" and self.user_type == 'teacher':
+        elif message_type == "prevQuestion" and self.scope["user"].role == User.Role.TEACHER:
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuizLength = len(list(myQuiz))
 
@@ -403,6 +410,47 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'active_users': ChatConsumer.user
                 })
 
+
+
+        """Stuff below heere is for the messages"""
+        # elif message_type == "clearQuestions" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(Messages.objects.filter(host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearQuestionsMessage"
+        #     })
+        #     return  
+
+        # elif message_type == "clearResponses" and self.scope["user"].role == User.Role.TEACHER:
+        #     await sync_to_async(MessageResponse.objects.filter(question__host_name=self.host_name).delete)()
+        #     await self.channel_layer.group_send(self.group_name, {
+        #         "type": "clearResponsesMessage"
+        #     })
+        #     return    
+            
+        # message = text_data_json['message']
+        # sender = self.username
+        # formattedMessage = f"{sender}: {message}"
+
+        # if message_type == "question":
+        #     await sync_to_async(Messages.objects.create)(
+        #         host_name=self.host_name,
+        #         text=formattedMessage,
+        #         isLatex=text_data_json.get('isLatex', False)
+        #     )
+        # elif message_type == "response":
+        #     latest_question = await sync_to_async(Messages.objects.filter(host_name=self.host_name).last)()
+        #     if latest_question:
+        #         await sync_to_async(MessageResponse.objects.create)(
+        #             question=latest_question,
+        #             text=formattedMessage,
+        #         )
+
+        # await self.channel_layer.group_send(self.group_name, {
+        #     'type': 'quizMessage',
+        #     'message_type': message_type,
+        #     'message': formattedMessage,
+        #     'isLatex': text_data_json.get('isLatex', False)
+        # })
 
     async def sendQuizInformation(self):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]

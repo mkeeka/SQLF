@@ -1,23 +1,24 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-<head>
-    <title>Quiz Controller</title>
-    <!-- Add any CSS links here -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-mml-chtml.js"></script>
-    <script>
-        window.hostName = "{{ hostName }}";
-        window.environment = "{{ environment }}";
-    </script>
-    <script src="/static/polls/scripts/quizController.js" defer></script>
-</head>
-<body>
-    <div class="quiz-controller-div">
-        <h1 class="roomTitle">Quiz Controller</h1>
+	<div class="quiz-controller-div">
+		<h1 class="roomTitle">Quiz Controller</h1>
 
-        <!-- Toggle guest access -->
-        <button id="toggleGuests">Toggle Guest Access</button>
-        <p id="guestStatus">Guest Access: Enabled</p>
+		<!-- Toggle guest access -->
+		<button id="toggleGuests">Toggle Guest Access</button>
+		<p id="guestStatus">Guest Access: Enabled</p>
+
+        <!-- Input for the teacher to type a question
+		<h3>Ask a Question</h3>
+		<label>
+			<input type="radio" name="latex" value="False" id="normal_text" checked>Normal Text
+		</label>
+		<label>
+			<input type="radio" name="latex" value="True" id="latex">LaTeX
+		</label>
+		<br>
+		<input id="questionInput" type="text" size="100" placeholder="Type your question here">
+		<button id="sendQuestion" type="button">Send Question</button> -->
 
         <!-- Question display -->
         <div class="controller-box">
@@ -50,7 +51,6 @@
 
         </div>
 
-
         
         <div class="button-contain">
             <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
@@ -59,15 +59,21 @@
             </button>
             
         </div>
-
         
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
         <p id="showAnswerStatus">Showing Answer: Off</p>
 
+		<!-- Display log of all questions -->
+		<!-- <h3>Questions Sent</h3>
+		<div id="questionLog"></div> -->
+		<!-- Display log of all student responses -->
+		<!-- <h3>Student Responses</h3>
+		<div id="responseLog"></div> -->
+
         <!-- Display active students -->
-        <h4>Active Students</h4>
-        <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
+		<h4>Active Students</h4>
+		<textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 
         <!-- Banning students -->
         <h4>Banned students</h4>
@@ -81,10 +87,335 @@
 
         <select name="Unban a user" id="to_unban"></select>
         <button id="unbanUsrBtn">Unban User</button>
-    </div>
 
-    <!-- Hidden variables for server-side template values -->
-    <input type="hidden" id="hostNameValue" value="">
-    <input type="hidden" id="environmentValue" value="">
-</body>
+
+	</div>
+
+    <script>
+        tempWindow = window.open('/quizButtons/', '_blank');
+        const hostName = "{{ hostName }}";
+        const environment = "{{ environment }}";
+        var quizSocket = null;
+        const userType = "teacher";
+        let allowGuests = true;
+
+        function createWebSocket() {
+            if (environment === 'production') {
+                quizSocket = new WebSocket('wss://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
+            }
+            else {
+                quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
+                localStorage.setItem("socket", quizSocket);
+            }
+                
+            quizSocket.onopen = function() {
+                console.log("WebSocket connected");
+            };
+
+            quizSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+                tempWindow.postMessage(data,"*");
+                console.log(data);
+                
+                // data.qData contains the question text.
+                // data.aData is the structured question object.
+                const questionElement = document.getElementById('question');
+                
+                const qData = data.aData;
+
+                if (data.type === "qANDa") {
+                    // data.qData contains the question text.
+                    // data.aData is the structured question object.
+                    questionElement.innerHTML = data.qData;
+                    const qData = data.aData;
+
+                    if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+                        if (/^\$\$.*\$\$$/.test(data.qData)){
+                            data.qData = data.qData.slice(2, -2);
+                        }
+                        questionElement.innerHTML = `\\( ${data.qData} \\)`;
+                        questionElement.classList.add("latex");
+                        if (window.MathJax) {
+                            console.log("MathJax:", window.MathJax);
+
+                            MathJax.typesetPromise([questionElement]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
+                    }
+                    
+                    if (qData.question_type === "MCQ") {
+                        document.getElementById("mcqContainer").style.display = "block";
+                        document.getElementById("dragDropContainer").style.display = "none";
+                        let radioDiv = document.getElementById('radioAnswers');
+                        radioDiv.innerHTML = "";
+                        qData.options.forEach((option, index) => {
+                            
+                            if (data.aData.latex_answers[index]){
+                                option = `\\( ${option} \\)`;
+                                radioDiv.innerHTML += `
+                                    <p id="latex-option-${index}">
+                                    ${option} <span id="count${index+1}">(0)</span>
+                                    </p>
+                                `;
+                                const tmp = document.getElementById(`latex-option-${index}`);
+                                if (window.MathJax) {
+                                    console.log("MathJax:", window.MathJax);
+
+                                    MathJax.typesetPromise([tmp]).then(() => {
+                                        console.log("MathJax re-rendered successfully.");
+                                    }).catch((err) => console.error("MathJax error:", err));
+                                }
+                            }else{
+                                radioDiv.innerHTML += `
+                                <p>
+                                ${option} <span id="count${index+1}">(0)</span>
+                                </p>
+                            `;
+                            }
+                        });
+
+                        // Show the correct answer
+                        // radioAnswersDiv.innerHTML += `<br><strong>Correct Answer: ${correctAnswerText}</strong>`;
+                        // const totalAnswers = data.counts.reduce((total, count) => total + count, 0);
+                        // document.getElementById('totalAnswers').textContent = `Total Answers: ${totalAnswers}`;
+                    }
+                    // DRAG-AND-DROP QUESTION TYPE (for teacher view)
+                    else if (qData.question_type === "DRAG_DROP") {
+                        document.getElementById("mcqContainer").style.display = "none";
+                        document.getElementById("dragDropContainer").style.display = "block";
+                        document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
+                        const tmp = document.getElementById("options");
+                        tmp.innerHTML = "Options:" + qData.draggable_words.map(word => {
+                            if (/^\$\$.*\$\$$/.test(word)) {
+                                return `<span class="latex">${word}</span>`;
+                            } else {
+                                return word;
+                            }
+                        }).join(", ");
+                        if (window.MathJax) {
+                            console.log("MathJax:", window.MathJax);
+
+                            MathJax.typesetPromise([tmp]).then(() => {
+                                console.log("MathJax re-rendered successfully.");
+                            }).catch((err) => console.error("MathJax error:", err));
+                        }
+                        document.getElementById("correctAnswerText").textContent = qData.correct_answer;
+                    }
+
+                    else if (qData.question_type === "WRITTEN") {
+                        document.getElementById("mcqContainer").style.display = "none";
+                        document.getElementById("dragDropContainer").style.display = "none";
+                        document.getElementById("writtenContainer").style.display = "block";  
+                        document.getElementById("writtenQuestionText").innerHTML = qData.text;  
+                        if (data.is_latex){
+                            const tmp = document.getElementById("writtenQuestionText")
+                            tmp.innerHTML = `\\( ${qData.text} \\)`;
+                            tmp.classList.add("latex");
+                            if (window.MathJax) {
+                                console.log("MathJax:", window.MathJax);
+
+                                MathJax.typesetPromise([tmp]).then(() => {
+                                    console.log("MathJax re-rendered successfully.");
+                                }).catch((err) => console.error("MathJax error:", err));
+                            }
+                        }
+                        document.getElementById("writtenAnswerText").textContent = qData.answer;                   
+                    }
+
+                }
+                    
+
+                //UPDATING THE COUNTS FOR MCQ
+                else if (data.type === "updatingCounts") {
+                    // Update the counts next to each answerr
+                    counts = data.answer_counts;
+                    student_answers = data.student_answers;
+
+                    // Loop through each answer option and update the count
+                    for (let i = 1; i <= 4; i++) {
+                        const answerCountElement = document.getElementById(`count${i}`);
+                        if (answerCountElement) {
+                            answerCountElement.textContent = `(${student_answers[i-1]} students)`;
+                        }
+                    }
+
+                    document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
+                }
+
+
+                else if (data.type === "studentUpdate") {
+                    const studentLog = document.querySelector('#studentLog');
+                    studentLog.value = data.map.join('\n');
+
+                    const activeUsers = data.active_users;
+                    const bannedUsers = data.banned_users;
+                    const banDropdown = document.getElementById("to_ban");
+                    const unbanDropdown = document.getElementById("to_unban");
+                    const bannedUsersTextArea = document.getElementById("BannedUsers");
+
+                    // Clear 
+                    banDropdown.innerHTML = "";
+                    unbanDropdown.innerHTML = "";
+                    bannedUsersTextArea.value = ""; 
+
+                    // Populate text area for ban
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        bannedUsersTextArea.value += bannedUsers[i] + "\n"; 
+                    }
+
+                    // Populate ban 
+                    for (let i = 0; i < activeUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = activeUsers[i];
+                        option.textContent = activeUsers[i];
+                        banDropdown.appendChild(option);
+                    }
+
+                    // Populate unban 
+                    for (let i = 0; i < bannedUsers.length; i++) {
+                        let option = document.createElement("option");
+                        option.value = bannedUsers[i];
+                        option.textContent = bannedUsers[i];
+                        unbanDropdown.appendChild(option);
+                    }
+                }
+
+
+                //TOGGLE GUEST ACCESS
+                else if (data.type === "guestStatus") {
+                    allowGuests = data.allow_guests;
+                    document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
+                }
+
+
+                //USERNAMES AND HOSTNAME
+                else if (data.type === "username") {
+                        const usernameElement = document.getElementById("username");
+                        const roomTitleElement = document.getElementById("roomTitle");  
+                        const hostName = data.hostName;
+                        if (usernameElement) {
+                            usernameElement.textContent = data.username;
+                        }
+                        if (roomTitleElement) {
+                            if (data.hostName   == data.username) {
+                                roomTitleElement.textContent = "Quiz Controller, hosted by you"
+                            } 
+                            else {
+                                roomTitleElement.textContent = "Quiz Controller, hosted by " + data.hostName;
+                            }
+                        }
+
+                    }
+                
+                // //CODE FOR MESSAGES
+                // else if (data.type === "question") {
+                //     document.querySelector('#questionLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
+                // else if (data.type === "response") {
+                //     document.querySelector('#responseLog').innerHTML += `<div>${data.message}</div>`;
+                // }
+
+                // // CODE FOR CLEARING MESSAGES
+                // else if (data.type === "clearQuestions") {
+                //     document.querySelector("#questionLog").innerHTML = "";
+                // }
+                
+                // else if (data.type === "clearResponses") {
+                //     document.querySelector("#responseLog").innerHTML = "";
+                // }
+                else {
+                    console.log("Unknown message type: ", data);
+                }
+            };
+
+            quizSocket.onclose = function() {
+                console.log("WebSocket connection closed. Reconnecting...");
+                setTimeout(createWebSocket, 1000);
+        	};
+        }
+
+        createWebSocket();
+
+        // document.querySelector('#sendQuestion').onclick = function () {
+        //     const questionInput = document.querySelector('#questionInput').value.trim();
+        //     if (questionInput && quizSocket.readyState === WebSocket.OPEN) {
+        //         quizSocket.send(JSON.stringify({
+        //             "type": "question",
+        //             "message": questionInput,
+        //             "isLatex": document.querySelector("#latex").checked
+        //         }));
+        //         document.querySelector('#questionInput').value = '';
+        //     }
+        // };
+
+        document.querySelector('#NextQuestion').onclick = function () {
+            document.getElementById('radioAnswers').innerHTML = "";
+            document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
+            if (quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "nextQuestion",
+                }));
+            }
+        };
+
+        document.querySelector('#PrevQuestion').onclick = function () {
+            document.getElementById('radioAnswers').innerHTML = "";
+            document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
+            if (quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "prevQuestion",
+                }));
+            }
+        };
+
+        document.querySelector("#toggleGuests").addEventListener("click", function() {
+            allowGuests = !allowGuests;
+            quizSocket.send(JSON.stringify({
+                "type": "toggleGuestAccess",
+                "allow_guests": allowGuests
+            }));
+            document.getElementById("guestStatus").innerText = "Guest Access: " + (allowGuests ? "Enabled" : "Disabled");
+        });
+
+        document.getElementById("showAnswerBtn").addEventListener("click", function () {
+                
+            let showAnswerStatus = document.getElementById("showAnswerStatus");
+
+            if (showAnswerStatus.textContent === "Showing Answer: Off") {
+                showAnswerStatus.textContent = "Showing Answer: On";
+            } 
+            else {
+                showAnswerStatus.textContent = "Showing Answer: Off";
+            }
+            
+            quizSocket.send(JSON.stringify({
+                    'type': 'showCorrectAnswer'
+                }));
+            });
+
+        document.getElementById("banUsrBtn").addEventListener("click", function() {
+            const userToBan = document.getElementById("to_ban").value;
+            if (userToBan && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "banUser",
+                    "username": userToBan
+                }));
+            }
+        });
+
+        document.getElementById("unbanUsrBtn").addEventListener("click", function() {
+            const userToUnban = document.getElementById("to_unban").value;
+            if (userToUnban && quizSocket.readyState === WebSocket.OPEN) {
+                quizSocket.send(JSON.stringify({
+                    "type": "unbanUser",
+                    "username": userToUnban
+                }));
+            }
+        });
+
+            
+    </script>
 {% endblock %}
