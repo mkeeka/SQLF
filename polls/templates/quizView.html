@@ -6,18 +6,17 @@
 	<div class="quiz-view">
     	<h2 class="quiz-view-title">{{ quiz.title }}</h2>
 		<a class="return-back" href="{% url 'run_quiz' quiz.id %}">Run Quiz</a>
+        {% if quiz.created_by == user %}
+        <a href="{% url 'update_quiz' quiz.id %}" class="return-back">Edit Quiz Details</a>
+        <button id="toggle-update-questions" class="edit-question">Edit Questions</button>
+        <a href="{% url 'delete_quiz' quiz.id %}" class="return-back">Delete Quiz</a>
+        {% endif %}
 		<p class="quiz-view-description"><strong>Description:</strong> {{ quiz.description }}</p>
         <div class="quiz-view-create">
             <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
             <p><strong>Created At:</strong> {{ quiz.created_at }}</p>
         </div>
         
-        {% if quiz.created_by == user %}
-        <div class="quiz-view-actions">
-            <a href="{% url 'update_quiz' quiz.id %}" class="btn btn-primary">Update Quiz</a>
-            <a href="{% url 'delete_quiz' quiz.id %}" class="btn btn-danger">Delete Quiz</a>
-        </div>
-        {% endif %}
         
         <div class="quiz-view-questions">
             <h3>Questions</h3>
@@ -51,7 +50,7 @@
                                 <li>Option 4: {{ question.option_4 }}</li>
                             {% endif %}
                         </ul>
-                        <button onclick="toggleAnswers('answers-{{ question.id }}')">Show Answer</button>
+                        <button onclick="toggleAnswers('answers-{{ question.id }}')" class="show-answer">Show Answer</button>
                         <div id="answers-{{ question.id }}" style="display: none;">
                             <i class="bi bi-check-lg"></i><strong> Correct Answer: </strong>
                             <ul>
@@ -62,9 +61,12 @@
                             </ul>
                         </div>
                         {% if quiz.created_by == user %}
-                            <a href="{% url 'update_question' quiz.id question.id %}" class="btn btn-warning">Update Question</a>
-                            <a href="{% url 'delete_question' quiz.id question.id %}" class="btn btn-danger">Delete Question</a>
+                            <!-- <button href="{% url 'update_question' quiz.id question.id %}" class="update-question">Update Question</button>
+                            <button href="{% url 'delete_question' quiz.id question.id %}" class="delete-question">Delete Question</button> -->
+                            <a href="{% url 'update_question' quiz.id question.id %}" class="update-question hidden">Update Question</a>
+                            <a href="{% url 'delete_question' quiz.id question.id %}" class="delete-question hidden">Delete Question</a>
                         {% endif %}
+                        <hr style="border: 1px solid rgb(255, 255, 255);">
                     </li>
                 {% endfor %}
 
@@ -81,7 +83,7 @@
                                 <li>{{ word }}</li>
                             {% endfor %}
                         </ul>
-                        <button onclick="toggleAnswers('answers-{{ question.id }}')">Show Answer</button>
+                        <button onclick="toggleAnswers('answers-{{ question.id }}')" class="show-answer">Show Answer</button>
                         <div id="answers-{{ question.id }}" style="display: none;">
                             <i class="bi bi-check-lg"></i><strong>Correct Answer: </strong>
                             <ul>
@@ -93,9 +95,10 @@
                             </ul>
                         </div>
                         {% if quiz.created_by == user %}
-                            <a href="{% url 'update_question' quiz.id question.id %}" class="btn btn-warning">Update Question</a>
-                            <a href="{% url 'delete_question' quiz.id question.id %}" class="btn btn-danger">Delete Question</a>
+                            <a href="{% url 'update_question' quiz.id question.id %}" class="update-question hidden">Update Question</a>
+                            <a href="{% url 'delete_question' quiz.id question.id %}" class="delete-question hidden">Delete Question</a>
                         {% endif %}
+                        <hr style="border: 1px solid rgb(255, 255, 255);">
                     </li>
                 {% endfor %}
 
@@ -107,9 +110,10 @@
                             <strong>{{ question.text }}</strong>
                         {% endif %}
                         {% if quiz.created_by == user %}
-                            <a href="{% url 'update_question' quiz.id question.id %}" class="btn btn-warning">Update Question</a>
-                            <a href="{% url 'delete_question' quiz.id question.id %}" class="btn btn-danger">Delete Question</a>
+                            <a href="{% url 'update_question' quiz.id question.id %}" class="update-question hidden">Update Question</a>
+                            <a href="{% url 'delete_question' quiz.id question.id %}" class="delete-question hidden">Delete Question</a>
                         {% endif %}
+                        <hr style="border: 1px solid rgb(255, 255, 255);">
                     </li>
                 {% endfor %}
             </ol>

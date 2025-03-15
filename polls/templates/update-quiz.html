@@ -8,7 +8,7 @@
     <form method="post">
         {% csrf_token %}
         {{ quiz_form|crispy }}
-        <button type="submit">Save Changes</button>
+        <a type="submit" class="return-back">Save Changes</a>
     </form>
 </div>
 {% endblock %}
