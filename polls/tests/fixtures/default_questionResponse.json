@@ -1,6 +1,6 @@
 [
     {
-      "model": "polls.questionresponse",
+      "model": "polls.QuestionResponse",
       "pk": 1,
       "fields": {
         "user": "johndoe",                        
@@ -11,7 +11,7 @@
       }
     },
     {
-      "model": "polls.questionresponse",
+      "model": "polls.QuestionResponse",
       "pk": 2,
       "fields": {
         "user": "johndoe",                       

@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from polls.models import User, Quiz
+from polls.models.QuestionResponse import QuestionResponse
 
 class GetCSVViewTestCase(TestCase):
     fixtures = [
@@ -34,3 +35,14 @@ class GetCSVViewTestCase(TestCase):
         self.assertIn("johndoe", csv_content) 
 
         print("CSV export includes QuestionResponse data as expected!")
+    
+    def test_empty_csv(self):
+        QuestionResponse.objects.filter(host=2).delete()
+        response = self.client.get(self.export_url)
+        csv_content = response.content.decode("utf-8").splitlines()
+        self.assertEqual(len(csv_content), 1)
+
+    def test_csv_headers(self):
+        response = self.client.get(self.export_url)
+        csv_content = response.content.decode("utf-8").splitlines()
+        self.assertEqual(csv_content[0], "Question Text,Username,User Answer,Correct")
