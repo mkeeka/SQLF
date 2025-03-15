@@ -1,8 +1,9 @@
 // Open quiz buttons in a new window
 let tempWindow = window.open('/quizButtons/', '_blank');
 
-let hostName = window.hostName;
-tempWindow.postMessage(hostName, "*");
+const hostName = window.hostName;
+console.log(hostName);
+
 let environment = window.environment;
 
 var quizSocket = null;
@@ -18,15 +19,17 @@ function createWebSocket() {
         quizSocket = new WebSocket('ws://' + window.location.host + '/ws/polls/' + hostName + '/?type=' + userType);
         localStorage.setItem("socket", quizSocket);
     }
-            
+    tempWindow.postMessage(hostName, "*");     
     quizSocket.onopen = function() {
         console.log("WebSocket connected");
     };
 
     quizSocket.onmessage = function (e) {
         const data = JSON.parse(e.data);
-        tempWindow.postMessage(data, "*");
-        console.log(data);
+        setTimeout(()=>{
+            tempWindow.postMessage(data, "*");
+        }, 100);
+        
         
         const questionElement = document.getElementById('question');
         
