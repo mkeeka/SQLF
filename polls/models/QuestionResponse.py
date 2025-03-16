@@ -10,8 +10,6 @@ class QuestionResponse(models.Model):
     is_correct = models.BooleanField(default=False)
     host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")  # Dynamic related_name
 
-    class Meta:
-        pass
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):
             correct_answers = [

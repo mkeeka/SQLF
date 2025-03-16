@@ -35,8 +35,6 @@ class GetCSVViewTestCase(TestCase):
         self.assertIn("No", csv_content)
 
         self.assertIn("johndoe", csv_content) 
-
-        print("CSV export includes QuestionResponse data as expected!")
         
     def test_empty_csv(self):
         QuestionMCQResponse.objects.filter(host=2).delete()
