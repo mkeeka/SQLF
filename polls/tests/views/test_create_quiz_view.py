@@ -22,7 +22,7 @@ class CreateQuizViewTestCase(TestCase):
     def test_post_valid_quiz_form_creates_quiz(self):
         quiz_data = {"title": "New Quiz", "subject": "OTHER", "description": "A test quiz"}
         response = self.client.post(self.url, quiz_data, follow=True)
-        self.assertEqual(Quiz.objects.count(), 3)
+        self.assertEqual(Quiz.objects.count(), 4)
         quiz = Quiz.objects.latest("id")
         self.assertEqual(quiz.title, "New Quiz")
         self.assertEqual(quiz.created_by, self.teacher)
@@ -33,4 +33,4 @@ class CreateQuizViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "create-quiz.html")
         self.assertContains(response, "This field is required.")
-        self.assertEqual(Quiz.objects.count(), 2)
+        self.assertEqual(Quiz.objects.count(), 3)
