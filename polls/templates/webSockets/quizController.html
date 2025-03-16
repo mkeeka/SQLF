@@ -1,8 +1,20 @@
 {% extends 'partials/base_content.html' %}
 
 {% block content %}
-	<div class="quiz-controller-div">
-		<h1 class="roomTitle">Quiz Controller</h1>
+<head>
+    <title>Quiz Controller</title>
+    <!-- Add any CSS links here -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-mml-chtml.js"></script>
+    
+    <script>
+        window.hostName = "{{ hostName }}";
+        window.environment = "{{ environment }}";
+    </script>
+    <script src="/static/polls/scripts/quizController.js" defer></script>
+</head>
+<body>
+    <div class="quiz-controller-div">
+        <h1 class="roomTitle">Quiz Controller</h1>
 
 		<!-- Toggle guest access -->
 		<button id="toggleGuests">Toggle Guest Access</button>
@@ -58,7 +70,10 @@
                 Next&nbsp;<i class="bi bi-arrow-right-square"></i>
             </button>
             
+            
         </div>
+        <button id="RefreshBtn">Refresh Window</button>
+
         
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
