@@ -1,17 +1,14 @@
 from django.db import models 
-from polls.models import User, MultipleChoiceQuestion
+from polls.models import User, MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
+from polls.models import BaseQuestion
 
 
 
 class QuestionResponse(models.Model):
     user = models.TextField(default="")
-    question = models.ForeignKey(MultipleChoiceQuestion, on_delete=models.CASCADE)
     response = models.TextField(default="")  
     is_correct = models.BooleanField(default=False)
-    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="hosted_responses")
-
-    class Meta:
-        unique_together = ('question', 'host') 
+    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")  # Dynamic related_name
 
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):
@@ -25,3 +22,12 @@ class QuestionResponse(models.Model):
             ]
             self.is_correct = int(self.response) in correct_answers
         self.save()
+
+class QuestionMCQResponse(QuestionResponse):
+    question = models.ForeignKey(MultipleChoiceQuestion, on_delete=models.CASCADE, related_name="mcq_responses")
+
+class QuestionWrittenResponse(QuestionResponse):
+    question = models.ForeignKey(WrittenQuestion, on_delete=models.CASCADE, related_name="written_responses")
+
+class QuestionDragDropResponse(QuestionResponse):
+    question = models.ForeignKey(DragDropQuestion, on_delete=models.CASCADE, related_name="dragdrop_responses")

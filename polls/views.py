@@ -18,7 +18,7 @@ from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQu
 from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
 from polls.models.Quiz import Quiz
 from polls.models.User import User
-from polls.models.QuestionResponse import QuestionResponse
+from polls.models.QuestionResponse import QuestionDragDropResponse, QuestionMCQResponse, QuestionResponse, QuestionWrittenResponse
 from django.core.cache import cache
 import json
 
@@ -371,16 +371,33 @@ class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
             raise ValueError(f"Unknown question type: {question_type}")
 
 
-class get_CSV(LoginRequiredMixin, View):
+class get_CSV(LoginRequiredMixin,TeacherRequiredMixin, View):
 
     def get(self, request, quiz_id):
         try:
             quiz = Quiz.objects.get(id=quiz_id)
             host = request.user
-            responses = QuestionResponse.objects.filter(
+            # responses = QuestionResponse.objects.filter(
+            #     question__quiz=quiz,
+            #     host=host  
+            # ).select_related('question', 'host')
+
+            mcq_responses = QuestionMCQResponse.objects.filter(
                 question__quiz=quiz,
-                host=host  
-            ).select_related('question', 'host')
+                host=host
+            )
+
+            written_responses = QuestionWrittenResponse.objects.filter(
+                question__quiz=quiz,
+                host=host
+            )
+
+            dragdrop_responses = QuestionDragDropResponse.objects.filter(
+                question__quiz=quiz,
+                host=host
+            )
+
+            all_responses = list(mcq_responses) + list(written_responses) + list(dragdrop_responses)
 
             csv_response = HttpResponse(
                 content_type='text/csv',
@@ -390,7 +407,7 @@ class get_CSV(LoginRequiredMixin, View):
             writer = csv.writer(csv_response)
             writer.writerow(["Question Text", "Username", "User Answer", "Correct"])
 
-            for response_obj in responses: 
+            for response_obj in all_responses: 
                 question = response_obj.question
                 user = response_obj.user
                 answer = response_obj.response
@@ -409,7 +426,8 @@ class get_CSV(LoginRequiredMixin, View):
                         response_text = "Invalid Choice"
 
                 else:
-                    response_text = answer  
+                    response_text = answer
+
                 writer.writerow([question.text, user, response_text, is_correct])
 
             return csv_response

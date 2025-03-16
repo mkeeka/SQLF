@@ -8,6 +8,7 @@ import django
 from polls.models import User
 from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
 from polls.models.QuestionResponse import QuestionResponse
+from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
@@ -324,14 +325,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # )
     
 
-            response, created = await sync_to_async(QuestionResponse.objects.update_or_create)(
-                user=username,
-                question=question,
-                defaults={"response": selected_option, "host": host_teacher_user},
-            )
+            
 
-            if response:
+            if isinstance(question, MultipleChoiceQuestion):
+                response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
+                    user=username,
+                    question=question,
+                    defaults={"response": selected_option, "host": host_teacher_user},
+                )
                 await sync_to_async(response.update_correctness)()
+            elif isinstance(question, WrittenQuestion):
+                response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
+                    user=username,
+                    question=question,
+                    defaults={"response": selected_option, "host": host_teacher_user},
+                )
+            else:
+                response, created = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
+                    user=username,
+                    question=question,
+                    defaults={"response": selected_option, "host": host_teacher_user},
+                )
 
 
             uniqueUsername = self.host_name + username
