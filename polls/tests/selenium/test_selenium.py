@@ -1,7 +1,12 @@
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
+from django.contrib.auth.models import User
+from polls.models import User
 
 class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
@@ -11,11 +16,33 @@ class MySeleniumTests(StaticLiveServerTestCase):
             service=Service(ChromeDriverManager().install())
         )
         cls.selenium.implicitly_wait(10)
+        # self.live_server_url = 'http://localhost:8000'
     @classmethod
     def tearDownClass(cls):
         cls.selenium.quit()
         super().tearDownClass()
 
-    def test_example_page_title(self):
-        self.selenium.get(f'{self.live_server_url}/')
+    def test_page_title(self):
+        self.selenium.get(f'{self.live_server_url}')
         self.assertEqual(self.selenium.title, 'Poll Monkey')
+
+    def test_login(self):
+        test_username = 'testuser'
+        test_password = 'secretpassword'
+        User.objects.create_user(username=test_username, first_name='test', last_name='user', password=test_password, role=User.Role.TEACHER)
+
+        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+        username_input = self.selenium.find_element(By.NAME, 'username')
+        password_input = self.selenium.find_element(By.NAME, 'password')
+
+        username_input.send_keys(test_username)
+        password_input.send_keys(test_password)
+
+        login_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+        login_button.click()
+        teacher_title = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.ID, 'teacher-home'))
+        ).text
+
+        self.assertEqual(teacher_title, 'Teacher Home')
