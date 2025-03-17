@@ -57,7 +57,6 @@
             const questionElement = document.getElementById('question');
                 
             const qData = data.aData;
-            
 
             if (data.type === "qANDa") {
                 // data.qData contains the question text.
@@ -88,41 +87,17 @@
 
                     qData.options.forEach((option, index) => {
                         const optionId = `option-${index}`;
-
-                        if (data.aData.latex_answers[index]){
-                            option = `\\( ${option} \\)`;
-                            radioDiv.innerHTML += `
-                                <div class="answer-option">
-                                    <div class="answer-container">
-                                        <p class="answer-text" id="latex-option-${index}">${option}</p>
-                                        <div class="bar-container">
-                                            <div class="answer-bar" id="${optionId}-bar"></div>
-                                        </div>
+                        radioDiv.innerHTML += `
+                            <div class="answer-option">
+                                <div class="answer-container">
+                                    <span class="answer-text">${option}</span>
+                                    <div class="bar-container">
+                                        <div class="answer-bar" id="${optionId}-bar"></div>
                                     </div>
-                                    <span id="${optionId}-count">(0)</span>
                                 </div>
-                            `;
-                            const tmp = document.getElementById(`latex-option-${index}`);
-                            if (window.MathJax) {
-                                console.log("MathJax:", window.MathJax);
-
-                                MathJax.typesetPromise([tmp]).then(() => {
-                                    console.log("MathJax re-rendered successfully.");
-                                }).catch((err) => console.error("MathJax error:", err));
-                            }
-                        } else {
-                            radioDiv.innerHTML += `
-                                <div class="answer-option">
-                                    <div class="answer-container">
-                                        <span class="answer-text">${option}</span>
-                                        <div class="bar-container">
-                                            <div class="answer-bar" id="${optionId}-bar"></div>
-                                        </div>
-                                    </div>
-                                    <span id="${optionId}-count">(0)</span>
-                                </div>
-                            `;
-                        }
+                                <span id="${optionId}-count">(0)</span>
+                            </div>
+                        `;
 
                     });
                 }
@@ -131,11 +106,9 @@
                 else if (qData.question_type === "DRAG_DROP") {
                     document.getElementById("mcqContainer").style.display = "none";
                     document.getElementById("dragDropContainer").style.display = "block";
-                    document.getElementById("writtenContainer").style.display = "none";
-                    
                     document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
                     const tmp = document.getElementById("options");
-                    tmp.innerHTML = "Options: " + qData.draggable_words.map(word => {
+                    tmp.innerHTML = "Options for drag and drop: " + qData.draggable_words.map(word => {
                         if (/^\$\$.*\$\$$/.test(word)) {
                             return `<span class="latex">${word}</span>`;
                         } else {

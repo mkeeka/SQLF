@@ -460,8 +460,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type': 'qANDa',
             'qData': currentQuestion,
             'aData': questionData,
-            'is_latex': questionData['is_latex'],
-            'correctAnswer': questionData['correct_options']
+            'is_latex': questionData['is_latex']
         })
         #print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
 
@@ -470,8 +469,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type': 'qANDa',
             'qData': event['qData'],
             'aData': event['aData'],
-            'is_latex': event["is_latex"],
-            'correctAnswer':event['correctAnswer']
+            'is_latex': event["is_latex"]
         }))
     
     async def quizMessage(self, event):
