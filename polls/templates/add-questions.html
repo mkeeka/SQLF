@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="create-quiz-div">
-    <h2>
+    <h2 style="font-size: 50px;">
         Add a 
         {% if question_type == 'DRAG_DROP' %} 
         "Drag and Drop" 
@@ -16,16 +16,14 @@
         Question to "{{ quiz.title }}"
     </h2>
     
-    <form method="post">
+    <form class="create-quiz-form" method="post">
         {% csrf_token %}
         
         {{ question_form|crispy }}
         
-        <div class="buttons mt-4">
-            <button type="submit" class="btn btn-primary">Save Quiz</button>
-            <button type="submit" name="add_another" class="btn btn-secondary">Save & Add Another</button>
-            <a class="btn btn-danger" href="{% url 'select_question_type' quiz_id=quiz.id %}">Cancel</a>
-        </div>
+        <button type="submit" class="form-button">Save Quiz</button>
+         <button type="submit" name="add_another" class="form-button">Save & Add Another</button>
+         <!-- <button class="form-button" href="{% url 'select_question_type' quiz_id=quiz.id %}">Cancel</button> -->
     </form>
 </div>
 {% endblock %}
