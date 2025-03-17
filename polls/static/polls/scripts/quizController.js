@@ -88,6 +88,7 @@ function createWebSocket() {
                     `;
                     }
                 });
+                document.getElementById('showCorrectAnswer').textContent = qData.options[data.correctAnswer];
             }
             // DRAG-AND-DROP QUESTION TYPE (for teacher view)
             else if (qData.question_type === "DRAG_DROP") {
@@ -133,6 +134,7 @@ function createWebSocket() {
                 }
                 document.getElementById("writtenAnswerText").textContent = qData.answer;                   
             }
+            
         }
         //UPDATING THE COUNTS FOR MCQ
         else if (data.type === "updatingCounts") {
