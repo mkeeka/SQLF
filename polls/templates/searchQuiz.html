@@ -38,15 +38,17 @@
                 <button class="slide-left" onclick="slideLeft('popularQuizSlider')"> <i class="bi bi-arrow-left-square"></i> </button>
                 <div class="quiz-slider" id="popularQuizSlider">
                     {% for quiz in quiz_all %}
-                    <div class="quiz-card-slide">
-                        <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
-                        <p class="quiz-card-slide-text">{{ quiz.description }}</p>
-                        <div class="quiz-slide-box">
-                            <a href="{% url 'quizDetails' quiz.id %}" class="quiz-slide-btn">View</a> 
-                            <br>
-                            <p class="quiz-card-text">🔥 {{ quiz.hits }}</p>
+                        {% if not quiz.is_private or user == quiz.created_by %}
+                        <div class="quiz-card-slide">
+                            <h3 class="quiz-card-slide-title">{{ quiz.title }}</h3>
+                            <p class="quiz-card-slide-text">{{ quiz.description }}</p>
+                            <div class="quiz-slide-box">
+                                <a href="{% url 'quizDetails' quiz.id %}" class="quiz-slide-btn">View</a> 
+                                <br>
+                                <p class="quiz-card-text">🔥 {{ quiz.hits }}</p>
+                            </div>
                         </div>
-                    </div>
+                        {% endif %}
                     {% endfor %}
                 </div>
                 <button class="slide-right" onclick="slideRight('popularQuizSlider')"> <i class="bi bi-arrow-right-square"></i> </button>
@@ -56,13 +58,15 @@
             <h2 class="quiz-title">Results:</h2>
             <div class="quiz-grid">
                 {% for quiz in page_object %}
-                <div class="quiz-card">
-                    <h3 class="quiz-card-title">{{ quiz.title }}</h3>
-                    <p class="quiz-card-text">{{ quiz.description }}</p>
-                    <div>
-                        <a href="{% url 'quizDetails' quiz.id %}" class="btn">View</a>
+                    {% if not quiz.is_private or user == quiz.created_by %}
+                    <div class="quiz-card">
+                        <h3 class="quiz-card-title">{{ quiz.title }}</h3>
+                        <p class="quiz-card-text">{{ quiz.description }}</p>
+                        <div>
+                            <a href="{% url 'quizDetails' quiz.id %}" class="btn">View</a>
+                        </div>
                     </div>
-                </div>
+                    {% endif %}
                 {% endfor %}
             </div>
             {% include "partials/__pagination_navbar.html" with page_object=page_object %}

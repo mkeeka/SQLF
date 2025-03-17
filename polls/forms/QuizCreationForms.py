@@ -5,7 +5,11 @@ from polls.models import Quiz, MultipleChoiceQuestion, DragDropQuestion, Written
 class QuizForm(forms.ModelForm):
     class Meta:
         model = Quiz
-        fields = ['title', 'subject', 'description']
+        fields = ['title', 'subject', 'description', 'is_private']
+
+        labels = {
+            'is_private': 'Private'
+        }
     
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
