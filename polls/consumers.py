@@ -5,8 +5,6 @@ from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
 import random
 import django
-from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion
-from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
@@ -298,6 +296,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
+        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion
+        from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         
