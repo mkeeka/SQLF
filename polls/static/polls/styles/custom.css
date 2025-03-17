@@ -1090,3 +1090,59 @@ input{
     padding: 0 20px; /* Adds some spacing from screen edges */
     box-sizing: border-box; /* Ensures padding doesn't affect width */
 }
+
+.create-quiz-form{
+    background-color: #774936 !important;
+    /* background-color: #8e6150; */
+    color: #ffedd8 !important;
+    border-radius: 10px !important;
+    border-width: 10px !important;
+
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.form-check{
+    /* margin-bottom: 12px !important; */
+    margin-top: 20px !important;
+    margin-bottom: 0px !important;
+}
+
+.mb-3{
+    margin-bottom: 10px !important;
+}
+
+#div_id_is_latex{
+    margin-top: 2px !important;
+    margin-bottom: 20px !important;
+}
+
+#div_id_is_latex_option_1{
+    margin-top: 2px !important;
+    margin-bottom: 20px !important;
+}
+
+#div_id_is_latex_option_2{
+    margin-top: 2px !important;
+    margin-bottom: 20px !important;
+}
+
+#div_id_is_latex_option_3{
+    margin-top: 2px !important;
+    margin-bottom: 20px !important;
+}
+
+#div_id_is_latex_option_4{
+    margin-top: 2px !important;
+    margin-bottom: 20px !important;
+}
+
+#div_id_is_correct_option_1{
+    margin-top: 40px !important;
+}
+
+#div_id_is_correct_option_4{
+    margin-bottom: 20px !important;
+}
+
