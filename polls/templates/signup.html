@@ -8,7 +8,7 @@
             {% csrf_token %}
             {{ form|crispy }}
             <div class="button-container">
-                <button class="form-button" type="submit">Register</button>
+                <button class="register-button" type="submit">Register</button>
             </div>
         </form>
         <p>Already have an account? <a href="{% url 'login' %}">Log in here</a>.</p>
