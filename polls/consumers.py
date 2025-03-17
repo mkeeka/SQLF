@@ -5,9 +5,7 @@ from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
 import random
 import django
-from polls.models import User
-from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
-from polls.models.QuestionResponse import QuestionResponse
+from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion
 from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 import asyncio
 from django.shortcuts import redirect
