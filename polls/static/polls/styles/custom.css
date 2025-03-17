@@ -574,6 +574,13 @@ button:hover, .quiz-slide-btn:hover {
     border-color: #ffedd8;
     border-radius: 6px;
 }
+
+.page-item.active .page-link {
+	background: #ffedd8;
+    color: #774936;
+    border-color: #774936;
+    border-radius: 6px;
+}
   
 .page-item:hover, .page-link:hover {
     background-color: #ffedd8;

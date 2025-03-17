@@ -3,7 +3,7 @@ import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
-
+import random
 import django
 from polls.models import User
 from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
@@ -64,7 +64,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     await self.close()
                     return
 
-                self.username = 'guest' + str(ChatConsumer.guestCounter)
+                verbs = [
+                    "jumping", "running", "floating", "dancing", "hiding", 
+                    "spinning", "climbing", "drifting", "glowing", "melting",
+                    "twisting", "charging", "sliding", "crashing", "sneaking", 
+                    "falling", "rising", "swimming", "grabbing", "throwing", 
+                    "sprinting", "chasing", "lifting", "digging", "shouting"
+                ]
+
+                nouns = [
+                    "chair", "table", "cloud", "rocket", "lamp", 
+                    "mountain", "ocean", "forest", "bridge", "shadow",
+                    "castle", "tunnel", "comet", "planet", "river", 
+                    "storm", "desert", "island", "flame", "machine", 
+                    "statue", "mirror", "window", "beacon", "compass"
+                ]
+
+                random_verb = random.choice(verbs)
+                random_noun = random.choice(nouns)
+                random_number = random.randint(1, 99)
+
+                self.username = f"{random_verb}{random_noun}{random_number}"
                 ChatConsumer.guestCounter += 1
 
         elif self.user_type == "teacher":

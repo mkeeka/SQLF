@@ -1,10 +1,10 @@
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from webdriver_manager.chrome import ChromeDriverManager
+from webdriver_manager.firefox import GeckoDriverManager
 from django.contrib.auth.models import User
 from polls.models import User
 
@@ -12,11 +12,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.selenium = webdriver.Chrome(
-            service=Service(ChromeDriverManager().install())
+        cls.selenium = webdriver.Firefox(
+            service=Service(GeckoDriverManager().install())
         )
         cls.selenium.implicitly_wait(10)
-        # self.live_server_url = 'http://localhost:8000'
+
     @classmethod
     def tearDownClass(cls):
         cls.selenium.quit()
