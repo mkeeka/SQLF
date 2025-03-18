@@ -103,13 +103,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'hostName': self.host_name
         }))
 
-        # Send the username to the front-end
-        await self.send(text_data=json.dumps({
-            'type': 'username',
-            'username': self.username,  
-            'hostName': self.host_name
-        }))
-
         # Send guest permission status
         await self.send(text_data=json.dumps({
             'type': 'guestStatus',
@@ -119,7 +112,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
   
         if self.user_type == 'teacher':
             asyncio.create_task(self.loadQuiz())
-        
+
             # Prepare lists of active and banned users
             active_users =  ChatConsumer.user.get(self.group_name, []) 
             banned_users = list(ChatConsumer.banned_users)
@@ -165,7 +158,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
         
 
         # Update active students
-        await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
+
+        await self.channel_layer.group_send(self.group_name,{
+            'type': 'studentUpdateMessage',
+            'active_users': ChatConsumer.user.get(self.group_name, []),
+            'banned_users': list(ChatConsumer.banned_users)
+        })
 
     async def loadQuiz(self):
         from polls.models.Quiz import Quiz
@@ -249,8 +247,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             print("Error loading quiz:", e)
 
 
-
-
     async def disconnect(self, close_code):
         from polls.views import authorisedHosts
 
@@ -299,10 +295,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 correctAnswers = questionData["correct_answer"]
 
             elif questionData["question_type"] == "WRITTEN":
+                print(questionData["answer"])
                 correctAnswers = questionData["answer"]  
 
             
-
             await self.channel_layer.group_send(self.group_name, {
                 'type': 'displayCorrectAnswer',
                 'showAnswer': self.showCorrectAnswer,
@@ -324,8 +320,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             #     defaults={"email": f"{username}@example.com"}  
             # )
     
-
-            
 
             if isinstance(question, MultipleChoiceQuestion):
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
@@ -524,14 +518,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'is_latex': event.get('is_latex', False)
         }))
 
-
-    async def studentUpdateMessage(self, event):
-        await self.send(text_data=json.dumps({
-            'type': 'studentUpdate',
-            'map': ChatConsumer.user.get(self.group_name, []), 
-            'banned_users': list(ChatConsumer.banned_users),
-            'active_users': ChatConsumer.user.get(self.group_name, [])
-        }))
  
     async def guestStatusMessage(self, event):
         await self.send(text_data=json.dumps({
@@ -570,15 +556,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'type': 'redirect',
             'url': event['url']
         }))
-    
-
-
-                
-                
-
-            
-
-        
 
 
     async def redirectSingleMesssage(self, event):
@@ -587,6 +564,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'url': event['url'],
             'username': event['username']
         }))
+
+    async def studentUpdateMessage(self, event):
+
+        await self.send(text_data=json.dumps({
+            'type': 'studentUpdate',
+            'map': ChatConsumer.user.get(self.group_name, []), 
+            'banned_users': event['banned_users'],
+            'active_users': event['active_users']   
+        }))
+
 
 
         

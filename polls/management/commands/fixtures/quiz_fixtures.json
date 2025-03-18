@@ -8,7 +8,11 @@
             {"question_type": "MCQ", "text": "Which keyword is used to define a function?", "options": ["func", "define", "def", "lambda"], "is_correct_option_3": true},
             {"question_type": "MCQ", "text": "Which of the following is a mutable data type in Python?", "options": ["Tuple", "List", "String", "Set"], "is_correct_option_2": true},
             {"question_type": "MCQ", "text": "What does the `len()` function do?", "options": ["Returns the data type", "Counts elements", "Finds max value", "Prints a list"], "is_correct_option_2": true},
-            {"question_type": "MCQ", "text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "is_correct_option_1": true}
+            {"question_type": "MCQ", "text": "What is the correct syntax to create a dictionary?", "options": ["{}", "[]", "()", "set()"], "is_correct_option_1": true},
+            {"question_type": "DRAG_DROP", "text": "for i in ___", "correct_answer": "range(5)", "draggable_words": ["range", "range(5)", "count", "count(5)"]},
+            {"question_type": "DRAG_DROP", "text": "When defining a function in python we start by typing ___ followed by ___ and then ___", "correct_answer": "def function_name Parentheses", "draggable_words": ["def", "parentheses", "function_name", "return_value", "colon"]},
+            {"question_type": "WRITTEN", "text": "Write a function that calculates the Multiplication of Two Numbers"},
+            {"question_type": "WRITTEN", "text": "Write a python script that prints out the integers 1-10 using a for loop.", "answer": "for i in range(1, 11):\n   print(i)"}        
         ]
     },
     {
