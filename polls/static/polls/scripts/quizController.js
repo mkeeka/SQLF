@@ -227,6 +227,11 @@ createWebSocket();
 
 // Event Listeners
 document.querySelector('#NextQuestion').onclick = function () {
+    let showAnswerStatus = document.getElementById("showAnswerStatus");
+
+    if (showAnswerStatus.textContent === "Showing Answer: On") {
+        document.getElementById("showAnswerBtn").click();
+    } 
     document.getElementById('radioAnswers').innerHTML = "";
     document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
     if (quizSocket.readyState === WebSocket.OPEN) {
@@ -237,6 +242,12 @@ document.querySelector('#NextQuestion').onclick = function () {
 };
 
 document.querySelector('#PrevQuestion').onclick = function () {
+    let showAnswerStatus = document.getElementById("showAnswerStatus");
+
+    if (showAnswerStatus.textContent === "Showing Answer: On") {
+        document.getElementById("showAnswerBtn").click();
+    } 
+    
     document.getElementById('radioAnswers').innerHTML = "";
     document.getElementById('totalAnswers').textContent = `Total Answers: 0`;
     if (quizSocket.readyState === WebSocket.OPEN) {
