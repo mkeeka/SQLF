@@ -1168,3 +1168,7 @@ input{
     font: 32px !important;
     font-weight: bold;
 }
+
+#guestStatus{
+    max-width: 200px !important;
+}

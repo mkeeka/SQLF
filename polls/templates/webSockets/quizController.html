@@ -23,9 +23,10 @@
         <!-- clear messages code -->
         <button id="clearQuestions" type="button">Clear All Questions</button>
         <button id="clearResponses" type="button">Clear All Responses</button>
-        <a href="{% url 'export_quiz_csv' quiz.id %}" class="btn btn-primary">
+        <button href="{% url 'export_quiz_csv' quiz.id %}">
             Download Results for {{ request.user.username }}
-        </a>
+        </button>
+        <p>
 
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
@@ -50,7 +51,7 @@
                 <div class="radioAnswers" id="radioAnswers"></div>
                 <h3>Correct Answer:</h3>
                 <p style="color: #59ff00 !important; font-size: 28px !important; padding-left: 20px !important;" id="showCorrectAnswer"></p>
-                <h2 id="totalAnswers">Total answers: 0</h2>
+                <h2 id="totalAnswers">Total Responses: 0</h2>
             </div>
             
             <!-- Drag-and-Drop Container (Teacher View) -->
@@ -70,26 +71,23 @@
                 <p id="writtenAnswerText"></p>  
             </div>
 
+            <div class="button-contain">
+                <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
+                <button class="NextQuestion" id="NextQuestion" type="button">
+                    Next&nbsp;<i class="bi bi-arrow-right-square"></i>
+                </button>
+            </div>
         </div>
 
 
         
-        <div class="button-contain">
-            <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
-            <button class="NextQuestion" id="NextQuestion" type="button">
-                Next&nbsp;<i class="bi bi-arrow-right-square"></i>
-            </button>
-            
-            
-        </div>
+        
         <button id="RefreshBtn">Refresh Window</button>
 
-        
         <!-- Button for teacher to reveal the correct answer -->
         <button id="showAnswerBtn">Show Correct Answer</button>
         <p id="showAnswerStatus">Showing Answer: Off</p>
         
-
         <!-- Display active students -->
         <h4>Active Students</h4>
         <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
