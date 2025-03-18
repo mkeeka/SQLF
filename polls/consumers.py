@@ -471,7 +471,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
         currentQuestion = list(myQuiz)[self.currentQuestionIndex]
         questionData = myQuiz[currentQuestion]  
-        tempAnswers = questionData.get('correct_options',0)
+        tempAnswers = questionData.get('correct_options',[0])
         await self.channel_layer.group_send(self.group_name, {
             'type': 'qANDa',
             'qData': currentQuestion,

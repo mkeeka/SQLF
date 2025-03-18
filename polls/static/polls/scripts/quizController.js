@@ -88,7 +88,11 @@ function createWebSocket() {
                     `;
                     }
                 });
-                document.getElementById('showCorrectAnswer').textContent = qData.options[data.correctAnswer];
+                var answerText = "";
+                data.correctAnswer.forEach(element => {
+                    answerText+= qData.options[element] + " ";
+                });
+                document.getElementById('showCorrectAnswer').textContent = answerText;
             }
             // DRAG-AND-DROP QUESTION TYPE (for teacher view)
             else if (qData.question_type === "DRAG_DROP") {
