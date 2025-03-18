@@ -90,7 +90,7 @@ function createWebSocket() {
                 });
                 var answerText = "";
                 data.correctAnswer.forEach(element => {
-                    answerText+= qData.options[element] + " ";
+                    answerText += qData.options[element - 1] + " ";
                 });
                 document.getElementById('showCorrectAnswer').textContent = answerText;
             }
