@@ -963,6 +963,7 @@ input{
     position: fixed;
     bottom: 20px;
     left: 20px;
+    color: #774936 !important;
     background: white;
     border: 2px solid #774936;
     padding: 10px 15px;
@@ -1097,7 +1098,6 @@ input{
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
-
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
@@ -1146,3 +1146,25 @@ input{
     margin-bottom: 20px !important;
 }
 
+.delete-quiz{
+    background-color: #774936 !important;
+    /* background-color: #8e6150; */
+    color: #ffedd8 !important;
+    border-radius: 10px !important;
+    border-width: 10px !important;
+
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#radioAnswers {
+    font-size: 30px;
+    padding-left: 20px;
+}
+
+#correctAnswerDisplay{
+    color: #ffedd8 !important;
+    font: 32px !important;
+    font-weight: bold;
+}

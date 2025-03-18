@@ -5,13 +5,15 @@
 {% block content %}
 <div class="create-quiz-div">
     <h1>Are you sure you want to delete this question?</h1>
-    <p><strong>{{ question.text }}</strong></p>
+    <div class="delete-quiz">
+        <h2><strong>{{ question.text }}</strong></h2>
 
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Yes, delete it!</button>
-        <a href="{% url 'quizDetails' quiz_id=quiz.id %}"><button type="button">Cancel</button></a>
-    </form>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Yes, delete it!</button>
+            <a href="{% url 'quizDetails' quiz_id=quiz.id %}"><button type="button">Cancel</button></a>
+        </form>
+    </div>
 </div>
 {% endblock %}
 
