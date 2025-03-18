@@ -32,7 +32,11 @@
 			</div>
 
 			<!-- Display correct answers -->
-			<p id="correctAnswerDisplay" style="color: #51ff00 !important; font-size: 32px !important; font-weight: bold;"></p>
+			<p id="correctAnswerDisplay" style="color: #59ff00 !important; font-size: 32px !important; font-weight: bold;"></p>
+
+			<!-- <h3>Correct Answer: </h3>
+			<p id="correctAnswerDisplay" style="color: #59ff00 !important; font-size: 32px !important; font-weight: bold; padding-left: 20px !important;"></p> -->
+
 
 			<div id="quiz-code-card" class="quiz-code-card">
 				Username: <span id="quiz-code"></span>
@@ -115,7 +119,7 @@
 									});
 								} else {
 									// Standard MCQ display
-									correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
+									correctAnswerDisplay.innerHTML = `<h4 style="display: inline; color: #ffedd8;">Correct Answer is: </h4> <p style="color: #59ff00 !important; padding-left: 20px !important;  font-size: 32px !important;">${correctAnswer}</p>`;
 									correctAnswerDisplay.style.display = "block";
 								}
 							} else {
