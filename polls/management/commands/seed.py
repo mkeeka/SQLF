@@ -133,6 +133,7 @@ class Command(BaseCommand):
                     quiz=quiz,
                     text=q["text"],
                     question_type="WRITTEN",
+                    answer=q.get("answer", None),
                 )
 
     def generate_questions(self, quiz):
@@ -164,10 +165,12 @@ class Command(BaseCommand):
     
     def generate_written_questions(self, quiz):
         for _ in range(5):
+            answer = self.faker.sentence() if randint(0, 1) else None
             WrittenQuestion.objects.create(
                 quiz=quiz,
                 text=self.faker.text(),
                 question_type="WRITTEN",
+                answer=answer,
             )
     
     def generate_drag_drop_questions(self, quiz):

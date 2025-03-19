@@ -21,9 +21,9 @@
 		<p id="guestStatus">Guest Access: Enabled</p>
         
         <!-- clear messages code -->
-        <button id="clearQuestions" type="button">Clear All Questions</button>
-        <button id="clearResponses" type="button">Clear All Responses</button>
-        <button href="{% url 'export_quiz_csv' quiz.id %}">
+        <!-- <button id="clearQuestions" type="button">Clear All Questions</button>
+        <button id="clearResponses" type="button">Clear All Responses</button> -->
+        <a href="{% url 'export_quiz_csv' quiz.id %}" class="btn btn-primary>
             Download Results for {{ request.user.username }}
         </button>
         <p>

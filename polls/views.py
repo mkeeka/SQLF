@@ -1,12 +1,10 @@
 import csv
-import uuid
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
-from django.core.mail.backends import console
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,7 +16,7 @@ from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQu
 from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
 from polls.models.Quiz import Quiz
 from polls.models.User import User
-from polls.models.QuestionResponse import QuestionDragDropResponse, QuestionMCQResponse, QuestionResponse, QuestionWrittenResponse
+from polls.models.QuestionResponse import QuestionDragDropResponse, QuestionMCQResponse, QuestionWrittenResponse
 from django.core.cache import cache
 import json
 
@@ -139,7 +137,6 @@ class HomeView(View):
             "quizzes": quizzes,
             "rec": valid_rec  # Use the updated list
         })
-
 
 
 class HistoryView(LoginRequiredMixin, View):
