@@ -61,19 +61,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     return
 
                 verbs = [
-                    "jumping", "running", "floating", "dancing", "hiding", 
-                    "spinning", "climbing", "drifting", "glowing", "melting",
-                    "twisting", "charging", "sliding", "crashing", "sneaking", 
-                    "falling", "rising", "swimming", "grabbing", "throwing", 
-                    "sprinting", "chasing", "lifting", "digging", "shouting"
+                    "Jumping", "Running", "Floating", "Dancing", "Hiding", 
+                    "Spinning", "Climbing", "Drifting", "Glowing", "Melting",
+                    "Twisting", "Charging", "Sliding", "Crashing", "Sneaking", 
+                    "Falling", "Rising", "Swimming", "Grabbing", "Throwing", 
+                    "Sprinting", "Chasing", "Lifting", "Digging", "Shouting"
                 ]
 
                 nouns = [
-                    "chair", "table", "cloud", "rocket", "lamp", 
-                    "mountain", "ocean", "forest", "bridge", "shadow",
-                    "castle", "tunnel", "comet", "planet", "river", 
-                    "storm", "desert", "island", "flame", "machine", 
-                    "statue", "mirror", "window", "beacon", "compass"
+                    "Chair", "Table", "Cloud", "Rocket", "Lamp", 
+                    "Mountain", "Ocean", "Forest", "Bridge", "Shadow",
+                    "Castle", "Tunnel", "Comet", "Planet", "River", 
+                    "Storm", "Desert", "Island", "Flame", "Machine", 
+                    "Statue", "Mirror", "Window", "Beacon", "Compass"
                 ]
 
                 random_verb = random.choice(verbs)
@@ -339,7 +339,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
 
             if isinstance(question, MultipleChoiceQuestion):
-                print(f"MULTIPLE CHOICE QUESTION: {question}")
+                #print(f"MULTIPLE CHOICE QUESTION: {question}")
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
