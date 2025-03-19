@@ -312,7 +312,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 correctAnswers = questionData["correct_answer"]
 
             elif questionData["question_type"] == "WRITTEN":
-                print(questionData["answer"])
                 correctAnswers = questionData["answer"]  
 
             
@@ -331,22 +330,25 @@ class ChatConsumer(AsyncWebsocketConsumer):
             username = text_data_json["username"] 
             host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
-            if question_type == "MCQ":
-                question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text)
-                response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
-                    user=username,
-                    question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user},
-                )
-                await sync_to_async(response.update_correctness)()
-
-            elif question_type == "WRITTEN":
+            if question_type == "WRITTEN":
                 question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
                     question=question,
                     defaults={"response": selected_option, "host": host_teacher_user},
                 )
+
+                # Fetch all responses for this question
+                student_responses = await sync_to_async(lambda: list(
+                    QuestionWrittenResponse.objects.filter(question=question).values("user", "response")
+                ))()
+
+                # Send responses to the teacher
+                await self.channel_layer.group_send(self.group_name, {
+                    "type": "updateWrittenAnswersMessage",
+                    "question_text": question_text,
+                    "responses": student_responses
+                })
 
             elif question_type == "DRAG_DROP":
                 question = await sync_to_async(DragDropQuestion.objects.get)(text=question_text)
@@ -357,12 +359,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 )
                 await sync_to_async(response.update_correctness)()
 
+            elif question_type == "MCQ":
+                question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text)
+                response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
+                    user=username,
+                    question=question,
+                    defaults={"response": selected_option, "host": host_teacher_user},
+                )
+                await sync_to_async(response.update_correctness)()
 
-            if question_type == "MCQ":
                 uniqueUsername = self.host_name + username
                 uniqueQuestion = self.host_name + question_text
 
-                
                 # Initialize dictionaries if they do not exist
                 if uniqueQuestion not in ChatConsumer.student_answers:
                     ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
@@ -400,7 +408,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 total_answers = sum(answerArray)
 
                 await self.channel_layer.group_send(self.group_name, {
-                    'type': 'updateCounts',  
+                    'type': 'updateCountsMessage',  
                     'question': question_text,
                     'answer_counts': total_answers,  # Total number of answers
                     'student_answers': answerArray  # Array with counts for each option
@@ -514,12 +522,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
             "type": "clearResponses"
         }))     
 
-    async def updateCounts(self, event):
+    async def updateCountsMessage(self, event):
         await self.send(text_data=json.dumps({
-            'type': 'updatingCounts',
+            'type': 'updateCounts',
             'question': event["question"],
             'answer_counts': event["answer_counts"], 
             'student_answers': event["student_answers"]  
+        }))
+
+    async def updateWrittenAnswersMessage(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'updateWrittenAnswers',
+            'question_text': event["question_text"],
+            'responses': event["responses"]
         }))
     
     async def displayCorrectAnswer(self, event):
