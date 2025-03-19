@@ -4,12 +4,12 @@
 {% block content %}
 <div class="create-quiz-div">
     <h1>Create Quiz</h1>
-    <form method="post">
+    <form class="create-quiz-form" method="post">
         {% csrf_token %}
 
         {{ quiz_form|crispy }}
 
-        <button class="btn btn-primary" type="submit">Create Quiz</button>
+        <button class="form-button" type="submit">Create Quiz</button>
     </form>
 </div>
 {% endblock %}
