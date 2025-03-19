@@ -92,7 +92,15 @@ function createWebSocket() {
                 data.correctAnswer.forEach(element => {
                     answerText += qData.options[element - 1] + " ";
                 });
-                document.getElementById('showCorrectAnswer').textContent = answerText;
+                var answerID = document.getElementById('showCorrectAnswer');
+                answerID.innerHTML = answerText;
+                if (window.MathJax) {
+                    console.log("MathJax:", window.MathJax);
+                    MathJax.typesetPromise([answerID]).then(() => {
+                        console.log("MathJax re-rendered successfully.");
+                    }).catch((err) => console.error("MathJax error:", err));
+                }
+
             }
             // DRAG-AND-DROP QUESTION TYPE (for teacher view)
             else if (qData.question_type === "DRAG_DROP") {
