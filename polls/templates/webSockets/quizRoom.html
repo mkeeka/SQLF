@@ -64,18 +64,36 @@
 
 					quizSocket.onmessage = function (e) {
 						const data = JSON.parse(e.data);
-						console.log(data);
+						const questionElement = document.getElementById('question');
+						const qData = data.aData;
+						//console.log(data);
 
 						if (data.type === "qANDa") {
-							document.getElementById('question').textContent = data.qData;
-							const qData = data.aData;
+							if (data.is_latex){
+								console.log("Latex");
+							}
+							questionElement.textContent = data.qData;
+							if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+								if (/^\$\$.*\$\$$/.test(data.qData)){
+									data.qData = data.qData.slice(2, -2);
+								}
+								questionElement.innerHTML = `\\( ${data.qData} \\)`;
+								questionElement.classList.add("latex");
+								if (window.MathJax) {
+									console.log("MathJax:", window.MathJax);
+
+									MathJax.typesetPromise([questionElement]).then(() => {
+										console.log("MathJax re-rendered successfully.");
+									}).catch((err) => console.error("MathJax error:", err));
+								}
+							}
 
 							// MCQ Handling
 							if (qData.question_type === "MCQ") {
 								document.getElementById("mcqContainer").style.display = "block";
 								document.getElementById("dragDropContainer").style.display = "none";
 								document.getElementById("writtenContainer").style.display = "none";
-								renderMCQOptions(qData.options);
+								renderMCQOptions(qData.options, qData, data);
 							} 
 							// DRAG AND DROP Handling
 							else if (qData.question_type === "DRAG_DROP") {
@@ -104,12 +122,22 @@
 							const showAnswer = data.showAnswer;
 
 							let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");
+							
 
 							if (showAnswer) {
 								//show answer
 								if (document.getElementById("mcqContainer").style.display === "block" ){
 									// Standard MCQ display
-									correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
+									correctAnswerDisplay.innerHTML = `\\( ${correctAnswer} \\)`;
+									correctAnswerDisplay.classList.add("latex");
+									if (window.MathJax) {
+										console.log("MathJax:", window.MathJax);
+
+										MathJax.typesetPromise([correctAnswerDisplay]).then(() => {
+											console.log("MathJax re-rendered successfully.");
+										}).catch((err) => console.error("MathJax error:", err));
+									}
+									//correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
 									correctAnswerDisplay.style.display = "block";
 								}
 								else if (document.getElementById("dragDropContainer").style.display === "block") {
@@ -182,16 +210,28 @@
 				}
 
 				// Render MCQ options
-				function renderMCQOptions(options) {
+				function renderMCQOptions(options, qData, data) {
 					let radioDiv = document.getElementById('radioAnswers');
+					
 					radioDiv.innerHTML = "";
 					options.forEach((option, index) => {
+						console.log(data.aData.latex_answers[index])
+						console.log(data.aData.latex_answers[index])
+						option = `\\( ${option} \\)`;
 						radioDiv.innerHTML += `
-							<p>
-								<input type="radio" name="options" value="${index+1}"> ${option} 
-								<span id="count${index+1}"></span>
+							<p id="latex-option-${index}">
+								<input type="radio" name="options" value="${index+1}">
+								${option} <span id="count${index+1}">(0)</span>
 							</p>
 						`;
+						const tmp = document.getElementById(`latex-option-${index}`);
+						if (window.MathJax) {
+							console.log("MathJax:", window.MathJax);
+
+							MathJax.typesetPromise([tmp]).then(() => {
+								console.log("MathJax re-rendered successfully.");
+							}).catch((err) => console.error("MathJax error:", err));
+						}
 					});
 				}
 
@@ -218,6 +258,19 @@
 					// Add the draggable words
 					qData.draggable_words.forEach(word => {
 						let wordDiv = document.createElement("div");
+						wordDiv.setAttribute("id", "options");
+					
+						wordDiv.textContent = `\\( ${word} \\)`;
+
+						const tmp = wordDiv;
+						if (window.MathJax) {
+							console.log("MathJax:", window.MathJax);
+
+							MathJax.typesetPromise([tmp]).then(() => {
+								console.log("MathJax re-rendered successfully.");
+							}).catch((err) => console.error("MathJax error:", err));
+						}
+					
 						wordDiv.textContent = word;
 						wordDiv.classList.add("draggable");
 						wordDiv.setAttribute("draggable", "true");

@@ -88,14 +88,14 @@ function createWebSocket() {
                     `;
                     }
                 });
-                var answerText = "";
-                data.correctAnswer.forEach(element => {
-                    answerText += qData.options[element - 1] + " ";
-                });
+                var answerText = data.correctAnswer.map(element => qData.options[element - 1]).join(", ");
+
                 var answerID = document.getElementById('showCorrectAnswer');
-                answerID.innerHTML = answerText;
+                answerID.innerHTML = `\\( ${answerText} \\)`;
+                answerID.classList.add("latex");
                 if (window.MathJax) {
                     console.log("MathJax:", window.MathJax);
+
                     MathJax.typesetPromise([answerID]).then(() => {
                         console.log("MathJax re-rendered successfully.");
                     }).catch((err) => console.error("MathJax error:", err));
@@ -289,6 +289,7 @@ document.getElementById("showAnswerBtn").addEventListener("click", function () {
 
     if (showAnswerStatus.textContent === "Showing Answer: Off") {
         showAnswerStatus.textContent = "Showing Answer: On";
+        
     } 
     else {
         showAnswerStatus.textContent = "Showing Answer: Off";
