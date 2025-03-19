@@ -78,9 +78,9 @@
 							document.getElementById("dragDropContainer").style.display = "block";
 							document.getElementById("writtenContainer").style.display = "none";
 							document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
-							renderDragAndDrop(qData.draggable_words);
+							document.getElementById("submitDragDropAnswer").style.display = "block";
+							renderDragAndDrop(qData);
 						}
-
 						// WRITTEN ANSWER
 						else if (qData.question_type === "WRITTEN") {
 							document.getElementById("mcqContainer").style.display = "none";
@@ -88,7 +88,6 @@
 							document.getElementById("writtenContainer").style.display = "block";
 							document.getElementById("writtenAnswer").value = "";
 						}
-
 					}	
 
 					// Show Correct Answer
@@ -106,9 +105,12 @@
 								correctAnswerDisplay.style.display = "block";
 							}
 							else if (document.getElementById("dragDropContainer").style.display === "block") {
+
+								//renderDragAndDrop({ incomplete_sentence: data.correctAnswer, draggable_words: [] });
+
 								// Update drop zones with the correct answer
 								let dropZones = document.querySelectorAll(".dropZone");
-								let correctWords = Array.isArray(correctAnswer) ? correctAnswer : correctAnswer.split(" ");
+								let correctWords = Array.isArray(data.correctAnswer) ? data.correctAnswer : data.correctAnswer.split(" ");
 
 								for (let index = 0; index < correctWords.length; index++) {
 									if (dropZones[index]) {
@@ -191,16 +193,28 @@
 				});
 			}
 
-			// Render Drag-and-Drop Elements
-			function renderDragAndDrop(words) {
+			function renderDragAndDrop(qData) {
+				let sentenceContainer = document.getElementById("incompleteSentence");
 				let dragContainer = document.getElementById("draggableWordsContainer");
-				let dropContainer = document.getElementById("dropZonesContainer");
 
-				dragContainer.innerHTML = ""; // Clear previous words
-				dropContainer.innerHTML = ""; // Clear previous drop zones
+				dragContainer.innerHTML = ""; 
+				let sentence = qData.incomplete_sentence;
 
-				// Add draggable words
-				words.forEach(word => {
+				// The following chunk replaces every "___" in the sentence with a drop zone
+				let dropIndex = 0;
+				let modifiedSentence = sentence.replace(/___/g, function() {
+					return `<span class="dropZone" id="dropZone-${dropIndex++}" 
+							style="border: 2px dashed red; min-width: 60px; min-height: 30px;
+									display: inline-block; margin: 5px; text-align: center;
+									padding: 5px; background-color: #fff;">
+							</span>`;
+				});
+
+				// make the container display the modified sentence	
+				sentenceContainer.innerHTML = modifiedSentence;
+
+				// Add the draggable words
+				qData.draggable_words.forEach(word => {
 					let wordDiv = document.createElement("div");
 					wordDiv.textContent = word;
 					wordDiv.classList.add("draggable");
@@ -221,32 +235,15 @@
 
 					dragContainer.appendChild(wordDiv);
 				});
-				
-				// Add Drop Zones
-				let gaps = document.getElementById("incompleteSentence").textContent.match(/___/g) || [];
-				for (let i = 0; i < gaps.length; i++) {
-					let dropZone = document.createElement("div");
-					dropZone.classList.add("dropZone");
 
-					// Style
-					dropZone.style.border = "2px dashed red";
-					dropZone.style.minWidth = "60px";
-					dropZone.style.minHeight = "30px";
-					dropZone.style.display = "inline-block";
-					dropZone.style.margin = "5px";
-					dropZone.style.textAlign = "center";
-					dropZone.style.padding = "5px";
-					dropZone.style.backgroundColor = "#fff";
-
-					// Drag-and-drop events
+				// Add drag-and-drop functionality to newly created drop zones
+				document.querySelectorAll(".dropZone").forEach(dropZone => {
 					dropZone.addEventListener("dragover", (e) => e.preventDefault());
 					dropZone.addEventListener("drop", function (e) {
 						e.preventDefault();
 						dropZone.textContent = e.dataTransfer.getData("text/plain");
 					});
-
-					dropContainer.appendChild(dropZone);
-				}
+				});
 			}
 
 
@@ -257,6 +254,7 @@
 					quizSocket.send(JSON.stringify({
 						"type": "answerSelection",
 						"username": username,
+						"question_type": "MCQ",
 						"question": document.getElementById("question").textContent,
 						"selected_option": event.target.value
 					}));
@@ -271,6 +269,7 @@
 				quizSocket.send(JSON.stringify({
 					"type": "answerSelection",
 					"username": username,
+					"question_type": "DRAG_DROP",
 					"question": document.getElementById("question").textContent,
 					"selected_option": selectedWords,
 				}));
@@ -282,6 +281,7 @@
 				quizSocket.send(JSON.stringify({
 					"type": "answerSelection",
 					"username": username,
+					"question_type": "WRITTEN",
 					"question": document.getElementById("question").textContent,
 					"selected_option": writtenAnswer,
 				}));

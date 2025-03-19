@@ -322,6 +322,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
 
             if isinstance(question, MultipleChoiceQuestion):
+                print(f"MULTIPLE CHOICE QUESTION: {question}")
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
@@ -329,12 +330,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 )
                 await sync_to_async(response.update_correctness)()
             elif isinstance(question, WrittenQuestion):
+                print(f"WRITTEN QUESTION: {question}")
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
                     question=question,
                     defaults={"response": selected_option, "host": host_teacher_user},
                 )
             else:
+                print(f"DRAG DROP QUESTION: {question}")
                 response, created = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
                     user=username,
                     question=question,
