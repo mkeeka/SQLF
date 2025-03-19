@@ -34,6 +34,7 @@ class Quiz(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     hits = models.PositiveIntegerField(default=0)
+    is_private = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title
