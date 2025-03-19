@@ -86,10 +86,10 @@ class ChatConsumerTest(TransactionTestCase):
 
         response = await communicator.receive_json_from()
 
-        while response["type"] != "updatingCounts":
+        while response["type"] != "updateCounts":
             response = await communicator.receive_json_from()
 
-        self.assertEqual(response["type"], "updatingCounts")
+        self.assertEqual(response["type"], "updateCounts")
         await communicator.disconnect()
 
     async def test_ban_user(self):
