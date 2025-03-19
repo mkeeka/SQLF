@@ -287,8 +287,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Remove the user from the WebSocket group
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
-            await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage'})
-
+            await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage', 'banned_users': '', 'active_users': ''})
     
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
