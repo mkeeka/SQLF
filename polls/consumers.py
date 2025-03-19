@@ -291,7 +291,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User
-        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion
+        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
@@ -324,90 +324,87 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
 
 
-        elif message_type == "answerSelection":         
+        elif message_type == "answerSelection":     
             question_text = text_data_json["question"]
             selected_option = text_data_json["selected_option"]
-            # print(f"NEW_DATA_POINT_______________________{text_data_json}_______________________\n")
-            username = text_data_json["username"]
-            question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text) 
+            question_type = text_data_json["question_type"]
+            username = text_data_json["username"] 
             host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
-            # user, created = await sync_to_async(User.objects.get_or_create)(
-            #     username=username,
-            #     defaults={"email": f"{username}@example.com"}  
-            # )
-    
-
-            if isinstance(question, MultipleChoiceQuestion):
-                #print(f"MULTIPLE CHOICE QUESTION: {question}")
+            if question_type == "MCQ":
+                question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text)
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
                     defaults={"response": selected_option, "host": host_teacher_user},
                 )
                 await sync_to_async(response.update_correctness)()
-            elif isinstance(question, WrittenQuestion):
-                print(f"WRITTEN QUESTION: {question}")
+
+            elif question_type == "WRITTEN":
+                question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
                     question=question,
                     defaults={"response": selected_option, "host": host_teacher_user},
                 )
-            else:
-                print(f"DRAG DROP QUESTION: {question}")
+
+            elif question_type == "DRAG_DROP":
+                question = await sync_to_async(DragDropQuestion.objects.get)(text=question_text)
                 response, created = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
                     user=username,
                     question=question,
                     defaults={"response": selected_option, "host": host_teacher_user},
                 )
+                await sync_to_async(response.update_correctness)()
 
 
-            uniqueUsername = self.host_name + username
-            uniqueQuestion = self.host_name + question_text
+            if question_type == "MCQ":
+                uniqueUsername = self.host_name + username
+                uniqueQuestion = self.host_name + question_text
 
-            
-            # Initialize dictionaries if they do not exist
-            if uniqueQuestion not in ChatConsumer.student_answers:
-                ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
+                
+                # Initialize dictionaries if they do not exist
+                if uniqueQuestion not in ChatConsumer.student_answers:
+                    ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
 
-            if uniqueUsername not in ChatConsumer.student_selections:
-                ChatConsumer.student_selections[uniqueUsername] = {}
-                ChatConsumer.student_CSV_export[question_text] = {}
+                if uniqueUsername not in ChatConsumer.student_selections:
+                    ChatConsumer.student_selections[uniqueUsername] = {}
+                    ChatConsumer.student_CSV_export[question_text] = {}
 
-            #Get the students previous answer
-            previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
-            
+                #Get the students previous answer
+                previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
+                
 
-            # Decrement the previous selection count
-            if previous_answer is not None:
-                ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
-                    0,
-                    ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
-                )
-            
+                # Decrement the previous selection count
+                if previous_answer is not None:
+                    ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
+                        0,
+                        ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
+                    )
+                
 
-            # Increment new selection count
-            if selected_option in ChatConsumer.student_answers.get(uniqueQuestion, {}):
-                ChatConsumer.student_answers[uniqueQuestion][selected_option] += 1
+                # Increment new selection count
+                if selected_option in ChatConsumer.student_answers.get(uniqueQuestion, {}):
+                    ChatConsumer.student_answers[uniqueQuestion][selected_option] += 1
 
-            # Update student's latest answer
-            ChatConsumer.student_selections[uniqueUsername][uniqueQuestion] = selected_option
-            
+                # Update student's latest answer
+                ChatConsumer.student_selections[uniqueUsername][uniqueQuestion] = selected_option
+                
 
-            answerArray = [
-                ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
-                ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
-                ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
-                ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
-            ]
-            total_answers = sum(answerArray)
+                answerArray = [
+                    ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
+                    ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
+                    ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
+                    ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
+                ]
+                total_answers = sum(answerArray)
 
-            await self.channel_layer.group_send(self.group_name, {
-                'type': 'updateCounts',  
-                'question': question_text,
-                'answer_counts': total_answers,  # Total number of answers
-                'student_answers': answerArray  # Array with counts for each option
-            })
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'updateCounts',  
+                    'question': question_text,
+                    'answer_counts': total_answers,  # Total number of answers
+                    'student_answers': answerArray  # Array with counts for each option
+                })
             
         
         elif message_type == "nextQuestion" and self.user_type == 'teacher':

@@ -8,7 +8,7 @@ class QuestionResponse(models.Model):
     user = models.TextField(default="")
     response = models.TextField(default="")  
     is_correct = models.BooleanField(default=False)
-    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")  # Dynamic related_name
+    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")  
 
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):
@@ -21,6 +21,17 @@ class QuestionResponse(models.Model):
                 ]) if is_correct
             ]
             self.is_correct = int(self.response) in correct_answers
+
+        elif isinstance(self.question, DragDropQuestion):
+            correct_answer = self.question.correct_answer  
+            student_answer = self.response  
+            
+            correct_answer_list = correct_answer.lower().split()  
+            student_answer_list = eval(student_answer) if isinstance(student_answer, str) else student_answer
+            
+            # Compare both lists
+            self.is_correct = correct_answer_list == student_answer_list
+
         self.save()
 
 class QuestionMCQResponse(QuestionResponse):
