@@ -32,7 +32,7 @@
 			</div>
 
 			<!-- Display correct answers -->
-			<p id="correctAnswerDisplay" style="display: none; font-weight: bold; color: green;"></p>
+			<p id="correctAnswerDisplay" style="display: none; color: green;"></p>
 
 			<!-- Display username -->
 			<div id="quiz-code-card" class="quiz-code-card">
@@ -130,7 +130,7 @@
 								//show answer
 								if (document.getElementById("mcqContainer").style.display === "block" ){
 									// Standard MCQ display
-									correctAnswerDisplay.innerHTML = `\\( ${correctAnswer} \\)`;
+									correctAnswerDisplay.innerHTML = `<span style="color: #ffedd8 !important; font-size: 32px !important;">Correct Answer:</span><br><span style="display: block; padding-left: 30px; font-size: 32px !important;">\\( ${correctAnswer} \\)</span>`;
 									correctAnswerDisplay.classList.add("latex");
 									if (window.MathJax) {
 										console.log("MathJax:", window.MathJax);

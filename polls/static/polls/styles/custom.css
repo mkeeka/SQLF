@@ -1164,9 +1164,8 @@ input{
 }
 
 #correctAnswerDisplay{
-    color: #ffedd8 !important;
+    color: #59ff00 !important;
     font: 32px !important;
-    font-weight: bold;
 }
 
 #guestStatus{
@@ -1174,5 +1173,7 @@ input{
 }
 
 #correctAnswerText{
-    color: #000000 !important;
+    color: #59ff00 !important;
+    font-size: 32px !important;
+    font-weight: bold;
 }
