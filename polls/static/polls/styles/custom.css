@@ -1172,3 +1172,7 @@ input{
 #guestStatus{
     max-width: 200px !important;
 }
+
+#correctAnswerText{
+    color: #000000 !important;
+}
