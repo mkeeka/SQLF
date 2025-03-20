@@ -1166,6 +1166,7 @@ input{
 
 #guestStatus{
     max-width: 200px !important;
+
 }
 
 #correctAnswerText{
@@ -1234,3 +1235,24 @@ input{
     border-radius: 5px !important;
 }
 
+.button-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 10px;
+}
+
+.button-displayContain {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%; /* 90 or 100???*/
+    margin: 0 auto; 
+}
+
+
+.button-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}

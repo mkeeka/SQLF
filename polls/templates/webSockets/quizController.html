@@ -16,15 +16,18 @@
     <div class="quiz-controller-div">
         <h1 class="roomTitle">Quiz Controller</h1>
 
-		<!-- Toggle guest access -->
-		<button id="toggleGuests">Toggle Guest Access</button>
-		<p id="guestStatus">Guest Access: Enabled</p>
+		
         
         <!-- clear messages code -->
         <!-- <button id="clearQuestions" type="button">Clear All Questions</button>
         <button id="clearResponses" type="button">Clear All Responses</button> -->
-		<a href="{% url 'export_quiz_csv' quiz.id %}" class="btn btn-primary">Download Results for {{ request.user.username }}</a>
 
+        <div class="button-displayContain">
+            <button id="RefreshBtn" style="margin-bottom: 5px;">Refresh Window</button>
+        
+            <button href="{% url 'export_quiz_csv' quiz.id %}" style="margin-bottom: 5px;">Download Results</button>
+        </div>
+        
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
 		<label>
@@ -66,7 +69,13 @@
                 <p id="writtenQuestionText"></p>  
                 <h3>Correct Answer:</h3>
                 <p id="writtenAnswerText"></p>  
+
+                <!-- Students responses for written question types -->
+                <h4>Students written responses</h4>
+                <textarea id="studentWrittenResponse" cols="100" rows="10" readonly></textarea>
             </div>
+
+
 
             <div class="button-contain">
                 <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
@@ -76,39 +85,42 @@
             </div>
         </div>
 
-
+        <div class="button-displayContain">
+            <!-- Toggle guest access on the left -->
+            <div class="button-wrapper left">
+                <button id="toggleGuests">Toggle Guest Access</button>
+                <p id="guestStatus">Guest Access: Enabled</p>
+            </div>
         
+            <!-- Show correct answer on the right -->
+            <div class="button-wrapper right">
+                <button id="showAnswerBtn">Show Correct Answer</button>
+                <p id="showAnswerStatus">Showing Answer: Off</p>
+            </div>
+        </div>
         
-        <button id="RefreshBtn">Refresh Window</button>
+        <div class="controller-box">
+            <!-- Display active students -->
+            <h4>Active Students</h4>
+            <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 
-        <!-- Button for teacher to reveal the correct answer -->
-        <button id="showAnswerBtn">Show Correct Answer</button>
-        <p id="showAnswerStatus">Showing Answer: Off</p>
+            <!-- Banning students -->
+            <h4>Banned students</h4>
+            <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
+
+            <br>
+            <br>
+
+            <select name="Ban a user" id="to_ban"></select>
+            <button id="banUsrBtn">Ban User</button>
+
+            <br>
+            <br>
+
+            <select name="Unban a user" id="to_unban"></select>
+            <button id="unbanUsrBtn">Unban User</button>
+        </div>
         
-        <!-- Display active students -->
-        <h4>Active Students</h4>
-        <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
-
-        <!-- Students responses for written question types -->
-        <h4>Students written responses</h4>
-        <textarea id="studentWrittenResponse" cols="100" rows="10" readonly></textarea>
-
-        <!-- Banning students -->
-        <h4>Banned students</h4>
-        <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
-
-        <br>
-        <br>
-
-        <select name="Ban a user" id="to_ban"></select>
-        <button id="banUsrBtn">Ban User</button>
-
-        <br>
-        <br>
-
-        <select name="Unban a user" id="to_unban"></select>
-        <button id="unbanUsrBtn">Unban User</button>
-    </div>
 
     <!-- Hidden variables for server-side template values -->
     <input type="hidden" id="hostNameValue" value="">
