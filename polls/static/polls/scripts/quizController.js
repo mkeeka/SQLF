@@ -9,6 +9,7 @@ var quizSocket = null;
 const userType = "teacher";
 let allowGuests = true;
 var tempData = null;
+var currentQuiz = null;
 
 function createWebSocket() {
     // Determine WebSocket URL based on environment
@@ -36,6 +37,7 @@ function createWebSocket() {
         const questionElement = document.getElementById('question');
         
         if (data.type === "qANDa") {
+            currentQuiz = data;
             // data.qData contains the question text.
             // data.aData is the structured question object.
             questionElement.innerHTML = data.qData;
@@ -100,7 +102,6 @@ function createWebSocket() {
                         console.log("MathJax re-rendered successfully.");
                     }).catch((err) => console.error("MathJax error:", err));
                 }
-
             }
             // DRAG-AND-DROP QUESTION TYPE (for teacher view)
             else if (qData.question_type === "DRAG_DROP") {
@@ -165,8 +166,10 @@ function createWebSocket() {
             document.getElementById('totalAnswers').textContent = `Total Answers: ${counts}`;
         }
         else if (data.type === "studentUpdate") {
+            console.log("student added");
             const studentLog = document.querySelector('#studentLog');
             studentLog.value = data.map.join('\n');
+            sendQuizInformation();
 
             const activeUsers = data.active_users;
             const bannedUsers = data.banned_users;
@@ -236,6 +239,16 @@ function createWebSocket() {
 // Initialize WebSocket connection
 createWebSocket();
 
+function sendQuizInformation(){
+    console.log("reloaded");
+    if (quizSocket.readyState === WebSocket.OPEN) {
+        quizSocket.send(JSON.stringify({
+            "type": "reloadStudentQuiz",
+            "quiz": currentQuiz,
+        }));
+    }
+}
+
 
 // Event Listeners
 document.querySelector('#NextQuestion').onclick = function () {
@@ -289,10 +302,11 @@ document.getElementById("showAnswerBtn").addEventListener("click", function () {
 
     if (showAnswerStatus.textContent === "Showing Answer: Off") {
         showAnswerStatus.textContent = "Showing Answer: On";
-        
+        tempWindow.postMessage("On", "*");
     } 
     else {
         showAnswerStatus.textContent = "Showing Answer: Off";
+        tempWindow.postMessage("Off", "*");
     }
     
     quizSocket.send(JSON.stringify({

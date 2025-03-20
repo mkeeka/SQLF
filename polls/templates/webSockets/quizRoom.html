@@ -63,10 +63,15 @@
 					};
 
 					quizSocket.onmessage = function (e) {
-						const data = JSON.parse(e.data);
+						var data = JSON.parse(e.data);
 						const questionElement = document.getElementById('question');
-						const qData = data.aData;
+						
 						//console.log(data);
+						if(data.type === "reloadStudent"){
+							console.log("loading");
+							data = data.quiz;
+						}
+						const qData = data.aData;
 
 						if (data.type === "qANDa") {
 							if (data.is_latex){
@@ -215,22 +220,31 @@
 					
 					radioDiv.innerHTML = "";
 					options.forEach((option, index) => {
-						console.log(data.aData.latex_answers[index])
-						console.log(data.aData.latex_answers[index])
-						option = `\\( ${option} \\)`;
-						radioDiv.innerHTML += `
-							<p id="latex-option-${index}">
-								<input type="radio" name="options" value="${index+1}">
-								${option} <span id="count${index+1}">(0)</span>
-							</p>
-						`;
-						const tmp = document.getElementById(`latex-option-${index}`);
-						if (window.MathJax) {
-							console.log("MathJax:", window.MathJax);
+						if(qData.latex_answers[index]){
+							console.log(data.aData.latex_answers[index])
+							console.log(data.aData.latex_answers[index])
+							option = `\\( ${option} \\)`;
+							radioDiv.innerHTML += `
+								<p id="latex-option-${index}">
+									<input type="radio" name="options" value="${index+1}">
+									${option}
+								</p>
+							`;
+							const tmp = document.getElementById(`latex-option-${index}`);
+							if (window.MathJax) {
+								console.log("MathJax:", window.MathJax);
 
-							MathJax.typesetPromise([tmp]).then(() => {
-								console.log("MathJax re-rendered successfully.");
-							}).catch((err) => console.error("MathJax error:", err));
+								MathJax.typesetPromise([tmp]).then(() => {
+									console.log("MathJax re-rendered successfully.");
+								}).catch((err) => console.error("MathJax error:", err));
+							}
+						}else{
+							radioDiv.innerHTML += `
+								<p id="option-${index}">
+									<input type="radio" name="options" value="${index+1}">
+									${option}
+								</p>
+							`;
 						}
 					});
 				}
