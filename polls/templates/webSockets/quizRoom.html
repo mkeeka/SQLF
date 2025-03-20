@@ -5,14 +5,13 @@
 		<h1 id="roomTitle">Quiz Room</h1>
 
 		<!-- Question -->
-		<!-- <h3>Question</h3> -->
 		<div class="controller-box">
 			<h2 style="font-size: 40px;" id="question"></h2>
 			<br>
 
 			<!-- Container for MCQ options -->
 			<div id="mcqContainer" style="display: none;">
-				<h2>Options: </h2>
+				<h2>Answers</h2>
 				<div id="radioAnswers"></div>
 			</div>
 
@@ -33,10 +32,11 @@
 			</div>
 
 			<!-- Display correct answers -->
-			<p id="correctAnswerDisplay" style="color: #59ff00 !important; font-size: 28px !important;"></p>
+			<p id="correctAnswerDisplay" style="display: none; font-weight: bold; color: green;"></p>
 
+			<!-- Display username -->
 			<div id="quiz-code-card" class="quiz-code-card">
-				Username: <span id="quiz-code"></span>
+				Username: <span id="username"></span>
 			</div>
 
 			<script>
@@ -109,7 +109,6 @@
 								document.getElementById("submitDragDropAnswer").style.display = "block";
 								renderDragAndDrop(qData);
 							}
-
 							// WRITTEN ANSWER
 							else if (qData.question_type === "WRITTEN") {
 								document.getElementById("mcqContainer").style.display = "none";
@@ -117,11 +116,9 @@
 								document.getElementById("writtenContainer").style.display = "block";
 								document.getElementById("writtenAnswer").value = "";
 							}
-
 						}	
-						
 
-						// Show Correct Answer for Drag-and-Drop
+						// Show Correct Answer
 						else if (data.type === "showCorrectAnswer") { 
 							const correctAnswer = data.correctAnswer;
 							const showAnswer = data.showAnswer;
@@ -187,9 +184,15 @@
 							window.location.href = data.url;
 						}
 
+						else if (data.type === 'redirectSingle') {
+							if (data.username === username) {
+								window.location.href = data.url;
+							}
+						}
+					
 						//TODO: Fix this not displaying
 						else if (data.type === 'username') {
-							usernameElement = document.getElementById('quiz-code');
+							usernameElement = document.getElementById('username');
 							username = data.username;
 							const roomTitleElement = document.getElementById('roomTitle');
 							if (username) {
@@ -315,6 +318,7 @@
 					});
 				}
 
+
 				// Submit radio answers
 				document.getElementById("radioAnswers").addEventListener("change", function(event) {
 					if (event.target.type === "radio") {
@@ -328,7 +332,7 @@
 						}));
 					}
 				});
-
+					
 				// Submit Drag-and-Drop Answer
 				document.getElementById("submitDragDropAnswer").addEventListener("click", function () {
 					let dropZones = document.querySelectorAll(".dropZone");
@@ -337,12 +341,15 @@
 					quizSocket.send(JSON.stringify({
 						"type": "answerSelection",
 						"username": username,
+						"question_type": "DRAG_DROP",
+						"question": document.getElementById("question").textContent,
 						"selected_option": selectedWords,
 					}));
 				});
 
 				//submit written answer
 				document.getElementById("submitWrittenAnswer").addEventListener("click", function () {
+					console.log(document.getElementById("question").textContent);
 					let writtenAnswer = document.getElementById("writtenAnswer").value;
 					quizSocket.send(JSON.stringify({
 						"type": "answerSelection",
@@ -356,4 +363,3 @@
 		</div>
 	</div>
 {% endblock %}
-

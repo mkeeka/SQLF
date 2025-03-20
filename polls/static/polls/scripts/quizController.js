@@ -149,8 +149,21 @@ function createWebSocket() {
             }
             
         }
+
+        else if (data.type === "updateWrittenAnswers") {
+            let responseText = "";
+        
+            for (let i = 0; i < data.responses.length; i++) {
+                let res = data.responses[i];
+                responseText += `Student: ${res.user}\nAnswer: ${res.response}\n\n`;
+            }
+        
+            document.getElementById("studentWrittenResponse").value = responseText;
+        }
+        
+
         //UPDATING THE COUNTS FOR MCQ
-        else if (data.type === "updatingCounts") {
+        else if (data.type === "updateCounts") {
             // Update the counts next to each answer
             counts = data.answer_counts;
             student_answers = data.student_answers;
