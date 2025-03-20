@@ -153,7 +153,14 @@
 									for (let index = 0; index < correctWords.length; index++) {
 										if (dropZones[index]) {
 											dropZones[index].textContent = correctWords[index];
-											dropZones[index].style.backgroundColor = "lightblue"; 
+											dropZones[index].style.backgroundColor = "#59ff00"; 
+											dropZones[index].style.color = "#774936";
+											dropZones[index].style.paddingTop = "5px";  
+											dropZones[index].style.paddingBottom = "10px";  
+											dropZones[index].style.paddingLeft = "10px";  
+											dropZones[index].style.paddingRight = "10px";  
+											dropZones[index].style.border = "none"; 
+											dropZones[index].style.border = "2px solid #774936";
 										}
 									}
 								} 
@@ -261,13 +268,17 @@
 
 					// The following chunk replaces every "___" in the sentence with a drop zone
 					let dropIndex = 0;
+					// let modifiedSentence = sentence.replace(/___/g, function() {
+					// 	return `<span class="dropZone" id="dropZone-${dropIndex++}" 
+					// 			style="border: 2px dashed red; min-width: 60px; min-height: 30px;
+					// 					display: inline-block; color: #774936 !important; margin: 5px; text-align: center;
+					// 					padding: 5px; background-color: #ffedd8 !important;">
+					// 			</span>`;
+					// });
 					let modifiedSentence = sentence.replace(/___/g, function() {
-						return `<span class="dropZone" id="dropZone-${dropIndex++}" 
-								style="border: 2px dashed red; min-width: 60px; min-height: 30px;
-										display: inline-block; margin: 5px; text-align: center;
-										padding: 5px; background-color: #fff;">
-								</span>`;
+						return `<span class="dropZone" id="dropZone-${dropIndex++}"></span>`;
 					});
+
 
 					// make the container display the modified sentence	
 					sentenceContainer.innerHTML = modifiedSentence;
@@ -293,12 +304,12 @@
 						wordDiv.setAttribute("draggable", "true");
 
 						// Style
-						wordDiv.style.border = "2px solid black";
-						wordDiv.style.padding = "10px";
-						wordDiv.style.display = "inline-block";
-						wordDiv.style.margin = "5px";
-						wordDiv.style.backgroundColor = "#f0f0f0";
-						wordDiv.style.cursor = "grab";
+						// wordDiv.style.border = "2px solid black";
+						// wordDiv.style.padding = "10px";
+						// wordDiv.style.display = "inline-block";
+						// wordDiv.style.margin = "5px";
+						// wordDiv.style.backgroundColor = "#f0f0f0";
+						// wordDiv.style.cursor = "grab";
 
 						// Drag event
 						wordDiv.addEventListener("dragstart", function (e) {

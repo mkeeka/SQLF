@@ -1173,3 +1173,103 @@ input{
     font-size: 32px !important;
     /* font-weight: bold; */
 }
+
+#options{
+    font-size: 30px !important;
+    padding-left: 20px !important;
+    color: #ffedd8 !important; 
+}
+
+#incompleteSentence{
+    font-size: 30px !important;
+    padding-left: 20px !important;
+    color: #ffedd8 !important; 
+}
+
+/* .dropZone {
+    border: 2px dashed rgb(0, 254, 229);
+    min-width: 60px;
+    min-height: 30px;
+    display: inline-block;
+    color: #774936 !important;
+    margin: 5px;
+    text-align: center;
+    padding: 5px;
+    background-color: #ffedd8 !important;
+} */
+
+/* styles.css */
+/* .draggable {
+    border: 2px solid black;
+    padding: 10px;
+    display: inline-block;
+    margin: 5px;
+    background-color: #ffedd8 !important;
+    cursor: grab;
+    color: #774936 !important;
+  } */
+  
+
+  #draggableWordsContainer .draggable {
+    color: #774936 !important;
+    border: 2px solid black;
+    padding: 10px !important;
+    display: inline-block;
+    margin: 5px;
+    background-color: #ffedd8 !important;
+    cursor: grab;
+    border-radius: 10px !important;
+    border: 2px solid #774936;
+}
+
+#incompleteSentence {
+    display: inline-block; /* Ensures it behaves like text */
+    vertical-align: middle; /* Aligns it with the drop zones */
+    line-height: 2em; /* Adjust to match the height of drop zones */
+}
+  
+.dropZone {
+    display: inline-block; /* Ensures it behaves like an inline element */
+    vertical-align: middle; /* Aligns with the sentence */
+    width: 100px; /* Adjust width as needed */
+    height: 60px; /* Adjust height as needed */
+    border: 2px dashed red;
+    margin: 0 5px; /* Add space between drop zones */
+    text-align: center;
+    line-height: 40px; /* Centers the text vertically within the drop zone */
+    background-color: #ffedd8;
+    color: #774936 !important;
+    padding-top: 5px !important;
+}
+  
+
+/* .dropZone {
+    border: 2px dashed red;
+    min-width: 60px;
+    min-height: 50px;
+    display: inline-block;
+    color: #774936 !important;
+    margin: 5px;
+    text-align: center;
+    padding: 5px;
+    background-color: #ffedd8 !important;
+} */
+  
+
+.correct-answer {
+    padding: 10px !important;
+    background-color: #59ff00 !important;
+    color: black !important;
+    border: none !important;
+    border-radius: 5px !important;
+}
+
+/* More specific selector */
+#correctAnswerDisplay.correct-answer {
+    padding: 10px !important;
+    background-color: #59ff00 !important;
+    color: black !important;
+    border: none !important;
+    border-radius: 5px !important;
+}
+
