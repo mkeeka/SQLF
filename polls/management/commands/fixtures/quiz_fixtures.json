@@ -1,5 +1,17 @@
 [
     {
+        "title": "Demonstration Quiz",
+        "description": "Quiz meant to display full scale of features available.",
+        "subject": "OTHER",
+        "questions": [
+            {"question_type": "MCQ", "text": "What is the capital of France?", "options": ["Berlin", "Madrid", "Paris", "Rome"], "is_correct_option_3": true},
+            {"question_type": "MCQ", "text": "Which of the following are programming languages?", "options": ["Python", "JavaScript", "HTML", "CSS"], "is_correct_option_1": true, "is_correct_option_2": true, "is_correct_option_3": true},
+            {"question_type": "MCQ", "text": "What is the solution to the following equation: \\( x^2 - 5x + 6 = 0 \\)?", "options": ["x = 1, 6", "x = -1, -6", "x = 2, 3", "x = -2, -3"], "is_correct_option_3": true},
+            { "question_type": "DRAG_DROP", "text": "The ___ is a type of ___.", "correct_answer": "dog mammal", "draggable_words": ["dog", "cat", "mammal", "bird"]},
+            { "question_type": "WRITTEN", "text": "Any questions to discuss?"}
+        ]
+    },
+    {
         "title": "Introduction to Python",
         "description": "A beginner-friendly quiz on Python basics.",
 		"subject": "COMPUTER_SCIENCE",
