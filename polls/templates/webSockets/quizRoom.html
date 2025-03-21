@@ -241,14 +241,14 @@
 									${option}
 								</p>
 							`;
-							const tmp = document.getElementById(`latex-option-${index}`);
-							if (window.MathJax) {
-								console.log("MathJax:", window.MathJax);
-
-								MathJax.typesetPromise([tmp]).then(() => {
-									console.log("MathJax re-rendered successfully.");
-								}).catch((err) => console.error("MathJax error:", err));
-							}
+							// const tmp = document.getElementById(`latex-option-${index}`);
+							// if (window.MathJax) {
+							// 	console.log("MathJax:", window.MathJax);
+							//
+							// 	MathJax.typesetPromise([tmp]).then(() => {
+							// 		console.log("MathJax re-rendered successfully.");
+							// 	}).catch((err) => console.error("MathJax error:", err));
+							// }
 						}else{
 							radioDiv.innerHTML += `
 								<p id="option-${index}">
