@@ -566,3 +566,72 @@ class DeleteQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
         messages.success(request, "Question deleted successfully!")
         return redirect('quizDetails', quiz_id=self.quiz.id)
 
+
+class CopyQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
+        
+        if self.quiz.created_by == request.user:
+            messages.error(request, "You cannot copy a quiz made by you!")
+            return redirect('quizDetails', quiz_id=self.quiz.id)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, quiz_id):
+        quiz = self.quiz
+        # Create a copy of the quiz with the new title format and set the creator to the current user
+        quiz_copy = Quiz(
+            title=f"Copy of: {quiz.title}",
+            description=quiz.description,
+            subject=quiz.subject,
+            created_by=request.user,
+            is_private=True
+        )
+        quiz_copy.save()
+        
+        # Copy all multiple choice questions
+        mcq_questions = MultipleChoiceQuestion.objects.filter(quiz=quiz)
+        for question in mcq_questions:
+            MultipleChoiceQuestion.objects.create(
+                quiz=quiz_copy,
+                text=question.text,
+                question_type=question.question_type,
+                is_latex=question.is_latex,
+                option_1=question.option_1,
+                option_2=question.option_2,
+                option_3=question.option_3,
+                option_4=question.option_4,
+                is_latex_option_1=question.is_latex_option_1,
+                is_latex_option_2=question.is_latex_option_2,
+                is_latex_option_3=question.is_latex_option_3,
+                is_latex_option_4=question.is_latex_option_4,
+                is_correct_option_1=question.is_correct_option_1,
+                is_correct_option_2=question.is_correct_option_2,
+                is_correct_option_3=question.is_correct_option_3,
+                is_correct_option_4=question.is_correct_option_4
+            )
+        
+        # Copy all drag and drop questions
+        drag_drop_questions = DragDropQuestion.objects.filter(quiz=quiz)
+        for question in drag_drop_questions:
+            DragDropQuestion.objects.create(
+                quiz=quiz_copy,
+                text=question.text,
+                question_type=question.question_type,
+                is_latex=question.is_latex,
+                correct_answer=question.correct_answer,
+                draggable_words=question.draggable_words
+            )
+        
+        # Copy all written questions
+        written_questions = WrittenQuestion.objects.filter(quiz=quiz)
+        for question in written_questions:
+            WrittenQuestion.objects.create(
+                quiz=quiz_copy,
+                text=question.text,
+                question_type=question.question_type,
+                is_latex=question.is_latex,
+                answer=question.answer
+            )
+        
+        messages.success(request, "Quiz copied successfully!")
+        return redirect('quizDetails', quiz_id=quiz_copy.id)
