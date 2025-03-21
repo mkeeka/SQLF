@@ -288,16 +288,16 @@
 						let wordDiv = document.createElement("div");
 						wordDiv.setAttribute("id", "options");
 					
-						wordDiv.textContent = `\\( ${word} \\)`;
+						// wordDiv.textContent = `\\( ${word} \\)`;
 
-						const tmp = wordDiv;
-						if (window.MathJax) {
-							console.log("MathJax:", window.MathJax);
-
-							MathJax.typesetPromise([tmp]).then(() => {
-								console.log("MathJax re-rendered successfully.");
-							}).catch((err) => console.error("MathJax error:", err));
-						}
+						// const tmp = wordDiv;
+						// if (window.MathJax) {
+						// 	console.log("MathJax:", window.MathJax);
+						//
+						// 	MathJax.typesetPromise([tmp]).then(() => {
+						// 		console.log("MathJax re-rendered successfully.");
+						// 	}).catch((err) => console.error("MathJax error:", err));
+						// }
 					
 						wordDiv.textContent = word;
 						wordDiv.classList.add("draggable");

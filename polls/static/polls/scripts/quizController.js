@@ -94,16 +94,21 @@ function createWebSocket() {
 				var correctAnswer = [];
 
 				for (let i = 0; i < data.correctAnswer.length; i++) {
+					let index = data.correctAnswer[i] - 1;
 					let element;
 					
-					if (data.aData.latex_answers[i]) {
-						element = `\\( ${qData.options[i]} \\)`;
+					if (data.aData.latex_answers[index]) {
+						element = `\\( ${qData.options[index]} \\)`;
 					} else {
-						element = qData.options[i];
+						element = qData.options[index];
 					}
 
 					correctAnswer.push(element);
 				}
+				
+				console.log(correctAnswer);
+
+				console.log("hit");
 
                 var answerText = correctAnswer.join(", ");
                 var answerID = document.getElementById('showCorrectAnswer');
