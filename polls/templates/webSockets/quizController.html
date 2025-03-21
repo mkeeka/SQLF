@@ -3,7 +3,6 @@
 {% block content %}
 <head>
     <title>Quiz Controller</title>
-    <!-- Add any CSS links here -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-mml-chtml.js"></script>
     
     <script>
@@ -42,39 +41,35 @@
 
         <!-- Question display -->
         <div class="controller-box">
-            <h2 style="font-size: 40px;" id="question"></h2>
-            <br>
+            <h2 id="question"></h2>
+            <span class="small-space"></span>
             
             <!-- MCQ Container -->
             <div id="mcqContainer">
-                <h2>Answers</h2>
+                <h2>Answers:</h2>
                 <div class="radioAnswers" id="radioAnswers"></div>
-                <h3 style="font-size: 32px;">Correct Answer:</h3>
-                <p style="color: #59ff00 !important; font-size: 28px !important; padding-left: 20px !important;" id="showCorrectAnswer"></p>
+                <h2>Correct Answer:</h2>
+                <p id="showCorrectAnswer"></p>
                 <h2 id="totalAnswers">Total Responses: 0</h2>
             </div>
             
             <!-- Drag-and-Drop Container (Teacher View) -->
             <div id="dragDropContainer">
-                <h2 style="font-size: 26px;">Complete the Sentence</h2>
-                <p id="incompleteSentence"></p>
-                <p id="options" >Options for drag and drop</p>
-                <h3>Correct Answer:</h3>
-                <p style="color: #59ff00 !important; font-size: 28px !important; padding-left: 20px !important;" id="correctAnswerText"></p>  
+                <h2>Options:</h2>
+                <p id="options"></p>
+                <h2>Correct Answer:</h2>
+                <p id="correctAnswerText"></p>  
             </div>
 
             <!-- Written Question Container -->
             <div id="writtenContainer">
-                <h2>Written Question</h2>
-                <p id="writtenQuestionText"></p>  
-                <h3>Correct Answer:</h3>
+                <h2>Model Answer:</h2>
                 <p id="writtenAnswerText"></p>  
 
                 <!-- Students responses for written question types -->
                 <h4>Students written responses</h4>
                 <textarea id="studentWrittenResponse" cols="100" rows="10" readonly></textarea>
             </div>
-
 
 
             <div class="button-contain">

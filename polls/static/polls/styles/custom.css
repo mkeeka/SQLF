@@ -1256,3 +1256,18 @@ input{
     flex-direction: column;
     align-items: center;
 }
+
+#question {
+	font-size: 40px;
+}
+
+#correctAnswerText, #showCorrectAnswer {
+	color: #59ff00 !important;
+	font-size: 28px !important;
+	padding-left: 20px !important;
+}
+
+.small-space {
+    display: block;
+    margin-bottom: 10px;
+}

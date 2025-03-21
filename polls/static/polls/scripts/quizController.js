@@ -90,18 +90,32 @@ function createWebSocket() {
                     `;
                     }
                 });
-                var answerText = data.correctAnswer.map(element => qData.options[element - 1]).join(", ");
 
+				var correctAnswer = [];
+
+				for (let i = 0; i < data.correctAnswer.length; i++) {
+					let element;
+					
+					if (data.aData.latex_answers[i]) {
+						element = `\\( ${qData.options[i]} \\)`;
+					} else {
+						element = qData.options[i];
+					}
+
+					correctAnswer.push(element);
+				}
+
+                var answerText = correctAnswer.join(", ");
                 var answerID = document.getElementById('showCorrectAnswer');
-                answerID.innerHTML = `\\( ${answerText} \\)`;
-                answerID.classList.add("latex");
-                if (window.MathJax) {
-                    console.log("MathJax:", window.MathJax);
+					answerID.innerHTML = answerText;
+                	answerID.classList.add("latex");
+                	if (window.MathJax) {
+						console.log("MathJax:", window.MathJax);
 
-                    MathJax.typesetPromise([answerID]).then(() => {
-                        console.log("MathJax re-rendered successfully.");
-                    }).catch((err) => console.error("MathJax error:", err));
-                }
+						MathJax.typesetPromise([answerID]).then(() => {
+							console.log("MathJax re-rendered successfully.");
+						}).catch((err) => console.error("MathJax error:", err));
+					}
             }
             // DRAG-AND-DROP QUESTION TYPE (for teacher view)
             else if (qData.question_type === "DRAG_DROP") {
@@ -109,9 +123,8 @@ function createWebSocket() {
                 document.getElementById("dragDropContainer").style.display = "block";
                 document.getElementById("writtenContainer").style.display = "none";
                 
-                document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
                 const tmp = document.getElementById("options");
-                tmp.innerHTML = "Options: " + qData.draggable_words.map(word => {
+                tmp.innerHTML = qData.draggable_words.map(word => {
                     if (/^\$\$.*\$\$$/.test(word)) {
                         return `<span class="latex">${word}</span>`;
                     } else {
