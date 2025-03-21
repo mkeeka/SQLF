@@ -21,7 +21,7 @@
 				<p id="incompleteSentence"></p>
 				<div id="draggableWordsContainer"></div>
 				<div id="dropZonesContainer"></div>
-				<button id="submitDragDropAnswer" style="margin-top: 10px; display: none;">Submit Answer</button>
+				<a id="submitDragDropAnswer" style="margin-top: 10px; display: none;"></a>
 			</div>
 
 			<!-- Container for written answers -->
@@ -32,7 +32,7 @@
 			</div>
 
 			<!-- Display correct answers -->
-			<p id="correctAnswerDisplay" style="display: none; font-weight: bold; color: green;"></p>
+			<p id="correctAnswerDisplay" style="display: none; color: green;"></p>
 
 			<!-- Display username -->
 			<div id="quiz-code-card" class="quiz-code-card">
@@ -42,6 +42,7 @@
 			<script>
 				const hostName = "{{ hostName }}";
 				const environment = "{{ environment }}";
+				var data = {};
 				let quizSocket = null;
 				const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 				const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
@@ -63,19 +64,42 @@
 					};
 
 					quizSocket.onmessage = function (e) {
-						const data = JSON.parse(e.data);
-						console.log(data);
+						data = JSON.parse(e.data);
+						const questionElement = document.getElementById('question');
+						
+						//console.log(data);
+						if(data.type === "reloadStudent"){
+							console.log("loading");
+							data = data.quiz;
+						}
+						const qData = data.aData;
 
 						if (data.type === "qANDa") {
-							document.getElementById('question').textContent = data.qData;
-							const qData = data.aData;
+							if (data.is_latex){
+								console.log("Latex");
+							}
+							questionElement.textContent = data.qData;
+							if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+								if (/^\$\$.*\$\$$/.test(data.qData)){
+									data.qData = data.qData.slice(2, -2);
+								}
+								questionElement.innerHTML = `\\( ${data.qData} \\)`;
+								questionElement.classList.add("latex");
+								if (window.MathJax) {
+									console.log("MathJax:", window.MathJax);
+
+									MathJax.typesetPromise([questionElement]).then(() => {
+										console.log("MathJax re-rendered successfully.");
+									}).catch((err) => console.error("MathJax error:", err));
+								}
+							}
 
 							// MCQ Handling
 							if (qData.question_type === "MCQ") {
 								document.getElementById("mcqContainer").style.display = "block";
 								document.getElementById("dragDropContainer").style.display = "none";
 								document.getElementById("writtenContainer").style.display = "none";
-								renderMCQOptions(qData.options);
+								renderMCQOptions(qData.options, qData, data);
 							} 
 							// DRAG AND DROP Handling
 							else if (qData.question_type === "DRAG_DROP") {
@@ -101,12 +125,22 @@
 							const showAnswer = data.showAnswer;
 
 							let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");
+							
 
 							if (showAnswer) {
 								//show answer
 								if (document.getElementById("mcqContainer").style.display === "block" ){
 									// Standard MCQ display
-									correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
+									correctAnswerDisplay.innerHTML = `<span style="color: #ffedd8 !important; font-size: 32px !important;">Correct Answer:</span><br><span style="display: block; padding-left: 30px; font-size: 30px !important;">\\( ${correctAnswer} \\)</span>`;
+									correctAnswerDisplay.classList.add("latex");
+									if (window.MathJax) {
+										console.log("MathJax:", window.MathJax);
+
+										MathJax.typesetPromise([correctAnswerDisplay]).then(() => {
+											console.log("MathJax re-rendered successfully.");
+										}).catch((err) => console.error("MathJax error:", err));
+									}
+									//correctAnswerDisplay.textContent = "Correct Answer is: " + correctAnswer;
 									correctAnswerDisplay.style.display = "block";
 								}
 								else if (document.getElementById("dragDropContainer").style.display === "block") {
@@ -120,7 +154,14 @@
 									for (let index = 0; index < correctWords.length; index++) {
 										if (dropZones[index]) {
 											dropZones[index].textContent = correctWords[index];
-											dropZones[index].style.backgroundColor = "lightblue"; 
+											dropZones[index].style.backgroundColor = "#59ff00"; 
+											dropZones[index].style.color = "#774936";
+											dropZones[index].style.paddingTop = "5px";  
+											dropZones[index].style.paddingBottom = "10px";  
+											dropZones[index].style.paddingLeft = "10px";  
+											dropZones[index].style.paddingRight = "10px";  
+											dropZones[index].style.border = "none"; 
+											dropZones[index].style.border = "2px solid #774936";
 										}
 									}
 								} 
@@ -185,16 +226,37 @@
 				}
 
 				// Render MCQ options
-				function renderMCQOptions(options) {
+				function renderMCQOptions(options, qData, data) {
 					let radioDiv = document.getElementById('radioAnswers');
+					
 					radioDiv.innerHTML = "";
 					options.forEach((option, index) => {
-						radioDiv.innerHTML += `
-							<p>
-								<input type="radio" name="options" value="${index+1}"> ${option} 
-								<span id="count${index+1}"></span>
-							</p>
-						`;
+						if(qData.latex_answers[index]){
+							console.log(data.aData.latex_answers[index])
+							console.log(data.aData.latex_answers[index])
+							option = `\\( ${option} \\)`;
+							radioDiv.innerHTML += `
+								<p id="latex-option-${index}">
+									<input type="radio" name="options" value="${index+1}">
+									${option}
+								</p>
+							`;
+							// const tmp = document.getElementById(`latex-option-${index}`);
+							// if (window.MathJax) {
+							// 	console.log("MathJax:", window.MathJax);
+							//
+							// 	MathJax.typesetPromise([tmp]).then(() => {
+							// 		console.log("MathJax re-rendered successfully.");
+							// 	}).catch((err) => console.error("MathJax error:", err));
+							// }
+						}else{
+							radioDiv.innerHTML += `
+								<p id="option-${index}">
+									<input type="radio" name="options" value="${index+1}">
+									${option}
+								</p>
+							`;
+						}
 					});
 				}
 
@@ -207,13 +269,17 @@
 
 					// The following chunk replaces every "___" in the sentence with a drop zone
 					let dropIndex = 0;
+					// let modifiedSentence = sentence.replace(/___/g, function() {
+					// 	return `<span class="dropZone" id="dropZone-${dropIndex++}" 
+					// 			style="border: 2px dashed red; min-width: 60px; min-height: 30px;
+					// 					display: inline-block; color: #774936 !important; margin: 5px; text-align: center;
+					// 					padding: 5px; background-color: #ffedd8 !important;">
+					// 			</span>`;
+					// });
 					let modifiedSentence = sentence.replace(/___/g, function() {
-						return `<span class="dropZone" id="dropZone-${dropIndex++}" 
-								style="border: 2px dashed red; min-width: 60px; min-height: 30px;
-										display: inline-block; margin: 5px; text-align: center;
-										padding: 5px; background-color: #fff;">
-								</span>`;
+						return `<span class="dropZone" id="dropZone-${dropIndex++}"></span>`;
 					});
+
 
 					// make the container display the modified sentence	
 					sentenceContainer.innerHTML = modifiedSentence;
@@ -221,17 +287,30 @@
 					// Add the draggable words
 					qData.draggable_words.forEach(word => {
 						let wordDiv = document.createElement("div");
+						wordDiv.setAttribute("id", "options");
+					
+						// wordDiv.textContent = `\\( ${word} \\)`;
+
+						// const tmp = wordDiv;
+						// if (window.MathJax) {
+						// 	console.log("MathJax:", window.MathJax);
+						//
+						// 	MathJax.typesetPromise([tmp]).then(() => {
+						// 		console.log("MathJax re-rendered successfully.");
+						// 	}).catch((err) => console.error("MathJax error:", err));
+						// }
+					
 						wordDiv.textContent = word;
 						wordDiv.classList.add("draggable");
 						wordDiv.setAttribute("draggable", "true");
 
 						// Style
-						wordDiv.style.border = "2px solid black";
-						wordDiv.style.padding = "10px";
-						wordDiv.style.display = "inline-block";
-						wordDiv.style.margin = "5px";
-						wordDiv.style.backgroundColor = "#f0f0f0";
-						wordDiv.style.cursor = "grab";
+						// wordDiv.style.border = "2px solid black";
+						// wordDiv.style.padding = "10px";
+						// wordDiv.style.display = "inline-block";
+						// wordDiv.style.margin = "5px";
+						// wordDiv.style.backgroundColor = "#f0f0f0";
+						// wordDiv.style.cursor = "grab";
 
 						// Drag event
 						wordDiv.addEventListener("dragstart", function (e) {
@@ -256,13 +335,15 @@
 				document.getElementById("radioAnswers").addEventListener("change", function(event) {
 					if (event.target.type === "radio") {
 						console.log("Selected option: ", event.target);
+						console.log(document.getElementById("question").textContent);
 						quizSocket.send(JSON.stringify({
 							"type": "answerSelection",
 							"username": username,
 							"question_type": "MCQ",
-							"question": document.getElementById("question").textContent,
+							"question": data.qData,
 							"selected_option": event.target.value
 						}));
+						console.log("Sent answer");
 					}
 				});
 					
@@ -275,7 +356,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "DRAG_DROP",
-						"question": document.getElementById("question").textContent,
+						"question": data.qData,
 						"selected_option": selectedWords,
 					}));
 				});
@@ -288,7 +369,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "WRITTEN",
-						"question": document.getElementById("question").textContent,
+						"question": data.qData,
 						"selected_option": writtenAnswer,
 					}));
 				});

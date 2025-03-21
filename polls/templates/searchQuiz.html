@@ -1,5 +1,7 @@
 {% extends 'partials/base_content.html' %}
 
+{% load crispy_forms_tags %}
+
 {% block content %}
 <div class="search-quiz-div">
     <h2 class="title">Search Quizzes</h2>
@@ -8,6 +10,11 @@
         <input class="search-quiz-form"type="text" name="quizSearch" placeholder="Search Quizzes..." value="{{ query }}">
         <button class="search-quiz-button" type="submit"><i class="bi bi-search"></i></button>
     </form>
+
+	<form id="search-quiz-card" method="GET">
+        {{ subject_form|crispy }}
+    	<button type="submit">Submit</button>
+	</form>
 
     {% if page_object %}
             <h2 class="quiz-title"> Your Quizzes: </h2>

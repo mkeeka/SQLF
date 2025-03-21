@@ -1,4 +1,4 @@
 from .PollMonkeyPasswordChangeForm import PollMonkeyPasswordChangeForm
 from .PollMonkeyUserCreationForm import PollMonkeyUserCreationForm
 from .ProfileForm import ProfileForm
-from .QuizCreationForms import QuizForm, QuestionTypeForm, MultipleChoiceQuestionForm, DragDropQuestionForm, WrittenQuestionForm
+from .QuizCreationForms import QuizForm, QuestionTypeForm, MultipleChoiceQuestionForm, DragDropQuestionForm, WrittenQuestionForm, SubjectForm

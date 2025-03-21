@@ -18,6 +18,12 @@
         <div class="quiz-view-create">
             <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
             <p><strong>Created At:</strong> {{ quiz.created_at }}</p>
+			<p><strong>Subject:</strong> {{ quiz.get_subject_display }}</p>
+			{% if quiz.is_private %}
+				<p><strong>Privacy:</strong> Private</p>
+			{% else %}
+				<p><strong>Privacy:</strong> Public</p>
+			{% endif %}
         </div>
         
         
@@ -112,6 +118,17 @@
                         {% else %}
                             <strong>{{ question.text }}</strong>
                         {% endif %}
+                        <button onclick="toggleAnswers('answers-{{ question.id }}')" class="show-answer">Show Answer</button>
+                        <div id="answers-{{ question.id }}" style="display: none;">
+                            <i class="bi bi-check-lg"></i><strong>Correct Answer: </strong>
+                            <ul>
+                                {% if question.is_latex %}
+                                    <span class="latex">\( {{ question.correct_answer }} \)</span>
+                                {% else %}
+                                    <li>{{ question.correct_answer }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
                         {% if quiz.created_by == user %}
                             <a href="{% url 'update_question' quiz.id question.id %}" class="update-question hidden">Update Question</a>
                             <a href="{% url 'delete_question' quiz.id question.id %}" class="delete-question hidden">Delete Question</a>
