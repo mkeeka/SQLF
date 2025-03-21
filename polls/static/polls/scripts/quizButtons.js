@@ -1,0 +1,179 @@
+var correctAnswer = null;
+document.getElementById('quiz-code').textContent = window.opener.hostName;
+window.addEventListener("message", function(event) {
+	console.log("received");
+
+	let data = event.data;
+
+	if(typeof data==="string"){
+		if(data==="On"){
+			correctAnswer = `<span style="color: #ffedd8;">Correct Answer:</span><br><span style="display: block; padding-left: 30px;">\\( ${correctAnswer} \\)</span>`;
+			document.getElementById('correctAnswerText').innerHTML = correctAnswer; 
+			const ans = document.getElementById('correctAnswerText');
+			if (window.MathJax) {
+				console.log("MathJax:", window.MathJax);
+
+				MathJax.typesetPromise([ans]).then(() => {
+					console.log("MathJax re-rendered successfully.");
+				}).catch((err) => console.error("MathJax error:", err));
+			}
+		}else{
+			document.getElementById('correctAnswerText').innerHTML = "";
+		}
+	}else{
+		// if (data.type === "studentUpdate") {
+		//     const studentLog = document.querySelector('#studentLog');
+		//     studentLog.value = data.map.join('\n');
+		// }
+
+		const questionElement = document.getElementById('question');
+			
+		const qData = data.aData;
+		
+
+		if (data.type === "qANDa") {
+			// data.qData contains the question text.
+			// data.aData is the structured question object.
+			questionElement.innerHTML = data.qData;
+			const qData = data.aData;
+
+			if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
+				if (/^\$\$.*\$\$$/.test(data.qData)){
+					data.qData = data.qData.slice(2, -2);
+				}
+				questionElement.innerHTML = `\\( ${data.qData} \\)`;
+				questionElement.classList.add("latex");
+				if (window.MathJax) {
+					console.log("MathJax:", window.MathJax);
+
+					MathJax.typesetPromise([questionElement]).then(() => {
+						console.log("MathJax re-rendered successfully.");
+					}).catch((err) => console.error("MathJax error:", err));
+				}
+			}
+			
+			if (qData.question_type === "MCQ") {
+				correctAnswer = data.correctAnswer.map(element => qData.options[element - 1]).join(", ");
+				document.getElementById("mcqContainer").style.display = "block";
+				document.getElementById("dragDropContainer").style.display = "none";
+				let radioDiv = document.getElementById('radioAnswers');
+				radioDiv.innerHTML = "";
+
+				qData.options.forEach((option, index) => {
+					const optionId = `option-${index}`;
+
+					if (data.aData.latex_answers[index]){
+						option = `\\( ${option} \\)`;
+						radioDiv.innerHTML += `
+							<div class="answer-option">
+								<div class="answer-container">
+									<p class="answer-text" id="latex-option-${index}">${option}</p>
+									<div class="bar-container">
+										<div class="answer-bar" id="${optionId}-bar"></div>
+									</div>
+								</div>
+								<span id="${optionId}-count">(0)</span>
+							</div>
+						`;
+						const tmp = document.getElementById(`latex-option-${index}`);
+						if (window.MathJax) {
+							console.log("MathJax:", window.MathJax);
+
+							MathJax.typesetPromise([tmp]).then(() => {
+								console.log("MathJax re-rendered successfully.");
+							}).catch((err) => console.error("MathJax error:", err));
+						}
+					} else {
+						radioDiv.innerHTML += `
+							<div class="answer-option">
+								<div class="answer-container">
+									<span class="answer-text">${option}</span>
+									<div class="bar-container">
+										<div class="answer-bar" id="${optionId}-bar"></div>
+									</div>
+								</div>
+								<span id="${optionId}-count">(0)</span>
+							</div>
+						`;
+					}
+
+				});
+			}
+
+			// DRAG-AND-DROP QUESTION TYPE (for teacher view)
+			else if (qData.question_type === "DRAG_DROP") {
+				document.getElementById("mcqContainer").style.display = "none";
+				document.getElementById("dragDropContainer").style.display = "block";
+				document.getElementById("writtenContainer").style.display = "none";
+				
+				document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
+				const tmp = document.getElementById("options");
+				tmp.innerHTML = "Options: " + qData.draggable_words.map(word => {
+					if (/^\$\$.*\$\$$/.test(word)) {
+						return `<span class="latex">${word}</span>`;
+					} else {
+						return word;
+					}
+				}).join(", ");
+				if (window.MathJax) {
+					console.log("MathJax:", window.MathJax);
+
+					MathJax.typesetPromise([tmp]).then(() => {
+						console.log("MathJax re-rendered successfully.");
+					}).catch((err) => console.error("MathJax error:", err));
+				}
+				document.getElementById("correctAnswerText").textContent = qData.correct_answer;
+			}
+
+			else if (qData.question_type === "WRITTEN") {
+				document.getElementById("mcqContainer").style.display = "none";
+				document.getElementById("dragDropContainer").style.display = "none";
+				document.getElementById("writtenContainer").style.display = "block";  
+				document.getElementById("writtenQuestionText").innerHTML = qData.text;  
+				if (data.is_latex){
+					const tmp = document.getElementById("writtenQuestionText")
+					tmp.innerHTML = `\\( ${qData.text} \\)`;
+					tmp.classList.add("latex");
+					if (window.MathJax) {
+						console.log("MathJax:", window.MathJax);
+
+						MathJax.typesetPromise([tmp]).then(() => {
+							console.log("MathJax re-rendered successfully.");
+						}).catch((err) => console.error("MathJax error:", err));
+					}
+				}
+				document.getElementById("writtenAnswerText").textContent = qData.answer;                   
+			}
+
+		}
+		//UPDATING THE COUNTS FOR MCQ
+		else if (data.type === "updateCounts") {
+			let student_answers = data.student_answers;
+			let totalResponses = data.answer_counts > 0 ? data.answer_counts : 1; 
+
+			let radioDiv = document.getElementById("radioAnswers");
+			if (!radioDiv) {
+				console.error("MCQ container not found.");
+				return;
+			}
+
+			let options = Array.from(radioDiv.getElementsByClassName("answer-option"));
+
+			options.forEach((option, index) => {
+				const countElement = option.querySelector(`#option-${index}-count`);
+				const barElement = option.querySelector(`#option-${index}-bar`);
+
+				let count = student_answers[index] || 0;
+				countElement.textContent = `(${count} students)`;
+
+				// Adjust the width of the bar dynamically
+				let percentage = (count / totalResponses) * 100;
+				barElement.style.width = `${percentage}%`;
+			});
+
+			document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
+		}
+	}
+
+	
+}); 
