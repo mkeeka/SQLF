@@ -18,6 +18,12 @@
         <div class="quiz-view-create">
             <p><strong>Created By:</strong> {{ quiz.created_by }}</p>
             <p><strong>Created At:</strong> {{ quiz.created_at }}</p>
+			<p><strong>Subject:</strong> {{ quiz.get_subject_display }}</p>
+			{% if quiz.is_private %}
+				<p><strong>Privacy:</strong> Private</p>
+			{% else %}
+				<p><strong>Privacy:</strong> Public</p>
+			{% endif %}
         </div>
         
         

@@ -12,7 +12,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView, UpdateView
 from polls.forms import PollMonkeyPasswordChangeForm, PollMonkeyUserCreationForm, ProfileForm, QuizForm
-from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQuestionForm, QuestionTypeForm, WrittenQuestionForm
+from polls.forms.QuizCreationForms import DragDropQuestionForm, MultipleChoiceQuestionForm, QuestionTypeForm, WrittenQuestionForm, SubjectForm
 from polls.models.Quiz import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
 from polls.models.Quiz import Quiz
 from polls.models.User import User
@@ -185,7 +185,12 @@ class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         query = request.GET.get('quizSearch', '').strip()
+        subject = request.GET.get('subject', '').strip()
         page_number = request.GET.get('page', 1)
+       
+        print(subject)
+
+        subject_form = SubjectForm(initial={'subject': subject})
 
         try:
             page_number = int(page_number)
@@ -193,6 +198,7 @@ class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
             page_number = 1, 1
 
         quizzes = list(Quiz.objects.filter(title__icontains=query)) if query else list(Quiz.objects.all())
+        quizzes = list(filter(lambda q: q.subject == subject, quizzes)) if subject else quizzes
 
         QUIZZES_PER_PAGE = 18
 
@@ -206,10 +212,10 @@ class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
             'quiz_all': top_quizzes,
             'quiz_user': users_quizzes,
             'query': query,
+            'subject_form': subject_form,
         }
 
-        return render(request, self.template_name, context)
-    
+        return render(request, self.template_name, context)    
 
 class ViewQuiz(LoginRequiredMixin, TeacherRequiredMixin, View):
     template_name = 'quizView.html'
