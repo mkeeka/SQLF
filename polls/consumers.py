@@ -40,7 +40,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if self.user_type == "student":
             if self.scope["user"].is_authenticated:
                 self.username = self.scope["user"].username
-                if self.username in ChatConsumer.banned_users:
+                if (self.username in ChatConsumer.banned_users) or (self.username in ChatConsumer.user.get(self.group_name, [])):
                     await self.accept()
                     await self.send(text_data=json.dumps({
                         'type': 'redirect',
@@ -90,16 +90,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
         else:
             ChatConsumer.user[self.group_name] = []
 
-        #Prevent duplicate logins
-        if self.username in ChatConsumer.user.get(self.group_name, []):
-            users_in_group = ChatConsumer.user.get("polls_janedoe", [])
-            await self.accept()
-            await self.send(text_data=json.dumps({
-                'type': 'redirect',
-                'url': '/home/'
-            }))
-            await self.close()
-            return
+        # #Prevent duplicate logins
+        # if self.username in ChatConsumer.user.get(self.group_name, []):
+        #     await self.accept()
+        #     await self.send(text_data=json.dumps({
+        #         'type': 'redirect',
+        #         'url': '/home/'
+        #     }))
+        #     await self.close()
+        #     return
 
         #Add username to user 
         if  (self.username != self.host_name):
