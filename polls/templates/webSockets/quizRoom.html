@@ -42,7 +42,7 @@
 			<script>
 				const hostName = "{{ hostName }}";
 				const environment = "{{ environment }}";
-				var data = {};
+				var questionText = "";
 				let quizSocket = null;
 				const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 				const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
@@ -64,20 +64,20 @@
 					};
 
 					quizSocket.onmessage = function (e) {
-						data = JSON.parse(e.data);
+						console.log("Received message: ", e.data);
+						var data = JSON.parse(e.data);
 						const questionElement = document.getElementById('question');
 						
-						//console.log(data);
 						if(data.type === "reloadStudent"){
-							console.log("loading");
+							console.log("Loading");
 							data = data.quiz;
 						}
-						const qData = data.aData;
 
 						if (data.type === "qANDa") {
 							if (data.is_latex){
 								console.log("Latex");
 							}
+							questionText = data.qData;
 							questionElement.textContent = data.qData;
 							if (data.is_latex || /^\$\$.*\$\$$/.test(data.qData)){
 								if (/^\$\$.*\$\$$/.test(data.qData)){
@@ -87,7 +87,6 @@
 								questionElement.classList.add("latex");
 								if (window.MathJax) {
 									console.log("MathJax:", window.MathJax);
-
 									MathJax.typesetPromise([questionElement]).then(() => {
 										console.log("MathJax re-rendered successfully.");
 									}).catch((err) => console.error("MathJax error:", err));
@@ -95,23 +94,23 @@
 							}
 
 							// MCQ Handling
-							if (qData.question_type === "MCQ") {
+							if (data.aData.question_type === "MCQ") {
 								document.getElementById("mcqContainer").style.display = "block";
 								document.getElementById("dragDropContainer").style.display = "none";
 								document.getElementById("writtenContainer").style.display = "none";
-								renderMCQOptions(qData.options, qData, data);
+								renderMCQOptions(data.aData.options, data.aData, data);
 							} 
 							// DRAG AND DROP Handling
-							else if (qData.question_type === "DRAG_DROP") {
+							else if (data.aData.question_type === "DRAG_DROP") {
 								document.getElementById("mcqContainer").style.display = "none";
 								document.getElementById("dragDropContainer").style.display = "block";
 								document.getElementById("writtenContainer").style.display = "none";
-								document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
+								document.getElementById("incompleteSentence").textContent = data.aData.incomplete_sentence;
 								document.getElementById("submitDragDropAnswer").style.display = "block";
-								renderDragAndDrop(qData);
+								renderDragAndDrop(data.aData);
 							}
 							// WRITTEN ANSWER
-							else if (qData.question_type === "WRITTEN") {
+							else if (data.aData.question_type === "WRITTEN") {
 								document.getElementById("mcqContainer").style.display = "none";
 								document.getElementById("dragDropContainer").style.display = "none";
 								document.getElementById("writtenContainer").style.display = "block";
@@ -233,7 +232,6 @@
 					options.forEach((option, index) => {
 						if(qData.latex_answers[index]){
 							console.log(data.aData.latex_answers[index])
-							console.log(data.aData.latex_answers[index])
 							option = `\\( ${option} \\)`;
 							radioDiv.innerHTML += `
 								<p id="latex-option-${index}">
@@ -335,12 +333,11 @@
 				document.getElementById("radioAnswers").addEventListener("change", function(event) {
 					if (event.target.type === "radio") {
 						console.log("Selected option: ", event.target);
-						console.log(document.getElementById("question").textContent);
 						quizSocket.send(JSON.stringify({
 							"type": "answerSelection",
 							"username": username,
 							"question_type": "MCQ",
-							"question": data.qData,
+							"question": questionText,
 							"selected_option": event.target.value
 						}));
 						console.log("Sent answer");
@@ -356,7 +353,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "DRAG_DROP",
-						"question": data.qData,
+						"question": questionText,
 						"selected_option": selectedWords,
 					}));
 				});
@@ -369,7 +366,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "WRITTEN",
-						"question": data.qData,
+						"question": questionText,
 						"selected_option": writtenAnswer,
 					}));
 				});
