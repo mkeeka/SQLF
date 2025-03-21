@@ -9,7 +9,7 @@
         {% if quiz.created_by == user %}
         <a href="{% url 'update_quiz' quiz.id %}" class="return-back">Edit Quiz Details</a>
         <button id="toggle-update-questions" class="edit-question">Edit Questions</button>
-        <a href="{% url 'select_question_type' quiz.id %}" class="return-back">Add Questions</a>
+        
         <a href="{% url 'delete_quiz' quiz.id %}" class="return-back">Delete Quiz</a>
         {% else %}
         <a href="{% url 'copy_quiz' quiz.id %}" class="return-back">Copy Quiz</a>
@@ -137,6 +137,7 @@
                     </li>
                 {% endfor %}
             </ol>
+            <a href="{% url 'select_question_type' quiz.id %}" class="return-back" style="margin-bottom: 10px !important; display: inline-block;">Add Questions</a>
         </div>
     </div>
 

@@ -11,9 +11,9 @@
         <button class="search-quiz-button" type="submit"><i class="bi bi-search"></i></button>
     </form>
 
-	<form id="search-quiz-card" method="GET">
+	<form id="filter-quiz-card" method="GET">
         {{ subject_form|crispy }}
-    	<button type="submit">Submit</button>
+    	<button class="search-quiz-button" type="submit" style="margin-top: 20px !important;"> <i class="bi bi-search"></i> </button>
 	</form>
 
     {% if page_object %}
