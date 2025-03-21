@@ -136,7 +136,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Send active and banned users to the teacher
             await self.send(text_data=json.dumps({
-                'type': 'studentUpdateMessage',
+                'type': 'studentUpdate',
                 'active_users': active_users,
                 'banned_users': banned_users
             }))
@@ -153,6 +153,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }))
             except Exception:
                 pass
+            await self.channel_layer.group_send(self.group_name,{
+                'type': 'studentUpdateMessage',
+                'active_users': ChatConsumer.user.get(self.group_name, []),
+                'banned_users': list(ChatConsumer.banned_users)
+            })
+
 
         # # Send previous questions and responses
         # questions = await sync_to_async(list)(Messages.objects.filter(host_name=self.host_name))
@@ -176,12 +182,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         # Update active students
 
-        await self.channel_layer.group_send(self.group_name,{
-            'type': 'studentUpdateMessage',
-            'active_users': ChatConsumer.user.get(self.group_name, []),
-            'banned_users': list(ChatConsumer.banned_users)
-        })
-
+        
     async def loadQuiz(self):
         from polls.models.Quiz import Quiz
         from polls.models import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
@@ -438,7 +439,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'answer_counts': total_answers,  # Total number of answers
                     'student_answers': answerArray  # Array with counts for each option
                 })
-            
+
+        elif message_type == "reloadStudentQuiz":
+            await self.channel_layer.group_send(self.group_name, {
+                'type': 'reloadStudentSite',  
+                'quiz': text_data_json['quiz'], # Array with counts for each option
+            })
+            return
         
         elif message_type == "nextQuestion" and self.user_type == 'teacher':
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
@@ -583,8 +590,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'username': event['username']
         }))
 
-    async def studentUpdateMessage(self, event):
+    async def reloadStudentSite(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'reloadStudent',
+            'quiz': event['quiz'],
+        }))
 
+    async def studentUpdateMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'studentUpdate',
             'map': ChatConsumer.user.get(self.group_name, []), 

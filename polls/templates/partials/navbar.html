@@ -4,11 +4,7 @@
 
         <div class="navbar-nav d-flex me-auto">
             <a class="nav-link" href="{% url 'home' %}">Home <i class="bi bi-house-door"></i></a>
-            {% if user.role == 'student' %}
-                <a class="nav-link" href="{% url 'history' %}">History <i class="bi bi-clock-history"></i></a>
-            {% endif %}
             {% if user.role == 'teacher' %}
-                <a class="nav-link" href="{% url 'quizController' hostName=request.user.username %}">Start Quiz <i class="bi bi-caret-right-square"></i></a>
                 <a class="nav-link" href="{% url 'searchQuizzes' %}">Quiz List <i class="bi bi-card-list"></i></a>
             {% endif %}
         </div>

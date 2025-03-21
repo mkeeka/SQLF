@@ -127,3 +127,16 @@ class WrittenQuestionForm(forms.ModelForm):
         if quiz:
             self.instance.quiz = quiz
             self.instance.question_type = 'WRITTEN'
+
+class SubjectForm(forms.Form):
+    subject = forms.ChoiceField(
+        label="Filter by subject",
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Set the choices dynamically from Quiz.SUBJECTS
+        self.fields['subject'].choices = Quiz.SUBJECTS
+        self.fields['subject'].widget.choices.insert(0, ('', 'All Subjects'))

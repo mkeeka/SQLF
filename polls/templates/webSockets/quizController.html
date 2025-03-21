@@ -3,7 +3,6 @@
 {% block content %}
 <head>
     <title>Quiz Controller</title>
-    <!-- Add any CSS links here -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-mml-chtml.js"></script>
     
     <script>
@@ -16,15 +15,18 @@
     <div class="quiz-controller-div">
         <h1 class="roomTitle">Quiz Controller</h1>
 
-		<!-- Toggle guest access -->
-		<button id="toggleGuests">Toggle Guest Access</button>
-		<p id="guestStatus">Guest Access: Enabled</p>
+		
         
         <!-- clear messages code -->
         <!-- <button id="clearQuestions" type="button">Clear All Questions</button>
         <button id="clearResponses" type="button">Clear All Responses</button> -->
-		<a href="{% url 'export_quiz_csv' quiz.id %}" class="btn btn-primary">Download Results for {{ request.user.username }}</a>
 
+        <div class="button-displayContain">
+            <button id="RefreshBtn" style="margin-bottom: 5px;">Refresh Window</button>
+        
+            <button href="{% url 'export_quiz_csv' quiz.id %}" style="margin-bottom: 5px;">Download Results</button>
+        </div>
+        
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
 		<label>
@@ -39,34 +41,36 @@
 
         <!-- Question display -->
         <div class="controller-box">
-            <h2 style="font-size: 40px;" id="question"></h2>
-            <br>
+            <h2 id="question"></h2>
+            <span class="small-space"></span>
             
             <!-- MCQ Container -->
-            <div id="mcqContainer" style="display: none;">
-                <h2>Answers</h2>
+            <div id="mcqContainer">
+                <h2>Answers:</h2>
                 <div class="radioAnswers" id="radioAnswers"></div>
-                <h3>Correct Answer:</h3>
-                <p style="color: #59ff00 !important; font-size: 28px !important; padding-left: 20px !important;" id="showCorrectAnswer"></p>
+                <h2>Correct Answer:</h2>
+                <p id="showCorrectAnswer"></p>
                 <h2 id="totalAnswers">Total Responses: 0</h2>
             </div>
             
             <!-- Drag-and-Drop Container (Teacher View) -->
-            <div id="dragDropContainer" style="display: none;">
-                <h2>Complete the Sentence</h2>
-                <p id="incompleteSentence">incomplete_sentence</p>
-                <p id="options" >Options for drag and drop</p>
-                <h3>Correct Answer:</h3>
+            <div id="dragDropContainer">
+                <h2>Options:</h2>
+                <p id="options"></p>
+                <h2>Correct Answer:</h2>
                 <p id="correctAnswerText"></p>  
             </div>
 
             <!-- Written Question Container -->
-            <div id="writtenContainer" style="display: none;">
-                <h2>Written Question</h2>
-                <p id="writtenQuestionText"></p>  
-                <h3>Correct Answer:</h3>
+            <div id="writtenContainer">
+                <h2>Model Answer:</h2>
                 <p id="writtenAnswerText"></p>  
+
+                <!-- Students responses for written question types -->
+                <h4>Students written responses</h4>
+                <textarea id="studentWrittenResponse" cols="100" rows="10" readonly></textarea>
             </div>
+
 
             <div class="button-contain">
                 <button id="PrevQuestion" type="button"><i class="bi bi-arrow-left-square"></i> Previous</button>
@@ -76,39 +80,42 @@
             </div>
         </div>
 
-
+        <div class="button-displayContain">
+            <!-- Toggle guest access on the left -->
+            <div class="button-wrapper left">
+                <button id="toggleGuests">Toggle Guest Access</button>
+                <p id="guestStatus">Guest Access: Enabled</p>
+            </div>
         
+            <!-- Show correct answer on the right -->
+            <div class="button-wrapper right">
+                <button id="showAnswerBtn">Show Correct Answer</button>
+                <p id="showAnswerStatus">Showing Answer: Off</p>
+            </div>
+        </div>
         
-        <button id="RefreshBtn">Refresh Window</button>
+        <div class="controller-box">
+            <!-- Display active students -->
+            <h4>Active Students</h4>
+            <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 
-        <!-- Button for teacher to reveal the correct answer -->
-        <button id="showAnswerBtn">Show Correct Answer</button>
-        <p id="showAnswerStatus">Showing Answer: Off</p>
+            <!-- Banning students -->
+            <h4>Banned students</h4>
+            <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
+
+            <br>
+            <br>
+
+            <select name="Ban a user" id="to_ban"></select>
+            <button id="banUsrBtn">Ban User</button>
+
+            <br>
+            <br>
+
+            <select name="Unban a user" id="to_unban"></select>
+            <button id="unbanUsrBtn">Unban User</button>
+        </div>
         
-        <!-- Display active students -->
-        <h4>Active Students</h4>
-        <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
-
-        <!-- Students responses for written question types -->
-        <h4>Students written responses</h4>
-        <textarea id="studentWrittenResponse" cols="100" rows="10" readonly></textarea>
-
-        <!-- Banning students -->
-        <h4>Banned students</h4>
-        <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
-
-        <br>
-        <br>
-
-        <select name="Ban a user" id="to_ban"></select>
-        <button id="banUsrBtn">Ban User</button>
-
-        <br>
-        <br>
-
-        <select name="Unban a user" id="to_unban"></select>
-        <button id="unbanUsrBtn">Unban User</button>
-    </div>
 
     <!-- Hidden variables for server-side template values -->
     <input type="hidden" id="hostNameValue" value="">
