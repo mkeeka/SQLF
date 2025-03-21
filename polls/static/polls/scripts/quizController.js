@@ -3,7 +3,7 @@ const tempWindow = window.open('/quizButtons/', '_blank');
 
 const hostName = window.hostName;
 
-let environment = window.environment;
+const environment = window.environment;
 
 var quizSocket = null;
 const userType = "teacher";
