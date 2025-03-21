@@ -6,7 +6,7 @@ window.addEventListener("message", function(event) {
 
 	if(typeof data==="string"){
 		if(data==="On"){
-			correctAnswer = `<span style="color: #ffedd8;">Correct Answer:</span><br><span style="display: block; padding-left: 30px;">${correctAnswer}</span>`;
+			correctAnswer.innerHTML = `<span style="color: #ffedd8;">Correct Answer:</span><br><span style="display: block; padding-left: 30px;">${correctAnswer}</span>`;
 			document.getElementById('correctAnswerText').innerHTML = correctAnswer; 
 			const ans = document.getElementById('correctAnswerText');
 			if (window.MathJax) {
