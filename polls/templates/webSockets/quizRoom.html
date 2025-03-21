@@ -42,6 +42,7 @@
 			<script>
 				const hostName = "{{ hostName }}";
 				const environment = "{{ environment }}";
+				var data = {};
 				let quizSocket = null;
 				const userIsLoggedIn = "{{ user.is_authenticated|lower }}" === "true";
 				const authHosts = JSON.parse('{{ authorisedHosts|safe }}');
@@ -63,7 +64,7 @@
 					};
 
 					quizSocket.onmessage = function (e) {
-						var data = JSON.parse(e.data);
+						data = JSON.parse(e.data);
 						const questionElement = document.getElementById('question');
 						
 						//console.log(data);
@@ -334,13 +335,15 @@
 				document.getElementById("radioAnswers").addEventListener("change", function(event) {
 					if (event.target.type === "radio") {
 						console.log("Selected option: ", event.target);
+						console.log(document.getElementById("question").textContent);
 						quizSocket.send(JSON.stringify({
 							"type": "answerSelection",
 							"username": username,
 							"question_type": "MCQ",
-							"question": document.getElementById("question").textContent,
+							"question": data.qData,
 							"selected_option": event.target.value
 						}));
+						console.log("Sent answer");
 					}
 				});
 					
@@ -353,7 +356,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "DRAG_DROP",
-						"question": document.getElementById("question").textContent,
+						"question": data.qData,
 						"selected_option": selectedWords,
 					}));
 				});
@@ -366,7 +369,7 @@
 						"type": "answerSelection",
 						"username": username,
 						"question_type": "WRITTEN",
-						"question": document.getElementById("question").textContent,
+						"question": data.qData,
 						"selected_option": writtenAnswer,
 					}));
 				});
