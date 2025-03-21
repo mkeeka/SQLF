@@ -108,8 +108,6 @@ function createWebSocket() {
 				
 				console.log(correctAnswer);
 
-				console.log("hit");
-
                 var answerText = correctAnswer.join(", ");
                 var answerID = document.getElementById('showCorrectAnswer');
 					answerID.innerHTML = answerText;

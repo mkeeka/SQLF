@@ -1,7 +1,7 @@
 var correctAnswer = null;
 document.getElementById('quiz-code').textContent = window.opener.hostName;
 window.addEventListener("message", function(event) {
-	console.log("received");
+	console.log("Received message:", event.data);
 	let data = event.data;
 
 	if(typeof data==="string"){
