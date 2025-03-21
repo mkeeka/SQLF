@@ -188,8 +188,6 @@ class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
         subject = request.GET.get('subject', '').strip()
         page_number = request.GET.get('page', 1)
        
-        print(subject)
-
         subject_form = SubjectForm(initial={'subject': subject})
 
         try:
