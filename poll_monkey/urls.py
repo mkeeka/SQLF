@@ -18,7 +18,7 @@ from django.contrib import admin
 
 from django.shortcuts import redirect
 
-from polls.views import AddQuestionsView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
+from polls.views import AddQuestionsView, CopyQuizView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
 
 from django.urls import path
 
@@ -47,4 +47,5 @@ urlpatterns = [
     path('quiz/<int:quiz_id>/question/<uuid:question_id>/edit/', UpdateQuestionView.as_view(), name='update_question'),
     path('quiz/<int:quiz_id>/delete/', DeleteQuizView.as_view(), name='delete_quiz'),
     path('quiz/<int:quiz_id>/question/<uuid:question_id>/delete/', DeleteQuestionView.as_view(), name='delete_question'),
+    path('quiz/<int:quiz_id>/copy/', CopyQuizView.as_view(), name='copy_quiz'),
 ]
