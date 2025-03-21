@@ -8,6 +8,7 @@ import django
 import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
+from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -187,6 +188,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         try:
             chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
+            print(f"++++++++++++{chosenQuiz}++++++++++++")
 
             # Fetch all questions separately from their respective models
             mcq_questions = await sync_to_async(lambda: list(
@@ -215,6 +217,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Build a dictionary keyed by the question text
             qAndA = {}
+            print(f"1++++++++++++{chosenQuiz}++++++++++++")
+            quiz = await get_quiz(chosenQuiz)
+            print(quiz)
 
             # Process MCQ questions
             for q in mcq_questions:
@@ -256,6 +261,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }
 
             # Store the structured quiz data
+            print(qAndA)
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
 
@@ -264,18 +270,33 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
 
     async def disconnect(self, close_code):
+        from polls.models.Quiz import Quiz
         from polls.views import authorisedHosts
+        print("____________________________")
 
         # If the host (teacher) leaves, remove all students
-        if self.username == self.host_name and self.group_name in ChatConsumer.user:
+        if self.username == self.host_name:
+            print("____________________________")
             if self.user_type == 'teacher' and self.host_name in authorisedHosts:
                 authorisedHosts.remove(self.host_name)
+            if self.group_name in ChatConsumer.user and ChatConsumer.user[self.group_name]:
+                for student in ChatConsumer.user[self.group_name]:  # Notify all students
+                    await self.channel_layer.group_send(self.group_name, {
+                        'type': 'redirectMessage',
+                        'url': '/home/'
+                    })
+            quiz = ChatConsumer.localSelectedQuiz[self.host_name]
+            quiz = await get_quiz(quiz)
+            host = await sync_to_async(User.objects.get)(username=self.host_name)
+            tmp = tmp = await sync_to_async(lambda: list(QuestionMCQResponse.objects.filter(host=host)))()
 
-            for student in ChatConsumer.user[self.group_name]:  # Notify all students
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'redirectMessage',
-                    'url': '/home/'
-                })
+            print(tmp)
+            await sync_to_async(QuestionMCQResponse.objects.filter(host=host).delete)()
+            tmp = tmp = await sync_to_async(lambda: list(QuestionMCQResponse.objects.filter(host=host)))()
+            print(f"after deletion: {tmp}")
+
+            await sync_to_async(QuestionWrittenResponse.objects.filter(host=host).delete)()
+            await sync_to_async(QuestionDragDropResponse.objects.filter(host=host).delete)()
 
             # Clear all users in the group
             ChatConsumer.user[self.group_name] = []
@@ -290,11 +311,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage', 'banned_users': '', 'active_users': ''})
     
     async def receive(self, text_data):
-        from polls.models import Messages, MessageResponse, User
+        from polls.models import Messages, MessageResponse, User, Quiz
         from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
+        quiz = ChatConsumer.localSelectedQuiz[self.host_name]
+        print(f"Received quiz_id: {quiz}") 
+        quiz = await get_quiz(quiz)
+
         
         if message_type == "showCorrectAnswer" and self.user_type == 'teacher':
             self.showCorrectAnswer = not self.showCorrectAnswer 
@@ -335,7 +360,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
                     question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user},
+                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
                 )
 
                 # Fetch all responses for this question
@@ -355,7 +380,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 response, created = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
                     user=username,
                     question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user},
+                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
                 )
                 await sync_to_async(response.update_correctness)()
 
@@ -364,7 +389,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user},
+                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
                 )
                 await sync_to_async(response.update_correctness)()
 
@@ -568,5 +593,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
         }))
 
 
-
+from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.db import database_sync_to_async
+from polls.models import Quiz, User
         
+@database_sync_to_async
+def get_quiz(quiz_id):
+    quiz_id = int(quiz_id)
+    quiz = Quiz.objects.get(id=quiz_id)  
+    print(f"Quiz hits: {quiz.hits}")
+    return quiz
