@@ -8,7 +8,6 @@ import django
 import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
-from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -189,7 +188,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         try:
             chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
-            print(f"++++++++++++{chosenQuiz}++++++++++++")
 
             # Fetch all questions separately from their respective models
             mcq_questions = await sync_to_async(lambda: list(
@@ -218,9 +216,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Build a dictionary keyed by the question text
             qAndA = {}
-            print(f"1++++++++++++{chosenQuiz}++++++++++++")
             quiz = await get_quiz(chosenQuiz)
-            print(quiz)
 
             # Process MCQ questions
             for q in mcq_questions:
@@ -253,7 +249,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Process Written questions
             for q in written_questions:
-                #print(f"))))))))))))))) --- {q}")
                 qAndA[q["text"]] = {
                     "question_type": "WRITTEN",
                     "text": q["text"],
@@ -262,7 +257,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }
 
             # Store the structured quiz data
-            print(qAndA)
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await self.sendQuizInformation()
 
@@ -273,11 +267,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, close_code):
         from polls.models.Quiz import Quiz
         from polls.views import authorisedHosts
-        print("____________________________")
+        from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
         # If the host (teacher) leaves, remove all students
         if self.username == self.host_name:
-            print("____________________________")
             if self.user_type == 'teacher' and self.host_name in authorisedHosts:
                 authorisedHosts.remove(self.host_name)
             if self.group_name in ChatConsumer.user and ChatConsumer.user[self.group_name]:
@@ -289,12 +282,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             quiz = ChatConsumer.localSelectedQuiz[self.host_name]
             quiz = await get_quiz(quiz)
             host = await sync_to_async(User.objects.get)(username=self.host_name)
-            tmp = tmp = await sync_to_async(lambda: list(QuestionMCQResponse.objects.filter(host=host)))()
 
-            print(tmp)
             await sync_to_async(QuestionMCQResponse.objects.filter(host=host).delete)()
-            tmp = tmp = await sync_to_async(lambda: list(QuestionMCQResponse.objects.filter(host=host)))()
-            print(f"after deletion: {tmp}")
 
             await sync_to_async(QuestionWrittenResponse.objects.filter(host=host).delete)()
             await sync_to_async(QuestionDragDropResponse.objects.filter(host=host).delete)()
@@ -318,7 +307,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
         quiz = ChatConsumer.localSelectedQuiz[self.host_name]
-        print(f"Received quiz_id: {quiz}") 
         quiz = await get_quiz(quiz)
 
         
@@ -519,7 +507,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'is_latex': questionData['is_latex'],
             'correctAnswer': tempAnswers
         })
-        #print("_______________________" + currentQuestion + "_______________________" + str(questionData)) 
 
     async def qANDa(self,event):
         await self.send(text_data=json.dumps({
@@ -613,5 +600,4 @@ from polls.models import Quiz, User
 def get_quiz(quiz_id):
     quiz_id = int(quiz_id)
     quiz = Quiz.objects.get(id=quiz_id)  
-    print(f"Quiz hits: {quiz.hits}")
     return quiz
