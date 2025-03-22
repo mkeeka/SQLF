@@ -286,6 +286,34 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if self.username in ChatConsumer.user[self.group_name]: 
                 ChatConsumer.user[self.group_name].remove(self.username)
 
+            # Remove MCQ answer selection for this user
+            uniqueUsername = self.host_name + self.username
+            if uniqueUsername in ChatConsumer.student_selections:
+                for uniqueQuestion, previous_answer in ChatConsumer.student_selections[uniqueUsername].items():
+                    if previous_answer is not None:
+                        ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
+                            0, ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
+                        )
+
+                    # Send updated counts
+                    answerArray = [
+                        ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
+                        ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
+                        ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
+                        ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
+                    ]
+                    total_answers = sum(answerArray)
+
+                    await self.channel_layer.group_send(self.group_name, {
+                        'type': 'updateCountsMessage',
+                        'question': uniqueQuestion[len(self.host_name):],  
+                        'answer_counts': total_answers,
+                        'student_answers': answerArray
+                    })
+
+                # Remove user selection record
+                del ChatConsumer.student_selections[uniqueUsername]
+
             # Remove the user from the WebSocket group
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage', 'banned_users': '', 'active_users': ''})
