@@ -74,6 +74,7 @@ window.addEventListener("message", function(event) {
 
 				document.getElementById("mcqContainer").style.display = "block";
 				document.getElementById("dragDropContainer").style.display = "none";
+				document.getElementById("writtenContainer").style.display = "none";
 				let radioDiv = document.getElementById('radioAnswers');
 				radioDiv.innerHTML = "";
 
@@ -191,6 +192,16 @@ window.addEventListener("message", function(event) {
 
 			document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
 		}
+		else if (data.type === "updateWrittenAnswers") {
+            let responseText = "";
+        
+            for (let i = 0; i < data.responses.length; i++) {
+                let res = data.responses[i];
+                responseText += `Student: ${res.user}\nAnswer: ${res.response}\n\n`;
+            }
+        
+            document.getElementById("studentWrittenResponse").value = responseText;
+        }
 	}
 
 	
