@@ -1109,6 +1109,44 @@ mjx-container[jax="CHTML"][display="true"] {
     box-sizing: border-box;
 }
 
+#studentLog {
+    /* background-color: #ffedd8 !important; */
+    max-width: 300px !important;
+    color: #774936 !important;
+    margin-top: 10px !important;
+}
+
+#BannedUsers {
+    /* background-color: #ffedd8 !important; */
+    max-width: 300px !important;
+    color: #774936 !important;
+    margin-top: 10px !important;
+}
+
+.ban-box{
+    /* background-color: #774936; */
+    background-color: #8e6150;
+    border: 2px solid #774936;
+    border-radius: 10px !important;
+    color: #ffedd8;
+    font-size: 16px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    display: flex;
+    gap: 20px; 
+    align-items: flex-start; 
+}
+
+.ban-actions {
+    display: flex !important;
+    flex-direction: column !important; 
+    gap: 10px !important; 
+    margin-right: 10px !important;
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+}
+
 
 /*
  * Creating quiz Form
