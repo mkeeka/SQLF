@@ -139,18 +139,7 @@ class HomeView(View):
         })
 
 
-class HistoryView(LoginRequiredMixin, View):
-    template_name = 'history.html'
-
-    def get(self, request, *args, **kwargs):
-        forbidden_message = f"The currently logged in user, {request.user.username}, does not have sufficient permissions to view this page"
-        if request.user.role == User.Role.TEACHER:
-            return HttpResponseForbidden(forbidden_message.encode('utf-8'))
-        return render(request, self.template_name)
-
-
 authorisedHosts = []
-
 
 def quizRoom(request, hostName):
     environment = settings.ENVIRONMENT

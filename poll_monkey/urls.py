@@ -18,14 +18,13 @@ from django.contrib import admin
 
 from django.shortcuts import redirect
 
-from polls.views import AddQuestionsView, CopyQuizView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, HistoryView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
+from polls.views import AddQuestionsView, CopyQuizView, CreateQuizView, CustomLoginView, DeleteQuestionView, DeleteQuizView, SearchQuizzes, SelectQuestionTypeView, UpdateQuestionView, UpdateQuizView, ViewQuiz, SignupView, HomeView, ProfileView, PasswordChangeView, get_CSV, logout_view, quizRoom, quizController, run_quiz_view, runQuizButtons
 
 from django.urls import path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('home/', HomeView.as_view(), name='home'),
-    path('history/', HistoryView.as_view(), name='history'),
     path('logout/', logout_view, name='logout'),
     path('accounts/login/', CustomLoginView.as_view(), name='login'),
     path('signup/', SignupView.as_view(), name='signup'),
