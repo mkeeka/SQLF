@@ -1147,8 +1147,8 @@ mjx-container[jax="CHTML"][display="true"] {
     margin-right: 10px !important;
     margin-top: 10px !important;
     margin-bottom: 10px !important;
-    width: 100%; /* Ensures it fills available space */
-    max-width: 250px; /* Adjust if necessary */
+    width: 100%; 
+    max-width: 250px; 
 }
 
 
