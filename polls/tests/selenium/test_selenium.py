@@ -248,72 +248,98 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(teach_home, 'Teacher Home')
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
 
-    # def test_create_quiz_MCQ(self):
-    #     test_username = 'testuser'
-    #     test_password = 'secretpassword'
-    #     User.objects.create_user(
-    #         username=test_username, 
-    #         first_name='test', 
-    #         last_name='user', 
-    #         password=test_password, 
-    #         role=User.Role.TEACHER
-    #     )
-
-    #     self.selenium.get(f'{self.live_server_url}/accounts/login/')
-
-    #     username_input = self.selenium.find_element(By.NAME, 'username')
-    #     password_input = self.selenium.find_element(By.NAME, 'password')
-    #     submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
-
-    #     username_input.send_keys(test_username)
-    #     password_input.send_keys(test_password)
-        
-    #     self.selenium.execute_script("arguments[0].scrollIntoView();", submit_button)
-
-    #     submit_button.click()
-
-    #     self.selenium.get(f'{self.live_server_url}/create-quiz/')
-
-    #     WebDriverWait(self.selenium, 5)
-
-    #     WebDriverWait(self.selenium, 10).until(EC.presence_of_element_located((By.NAME, 'title')))
-
-    #     title = self.selenium.find_element(By.CLASS_NAME, 'textinput')
-    #     title.send_keys('Test Quiz')
-    #     WebDriverWait(self.selenium, 5)
-
-    #     create_quiz = WebDriverWait(self.selenium, 10).until(
-    #         EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[type="submit"]'))
-    #     )
-    #     self.selenium.execute_script("arguments[0].click();", create_quiz)
-
-    #     WebDriverWait(self.selenium, 10).until(
-    #         lambda driver: driver.current_url != f"{self.live_server_url}/create-quiz/"
-    #     )
-
-    #     print("Updated URL:", self.selenium.current_url) 
-
-    #     WebDriverWait(self.selenium, 10).until(
-    #         lambda driver: driver.execute_script("return document.readyState") == "complete"
-    #     )
-
-    #     written_question = WebDriverWait(self.selenium, 10).until(
-    #         EC.element_to_be_clickable((By.ID, "id_question_type_1"))
-    #     )
-    #     written_question.click()
-
-    #     continue_button = self.selenium.find_element(By.CLASS_NAME, 'form-button')
-    #     self.selenium.execute_script("arguments[0].scrollIntoView();", continue_button)
-    #     continue_button.click()
-
-    #     question_text = WebDriverWait(self.selenium, 10).until(
-    #         EC.presence_of_element_located((By.NAME, 'text'))
-    #     )
-    #     question_text.send_keys('What is the capital of France?')
-
-    #     answer_text = WebDriverWait(self.selenium, 10).until(
-    #         EC.presence_of_element_located((By.NAME, 'answer'))
-    #     )
-    #     answer_text.send_keys('Paris')
-
     
+    def test_create_quiz_WRITTEN(self):
+        test_username = 'testuser'
+        test_password = 'secretpassword'
+        User.objects.create_user(
+            username=test_username, 
+            first_name='test', 
+            last_name='user', 
+            password=test_password, 
+            role=User.Role.TEACHER
+        )
+
+        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+        username_input = self.selenium.find_element(By.NAME, 'username')
+        password_input = self.selenium.find_element(By.NAME, 'password')
+        submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+
+        username_input.send_keys(test_username)
+        password_input.send_keys(test_password)
+        
+        self.selenium.execute_script("arguments[0].scrollIntoView();", submit_button)
+
+        submit_button.click()
+
+        self.selenium.get(f'{self.live_server_url}/create-quiz/')
+
+        WebDriverWait(self.selenium, 5)
+
+        WebDriverWait(self.selenium, 10).until(EC.presence_of_element_located((By.NAME, 'title')))
+
+        title = self.selenium.find_element(By.CLASS_NAME, 'textinput')
+        title.send_keys('Test Quiz')
+        WebDriverWait(self.selenium, 5)
+
+        create_quiz = WebDriverWait(self.selenium, 10).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[type="submit"]'))
+        )
+        self.selenium.execute_script("arguments[0].click();", create_quiz)
+
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.current_url != f"{self.live_server_url}/create-quiz/"
+        )
+
+        print("Updated URL:", self.selenium.current_url) 
+
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.execute_script("return document.readyState") == "complete"
+        )
+
+        written_question = WebDriverWait(self.selenium, 10).until(
+            EC.element_to_be_clickable((By.ID, "id_question_type_1"))
+        )
+        written_question.click()
+
+        continue_button = self.selenium.find_element(By.CLASS_NAME, 'form-button')
+        self.selenium.execute_script("arguments[0].scrollIntoView();", continue_button)
+        continue_button.click()
+
+        question_text = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.NAME, 'text'))
+        )
+        question_text.send_keys('What is the capital of France?')
+
+        answer_text = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.NAME, 'answer'))
+        )
+
+        answer_text.send_keys('Paris')
+
+        save_quiz_button = WebDriverWait(self.selenium, 15).until(
+            EC.visibility_of_element_located((By.ID, 'save-quiz'))
+        )
+
+        self.selenium.execute_script("arguments[0].scrollIntoView({block: 'center'});", save_quiz_button)
+
+        self.selenium.execute_script("arguments[0].click();", save_quiz_button)
+
+        WebDriverWait(self.selenium, 15).until(
+            lambda driver: driver.execute_script("return document.readyState") == "complete" 
+            and "/search/" in driver.current_url
+        )
+
+
+        success_message = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.CLASS_NAME, 'alert-success'))
+        ).text
+
+        quiz_title = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.CLASS_NAME, 'quiz-view-title'))
+        ).text
+
+        self.assertEqual(success_message, 'Quiz saved successfully!')
+        self.assertEqual(quiz_title, 'Test Quiz')
+
