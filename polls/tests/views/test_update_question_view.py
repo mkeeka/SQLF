@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from polls.forms.QuizCreationForms import DragDropQuestionForm, WrittenQuestionForm
 from polls.models import User, Quiz, MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
+from polls.models.QuestionResponse import QuestionDragDropResponse
 
 class UpdateQuestionViewTestCase(TestCase):
     fixtures = [
@@ -18,6 +19,23 @@ class UpdateQuestionViewTestCase(TestCase):
         self.mcq_question = MultipleChoiceQuestion.objects.get(pk=1)
         self.dragdrop_question = DragDropQuestion.objects.get(pk=2)
         self.written_question = WrittenQuestion.objects.get(pk=3)
+
+    
+    def test_dragdrop_update_correctness_exact_match(self):
+        """Test update_correctness for DragDrop with exact match"""
+        # Configure the question
+        self.dragdrop_question.correct_answer = "apple orange banana"
+        self.dragdrop_question.save()
+
+        # Test with exact match
+        response = QuestionDragDropResponse.objects.create(
+            user=self.student.username,
+            response=str(["apple", "orange", "banana"]),
+            host=self.teacher,
+            question=self.dragdrop_question
+        )
+        response.update_correctness()
+        self.assertTrue(response.is_correct)
 
     def test_get_update_question_with_invalid_question_id(self):
         invalid_question_id = uuid.uuid4()
