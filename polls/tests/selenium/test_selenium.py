@@ -6,6 +6,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.firefox import GeckoDriverManager
 from django.contrib.auth.models import User
+from selenium.webdriver.common.action_chains import ActionChains
+
 from polls.models import User
 
 class MySeleniumTests(StaticLiveServerTestCase):
@@ -21,6 +23,78 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def tearDownClass(cls):
         cls.selenium.quit()
         super().tearDownClass()
+
+    def test_create_quiz_MCQ(self):
+        test_username = 'testuser'
+        test_password = 'secretpassword'
+        User.objects.create_user(
+            username=test_username, 
+            first_name='test', 
+            last_name='user', 
+            password=test_password, 
+            role=User.Role.TEACHER
+        )
+
+        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+        username_input = self.selenium.find_element(By.NAME, 'username')
+        password_input = self.selenium.find_element(By.NAME, 'password')
+        submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+
+        username_input.send_keys(test_username)
+        password_input.send_keys(test_password)
+        
+        self.selenium.execute_script("arguments[0].scrollIntoView();", submit_button)
+
+        submit_button.click()
+
+        self.selenium.get(f'{self.live_server_url}/create-quiz/')
+
+        WebDriverWait(self.selenium, 5)
+
+        WebDriverWait(self.selenium, 10).until(EC.presence_of_element_located((By.NAME, 'title')))
+
+        title = self.selenium.find_element(By.CLASS_NAME, 'textinput')
+        title.send_keys('Test Quiz')
+        WebDriverWait(self.selenium, 5)
+
+        create_quiz = WebDriverWait(self.selenium, 10).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[type="submit"]'))
+        )
+        self.selenium.execute_script("arguments[0].click();", create_quiz)
+
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.current_url != f"{self.live_server_url}/create-quiz/"
+        )
+
+        print("Updated URL:", self.selenium.current_url) 
+
+        WebDriverWait(self.selenium, 10).until(
+            lambda driver: driver.execute_script("return document.readyState") == "complete"
+        )
+
+        MCQ_question = WebDriverWait(self.selenium, 10).until(
+            EC.element_to_be_clickable((By.ID, "id_question_type_0"))
+        )
+        MCQ_question.click()
+
+        continue_button = self.selenium.find_element(By.CLASS_NAME, 'form-button')
+        self.selenium.execute_script("arguments[0].scrollIntoView();", continue_button)
+        continue_button.click()
+
+        question_text = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.NAME, 'text'))
+        )
+        question_text.send_keys('What is the capital of France?')
+
+        option_1 = self.selenium.find_element(By.NAME, 'option_1')
+        option_1.send_keys('Paris')
+
+        option_2 = self.selenium.find_element(By.NAME, 'option_2')
+        option_2.send_keys('London')
+
+        option_3 = self.selenium.find_element(By.NAME, 'option_3')
+        option_3.send_keys('Berlin')
 
     def test_page_title(self):
         self.selenium.get(f'{self.live_server_url}')
@@ -150,63 +224,62 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(success_message, 'Account created for testuserteacher')
         self.assertEqual(teach_home, 'Teacher Home')
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
+
+    # def test_create_quiz_WRITTEN(self):
+    #     test_username = 'testuser'
+    #     test_password = 'secretpassword'
+    #     User.objects.create_user(
+    #         username=test_username, 
+    #         first_name='test', 
+    #         last_name='user', 
+    #         password=test_password, 
+    #         role=User.Role.TEACHER
+    #     )
+
+    #     self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+    #     username_input = self.selenium.find_element(By.NAME, 'username')
+    #     password_input = self.selenium.find_element(By.NAME, 'password')
+    #     submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+
+    #     username_input.send_keys(test_username)
+    #     password_input.send_keys(test_password)
+    #     submit_button.click()
         
 
-    def test_create_quiz(self):
-        test_username = 'testuser'
-        test_password = 'secretpassword'
-        User.objects.create_user(
-            username=test_username, 
-            first_name='test', 
-            last_name='user', 
-            password=test_password, 
-            role=User.Role.TEACHER
-        )
+    #     self.selenium.get(f'{self.live_server_url}/create-quiz/')
 
-        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+    #     WebDriverWait(self.selenium, 10).until(EC.presence_of_element_located((By.NAME, 'title')))
 
-        username_input = self.selenium.find_element(By.NAME, 'username')
-        password_input = self.selenium.find_element(By.NAME, 'password')
-        submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+    #     title = self.selenium.find_element(By.CLASS_NAME, 'textinput')
+    #     title.send_keys('Test Quiz')
 
-        username_input.send_keys(test_username)
-        password_input.send_keys(test_password)
-        submit_button.click()
-        
+    #     create_quiz = WebDriverWait(self.selenium, 10).until(
+    #         EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[type="submit"]'))
+    #     )
+    #     self.selenium.execute_script("arguments[0].scrollIntoView();", create_quiz)
+    #     create_quiz.click()
 
-        self.selenium.get(f'{self.live_server_url}/create-quiz/')
+    #     MCQ_question = WebDriverWait(self.selenium, 10).until(
+    #         EC.presence_of_element_located((By.ID, 'id_question_type_0'))
+    #     )
+    #     MCQ_question.click()
 
-        WebDriverWait(self.selenium, 10).until(EC.presence_of_element_located((By.NAME, 'title')))
+    #     continue_button = self.selenium.find_element(By.CLASS_NAME, 'form-button')
+    #     continue_button.click()
 
-        title = self.selenium.find_element(By.CLASS_NAME, 'textinput')
-        title.send_keys('Test Quiz')
+    #     question_text = WebDriverWait(self.selenium, 10).until(
+    #         EC.presence_of_element_located((By.NAME, 'text'))
+    #     )
+    #     question_text.send_keys('What is the capital of France?')
 
-        create_quiz = WebDriverWait(self.selenium, 10).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[type="submit"]'))
-        )
-        self.selenium.execute_script("arguments[0].scrollIntoView();", create_quiz)
-        create_quiz.click()
+    #     option_1 = self.selenium.find_element(By.NAME, 'option_1')
+    #     option_1.send_keys('Paris')
 
-        MCQ_question = WebDriverWait(self.selenium, 10).until(
-            EC.presence_of_element_located((By.ID, 'id_question_type_0'))
-        )
-        MCQ_question.click()
+    #     option_2 = self.selenium.find_element(By.NAME, 'option_2')
+    #     option_2.send_keys('London')
 
-        continue_button = self.selenium.find_element(By.CLASS_NAME, 'form-button')
-        continue_button.click()
-
-        question_text = WebDriverWait(self.selenium, 10).until(
-            EC.presence_of_element_located((By.NAME, 'text'))
-        )
-        question_text.send_keys('What is the capital of France?')
-
-        option_1 = self.selenium.find_element(By.NAME, 'option_1')
-        option_1.send_keys('Paris')
-
-        option_2 = self.selenium.find_element(By.NAME, 'option_2')
-        option_2.send_keys('London')
-
-        option_3 = self.selenium.find_element(By.NAME, 'option_3')
-        option_3.send_keys('Berlin')
+    #     option_3 = self.selenium.find_element(By.NAME, 'option_3')
+    #     option_3.send_keys('Berlin')
 
     
