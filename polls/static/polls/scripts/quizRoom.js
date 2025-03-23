@@ -82,30 +82,32 @@ function initializeWebSocket() {
 
 		// Show Correct Answer
 		else if (data.type === "showCorrectAnswer") {
-			var correctAnswer = [];
-
-			// Marking up LaTeX answers accordingly
-			for (let i = 0; i < aData.correct_options.length; i++) {
-				let index = aData.correct_options[i] - 1;
-				let element;
-				
-				if (aData.latex_answers[index]) {
-					console.log("Latex answer: ", aData.options[index]);
-					element = `\\( ${aData.options[index]} \\)`;
-				} else {
-					console.log("Non-latex answer: ", aData.options[index]);
-					element = aData.options[index];
-				}
-
-				correctAnswer.push(element);
-			}
-
-			console.log("Correct Answer: ", correctAnswer);
-
+			
 			let correctAnswerDisplay = document.getElementById("correctAnswerDisplay");
 			
 			if (data.showAnswer) {
 				if (document.getElementById("mcqContainer").style.display === "block" ){
+
+					var correctAnswer = [];
+
+					// Marking up LaTeX answers accordingly
+					for (let i = 0; i < aData.correct_options.length; i++) {
+						let index = aData.correct_options[i] - 1;
+						let element;
+						
+						if (aData.latex_answers[index]) {
+							console.log("Latex answer: ", aData.options[index]);
+							element = `\\( ${aData.options[index]} \\)`;
+						} else {
+							console.log("Non-latex answer: ", aData.options[index]);
+							element = aData.options[index];
+						}
+
+						correctAnswer.push(element);
+					}
+
+					console.log("Correct Answer: ", correctAnswer);
+
 					// Standard MCQ display
 					correctAnswerDisplay.innerHTML = `<span style="color: #ffedd8 !important; font-size: 32px !important;">Correct Answer:</span><br><span style="display: block; padding-left: 30px; font-size: 30px !important;">${correctAnswer}</span>`;
 					correctAnswerDisplay.classList.add("latex");
@@ -128,8 +130,13 @@ function initializeWebSocket() {
 
 					for (let index = 0; index < correctWords.length; index++) {
 						if (dropZones[index]) {
+							if (dropZones[index].textContent === correctWords[index]) {
+								dropZones[index].style.backgroundColor = "#59ff00";
+							}
+							else {
+								dropZones[index].style.backgroundColor = "#ff5900";
+							}
 							dropZones[index].textContent = correctWords[index];
-							dropZones[index].style.backgroundColor = "#59ff00"; 
 							dropZones[index].style.color = "#774936";
 							dropZones[index].style.paddingTop = "5px";  
 							dropZones[index].style.paddingBottom = "10px";  
@@ -141,8 +148,9 @@ function initializeWebSocket() {
 					}
 				} 
 				else  {
-					if (correctAnswer && correctAnswer.trim() !== "") {
-						correctAnswerDisplay.textContent = "Example Answer: " + correctAnswer;
+					// TODO: What even is this?
+					if (data.correctAnswer && data.correctAnswer.trim() !== "") {
+						correctAnswerDisplay.textContent = "Example Answer: " + data.correctAnswer;
 						correctAnswerDisplay.style.display = "block";
 					} 
 					else {
