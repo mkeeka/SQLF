@@ -1,4 +1,5 @@
 var correctAnswer = null;
+var completeSentence = null;
 document.getElementById('quiz-code').textContent = window.opener.hostName;
 window.addEventListener("message", function(event) {
 	console.log("Received message:", event.data);
@@ -6,8 +7,8 @@ window.addEventListener("message", function(event) {
 
 	if(typeof data==="string"){
 		if(data==="On"){
-			document.getElementById('correctAnswerTextMCQ').innerHTML = `<span style="display: block; padding-left: 30px;">Correct Answer: ${correctAnswer}</span>`;
-			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; padding-left: 30px;">Correct Answer: ${correctAnswer}</span>`;
+			document.getElementById('correctAnswerTextMCQ').innerHTML = `Correct Answer: ${correctAnswer}`;
+			document.getElementById('correctAnswerTextDAD').innerHTML = `Correct Answer: ${correctAnswer}<br>Complete Sentence: ${completeSentence}`;
 			if (window.MathJax) {
 				console.log("MathJax:", window.MathJax);
 
@@ -145,6 +146,7 @@ window.addEventListener("message", function(event) {
 					}).catch((err) => console.error("MathJax error:", err));
 				}
 				correctAnswer = qData.correct_answer.replace(/ /g, ", ");
+				completeSentence = questionElement.innerHTML.replace(/___/g, () => qData.draggable_words.shift());
 			}
 
 			else if (qData.question_type === "WRITTEN") {
