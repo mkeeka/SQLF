@@ -180,11 +180,19 @@ function createWebSocket() {
             // Update the global var
             for (let i = 0; i < data.responses.length; i++) {
                 let response = data.responses[i];
-                writtenResponses[response.user] = response.response;
+        
+                // Ensure the student has an array to store multiple responses
+                if (!writtenResponses[response.user]) {
+                    writtenResponses[response.user] = [];
+                }
+        
+                // Append the new response instead of overwriting
+                writtenResponses[response.user].push(response.response);
             }
         
             renderWrittenResponses();
         }
+        
         
         
         //UPDATING THE COUNTS FOR MCQ
@@ -377,8 +385,8 @@ function renderWrittenResponses() {
     let responseContainer = document.getElementById("studentResponses");
     responseContainer.innerHTML = ""; // Clear previous responses
 
-    for (const [student, response] of Object.entries(writtenResponses)) {
-        // Create a wrapper div for each student's response
+    for (const [student, responses] of Object.entries(writtenResponses)) {
+        // Create a wrapper div for each student's responses
         let responseDiv = document.createElement("div");
         responseDiv.className = "student-response";
 
@@ -387,23 +395,31 @@ function renderWrittenResponses() {
         toggleButton.textContent = student;
         toggleButton.className = "toggle-response";
 
-        // Create a text area to display the response
-        let responseTextArea = document.createElement("textarea");
-        responseTextArea.value = response;
-        responseTextArea.readOnly = true;
-        responseTextArea.cols = 100;
-        responseTextArea.rows = 5;
-        responseTextArea.style.display = "none"; 
+        // Create a div to hold all responses (starts hidden)
+        let responsesContainer = document.createElement("div");
+        responsesContainer.style.display = "none";
 
-        // Toggle visibility on button click
+        // Toggle visibility when button is clicked
         toggleButton.onclick = function () {
-            responseTextArea.style.display = responseTextArea.style.display === "none" ? "block" : "none";
+            responsesContainer.style.display = responsesContainer.style.display === "none" ? "block" : "none";
         };
+
+        // Create text areas for each response the student has submitted
+        responses.forEach(response => {
+            let responseTextArea = document.createElement("textarea");
+            responseTextArea.value = response;
+            responseTextArea.readOnly = true;
+            responseTextArea.cols = 100;
+            responseTextArea.rows = 5;
+            responsesContainer.appendChild(responseTextArea);
+            responsesContainer.appendChild(document.createElement("br")); // Add spacing
+        });
 
         // Append elements
         responseDiv.appendChild(toggleButton);
-        responseDiv.appendChild(responseTextArea);
+        responseDiv.appendChild(responsesContainer);
         responseContainer.appendChild(responseDiv);
     }
 }
+
 
