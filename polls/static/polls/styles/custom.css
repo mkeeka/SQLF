@@ -1056,7 +1056,7 @@ mjx-container[jax="CHTML"][display="true"] {
     margin-bottom: 5px;
 }
 
-.correctAnswerText{
+.correctAnswerTextDAD, .correctAnswerTextMCQ{
     color: #59ff00;
     font-size: 20px !important;
     padding-left: 10px !important;
@@ -1238,11 +1238,6 @@ mjx-container[jax="CHTML"][display="true"] {
 #guestStatus{
     max-width: 200px !important;
 
-}
-
-#correctAnswerText{
-    color: #59ff00 !important;
-    font-size: 32px !important;
 }
 
 #options{
