@@ -6,16 +6,18 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.firefox import GeckoDriverManager
 from django.contrib.auth.models import User
-from selenium.webdriver.common.action_chains import ActionChains
-
 from polls.models import User
 
 class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        options = webdriver.FirefoxOptions()
+        options.add_argument("--headless")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920x1080")
         cls.selenium = webdriver.Firefox(
-            service=Service(GeckoDriverManager().install())
+            service=Service(GeckoDriverManager().install()), options=options
         )
         cls.selenium.implicitly_wait(10)
 

@@ -32,7 +32,8 @@ class UpdateQuestionViewTestCase(TestCase):
             user=self.student.username,
             response=str(["apple", "orange", "banana"]),
             host=self.teacher,
-            question=self.dragdrop_question
+            question=self.dragdrop_question,
+            quiz=self.quiz
         )
         response.update_correctness()
         self.assertTrue(response.is_correct)
