@@ -13,13 +13,14 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def setUpClass(cls):
         super().setUpClass()
         options = webdriver.FirefoxOptions()
-        options.add_argument("--headless")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--window-size=1920x1080")
+
+        options.add_argument("--window-size=2000x2000")
         cls.selenium = webdriver.Firefox(
             service=Service(GeckoDriverManager().install()), options=options
         )
         cls.selenium.implicitly_wait(10)
+        cls.selenium.maximize_window()
+        
 
     @classmethod
     def tearDownClass(cls):
