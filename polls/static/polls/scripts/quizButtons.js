@@ -6,8 +6,8 @@ window.addEventListener("message", function(event) {
 
 	if(typeof data==="string"){
 		if(data==="On"){
-			document.getElementById('correctAnswerTextMCQ').innerHTML = `<span style="display: block; padding-left: 30px;">${correctAnswer}</span>`;
-			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; padding-left: 30px;">${correctAnswer}</span>`;
+			document.getElementById('correctAnswerTextMCQ').innerHTML = `<span style="display: block; padding-left: 30px;">Correct Answer: ${correctAnswer}</span>`;
+			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; padding-left: 30px;">Correct Answer: ${correctAnswer}</span>`;
 			if (window.MathJax) {
 				console.log("MathJax:", window.MathJax);
 
