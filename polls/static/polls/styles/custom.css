@@ -1273,7 +1273,7 @@ mjx-container[jax="CHTML"][display="true"] {
 .dropZone {
     display: inline-block; 
     vertical-align: middle; 
-    width: 100px; 
+    width: 180px; 
     height: 60px; 
     border: 2px dashed red;
     margin: 0 5px; 
@@ -1322,7 +1322,7 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 #question {
-	font-size: 40px;
+	font-size: 50px !important;
 }
 
 #correctAnswerText, #showCorrectAnswer {
