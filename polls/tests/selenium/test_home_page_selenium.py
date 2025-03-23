@@ -6,6 +6,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.firefox import GeckoDriverManager
 
+from polls.models import User
+
 class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
     def setUpClass(cls):
@@ -28,3 +30,32 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def test_page_title(self):
         self.selenium.get(f'{self.live_server_url}')
         self.assertEqual(self.selenium.title, 'Poll Monkey')
+    
+    def test_home_page(self):
+        test_username = 'testuser'
+        test_password = 'secretpassword'
+        User.objects.create_user(
+            username=test_username, 
+            first_name='test', 
+            last_name='user', 
+            password=test_password, 
+            role=User.Role.TEACHER
+        )
+
+        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+        username_input = self.selenium.find_element(By.NAME, 'username')
+        password_input = self.selenium.find_element(By.NAME, 'password')
+        submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+
+        username_input.send_keys(test_username)
+        password_input.send_keys(test_password)
+        
+        submit_button.click()
+
+        teacher_home = WebDriverWait(self.selenium, 10).until(
+            EC.presence_of_element_located((By.ID, 'teacher-home'))
+        ).text
+
+        self.assertEqual(teacher_home, 'Teacher Home')
+        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
