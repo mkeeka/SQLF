@@ -7,9 +7,8 @@ window.addEventListener("message", function(event) {
 
 	if(typeof data==="string"){
 		if(data==="On"){
-			document.getElementById('correctAnswerTextMCQ').innerHTML = `<span style="display: block; padding-left: 30px; font-size: 30px !important; color: #ffedd8 !important;">Correct Answer: <br> <span style="font-size: 30px !important; padding-left: 30px !important; color: #59ff00 !important;">${correctAnswer}</span></span>`;
-			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; padding-left: 30px; font-size: 30px !important; color: #ffedd8 !important;">Correct Answer: <br><span style="font-size: 30px !important; padding-left: 30px !important; color: #59ff00 !important;">${correctAnswer}</span><br>Complete Sentence: <br><span style="font-size: 30px !important; padding-left: 30px !important; color: #59ff00 !important;">${completeSentence}</span></span>`; 
-
+			document.getElementById('correctAnswerTextMCQ').innerHTML = `<span style="display: block; padding-left: 30px; font-size: 30px !important; font-weight: 500 !important; color: #ffedd8 !important;">Correct Answer: <br> <span style="font-size: 30px !important; padding-left: 30px !important; font-weight: 500 !important; color: #59ff00 !important;">${correctAnswer}</span></span>`;
+			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; font-size: 30px !important; font-weight: 500 !important; color: #ffedd8 !important;">Correct Answer: <br><span style="font-size: 30px !important; padding-left: 30px !important; font-weight: 500 !important; color: #59ff00 !important;">${correctAnswer}</span><br>Complete Sentence: <br><span style="font-size: 30px !important; padding-left: 30px !important; font-weight: 500 !important; color: #59ff00 !important;">${completeSentence}</span></span>`;  
 			if (window.MathJax) {
 				console.log("MathJax:", window.MathJax);
 
