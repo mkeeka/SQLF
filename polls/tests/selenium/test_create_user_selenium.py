@@ -5,8 +5,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.firefox import GeckoDriverManager
-from django.contrib.auth.models import User
-from polls.models import User
 
 class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
@@ -25,7 +23,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
     def tearDownClass(cls):
         cls.selenium.quit() 
-        
+
     def test_signup_student(self):
         self.selenium.get(f'{self.live_server_url}/signup/')
 
