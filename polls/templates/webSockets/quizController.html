@@ -24,8 +24,11 @@
         <div class="button-displayContain">
             <button id="RefreshBtn" style="margin-bottom: 5px;">Refresh Window</button>
         
-            <button href="{% url 'export_quiz_csv' quiz.id %}" style="margin-bottom: 5px;">Download Results</button>
-        </div>
+			<form action="{% url 'export_quiz_csv' quiz.id %}" method="get">
+    			{% csrf_token %}
+    			<button type="submit" style="margin-bottom: 5px;">Download Results</button>
+			</form>
+		</div>
         
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
