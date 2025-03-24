@@ -1,6 +1,7 @@
 import csv
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.db import database_sync_to_async
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
 import random
@@ -590,14 +591,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'banned_users': event['banned_users'],
             'active_users': event['active_users']   
         }))
-
-
-from channels.generic.websocket import AsyncWebsocketConsumer
-from channels.db import database_sync_to_async
-from polls.models import Quiz, User
         
 @database_sync_to_async
 def get_quiz(quiz_id):
+    from polls.models import Quiz, User
     quiz_id = int(quiz_id)
     quiz = Quiz.objects.get(id=quiz_id)  
     return quiz
