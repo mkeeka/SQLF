@@ -58,7 +58,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
 
         first_name_text = self.selenium.find_element(By.NAME, 'first_name')
         first_name_text.clear()
-        first_name_text.send_keys('testuser2')
+        first_name_text.send_keys('testuser2_firstname')
 
         submit_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
         submit_button.click()
@@ -70,7 +70,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
         self.selenium.get(f'{self.live_server_url}/profile/')
         first_name_text = self.selenium.find_element(By.NAME, 'first_name').get_attribute('value')
-        self.assertEqual(first_name_text, 'testuser2')
+        self.assertEqual(first_name_text, 'testuser2_firstname')
 
 
 
