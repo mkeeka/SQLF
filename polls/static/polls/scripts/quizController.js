@@ -10,6 +10,7 @@ const userType = "teacher";
 let allowGuests = true;
 var tempData = null;
 var currentQuiz = null;
+let writtenResponses = {};
 
 function createWebSocket() {
     // Determine WebSocket URL based on environment
@@ -147,9 +148,9 @@ function createWebSocket() {
                 document.getElementById("mcqContainer").style.display = "none";
                 document.getElementById("dragDropContainer").style.display = "none";
                 document.getElementById("writtenContainer").style.display = "block";  
-                
-                document.getElementById("writtenQuestionText").innerHTML = qData.text;  
-                if (data.is_latex){
+            
+                document.getElementById("writtenQuestionText").innerHTML = qData.text; 
+                if (data.is_latex) {
                     const tmp = document.getElementById("writtenQuestionText")
                     tmp.innerHTML = `\\( ${qData.text} \\)`;
                     tmp.classList.add("latex");
@@ -161,23 +162,42 @@ function createWebSocket() {
                         }).catch((err) => console.error("MathJax error:", err));
                     }
                 }
-                document.getElementById("writtenAnswerText").textContent = qData.answer;                   
-            }
+                document.getElementById("writtenAnswerText").textContent = qData.answer;
             
+                // Store responses in the global variable
+                writtenResponses = {};
+                qData.responses.forEach(response => {
+                    writtenResponses[response.user] = response.response;
+                });
+            
+                // Render responses
+                renderWrittenResponses();
+            }
+                      
         }
 
         else if (data.type === "updateWrittenAnswers") {
-            let responseText = "";
-        
+            // Update the global var
             for (let i = 0; i < data.responses.length; i++) {
-                let res = data.responses[i];
-                responseText += `Student: ${res.user}\nAnswer: ${res.response}\n\n`;
+                let response = data.responses[i];
+        
+                // Ensure the student has an array to store multiple responses
+                if (!writtenResponses[response.user]) {
+                    writtenResponses[response.user] = [];
+                }
+        
+                
+                if (!writtenResponses[response.user].includes(response.response)) {
+                    writtenResponses[response.user].push(response.response);
+                }
             }
         
-            document.getElementById("studentWrittenResponse").value = responseText;
+            renderWrittenResponses();
         }
         
-
+        
+        
+        
         //UPDATING THE COUNTS FOR MCQ
         else if (data.type === "updateCounts") {
             // Update the counts next to each answer
@@ -256,7 +276,7 @@ function createWebSocket() {
         else {
             console.log("Unknown message type: ", data);
         }
-        tempWindow.postMessage(data, "*");
+        //tempWindow.postMessage(data, "*");
     };
 
     quizSocket.onclose = function() {
@@ -362,3 +382,47 @@ document.getElementById("unbanUsrBtn").addEventListener("click", function() {
         }));
     }
 });
+
+//Literally just a reloading the student responses
+function renderWrittenResponses() {
+    let responseContainer = document.getElementById("studentResponses");
+    responseContainer.innerHTML = ""; // Clear previous responses
+
+    for (const [student, responses] of Object.entries(writtenResponses)) {
+        // Create a wrapper div for each student's responses
+        let responseDiv = document.createElement("div");
+        responseDiv.className = "student-response";
+
+        // Create a button to toggle response visibility
+        let toggleButton = document.createElement("button");
+        toggleButton.textContent = student;
+        toggleButton.className = "toggle-response";
+
+        // Create a div to hold all responses (starts hidden)
+        let responsesContainer = document.createElement("div");
+        responsesContainer.style.display = "none";
+
+        // Toggle visibility when button is clicked
+        toggleButton.onclick = function () {
+            responsesContainer.style.display = responsesContainer.style.display === "none" ? "block" : "none";
+        };
+
+        // Create text areas for each response the student has submitted
+        responses.forEach(response => {
+            let responseTextArea = document.createElement("textarea");
+            responseTextArea.value = response;
+            responseTextArea.readOnly = true;
+            responseTextArea.cols = 100;
+            responseTextArea.rows = 5;
+            responsesContainer.appendChild(responseTextArea);
+            responsesContainer.appendChild(document.createElement("br")); // Add spacing
+        });
+
+        // Append elements
+        responseDiv.appendChild(toggleButton);
+        responseDiv.appendChild(responsesContainer);
+        responseContainer.appendChild(responseDiv);
+    }
+}
+
+
