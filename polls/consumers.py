@@ -386,7 +386,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 # Fetch only the latest response from the user who just submitted
                 student_responses = [{"user": username, "response": selected_option}]
 
-
                 # Send responses to the teacher
                 await self.channel_layer.group_send(self.group_name, {
                     "type": "updateWrittenAnswersMessage",

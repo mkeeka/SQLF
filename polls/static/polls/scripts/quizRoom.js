@@ -342,7 +342,6 @@ document.getElementById("submitDragDropAnswer").addEventListener("click", functi
 
 //submit written answer
 document.getElementById("submitWrittenAnswer").addEventListener("click", function () {
-	console.log(document.getElementById("question").textContent);
 	let writtenAnswer = document.getElementById("writtenAnswer").value;
 	quizSocket.send(JSON.stringify({
 		"type": "answerSelection",

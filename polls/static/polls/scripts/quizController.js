@@ -276,7 +276,7 @@ function createWebSocket() {
         else {
             console.log("Unknown message type: ", data);
         }
-        tempWindow.postMessage(data, "*");
+        //tempWindow.postMessage(data, "*");
     };
 
     quizSocket.onclose = function() {

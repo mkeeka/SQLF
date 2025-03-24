@@ -34,7 +34,6 @@ window.addEventListener("message", function(event) {
 		const questionElement = document.getElementById('question');
 			
 		const qData = data.aData;
-		
 
 		if (data.type === "qANDa") {
 			// data.qData contains the question text.
@@ -153,7 +152,7 @@ window.addEventListener("message", function(event) {
 				document.getElementById("mcqContainer").style.display = "none";
 				document.getElementById("dragDropContainer").style.display = "none";
 				document.getElementById("writtenContainer").style.display = "block";  
-				document.getElementById("writtenQuestionText").innerHTML = qData.text;  
+				//document.getElementById("writtenQuestionText").innerHTML = qData.text;  
 				if (data.is_latex){
 					const tmp = document.getElementById("writtenQuestionText")
 					tmp.innerHTML = `\\( ${qData.text} \\)`;
@@ -166,7 +165,7 @@ window.addEventListener("message", function(event) {
 						}).catch((err) => console.error("MathJax error:", err));
 					}
 				}
-				document.getElementById("writtenAnswerText").textContent = qData.answer;                   
+				//document.getElementById("writtenAnswerText").textContent = qData.answer;                   
 			}
 
 		}
@@ -198,11 +197,9 @@ window.addEventListener("message", function(event) {
 			document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
 		}
 		else if (data.type === "updateWrittenAnswers") {
-			console.log("Hello");
 			const container = document.getElementById("studentResponsesContainer");
 		
 			let res = data.responses[0];
-			console.log("Response: ", res);
 	
 			// Create a new textbox for each student's response
 			let responseBox = document.createElement("textarea");
