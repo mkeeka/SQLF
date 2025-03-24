@@ -77,14 +77,16 @@ class GetCSVViewTestCase(TestCase):
             question=mcq,
             response="2",  # This is stored as the option number, not the value
             host=self.teacher,
-            is_correct=True  
+            is_correct=True,
+            quiz=self.quiz  
         )
         QuestionMCQResponse.objects.create(
             user="bobdoe",
             question=mcq,
             response="4",
             host=self.teacher,
-            is_correct=True
+            is_correct=True,
+            quiz=self.quiz
         )
 
         response = self.client.get(self.export_url)
@@ -111,7 +113,8 @@ class GetCSVViewTestCase(TestCase):
             question=mcq,
             response="5",  # Out of range (options are 1-4)
             host=self.teacher,
-            is_correct=False
+            is_correct=False,
+            quiz=self.quiz
         )
 
         response = self.client.get(self.export_url)
@@ -137,7 +140,8 @@ class GetCSVViewTestCase(TestCase):
             question=mcq,
             response="invalid",  # Non-numeric
             host=self.teacher,
-            is_correct=False
+            is_correct=False,
+            quiz=self.quiz
         )
 
         response = self.client.get(self.export_url)
@@ -157,7 +161,8 @@ class GetCSVViewTestCase(TestCase):
             question=written_question,
             response="Force attracting objects",
             host=self.teacher,
-            is_correct=True  
+            is_correct=True,
+            quiz=self.quiz
         )
 
         response = self.client.get(self.export_url)
@@ -176,3 +181,25 @@ class GetCSVViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), "Quiz not found!")
+    
+    def test_drag_drop_question_in_csv(self):
+        drag_drop_question = DragDropQuestion.objects.create(
+            quiz=self.quiz,
+            text="Test for ___ and ___ questions",
+            correct_answer="drag,drop",
+            draggable_words=["drag", "drop"]
+        )
+        
+        QuestionDragDropResponse.objects.create(
+            user="testUser",
+            question=drag_drop_question,
+            response="Test for drag and drop questions",
+            host=self.teacher,
+            is_correct=True,
+            quiz=self.quiz
+        )
+
+
+        response = self.client.get(self.export_url)
+        csv_content = response.content.decode("utf-8")
+        self.assertIn("Test for ___ and ___ questions,testUser,Test for drag and drop questions,Yes", csv_content)

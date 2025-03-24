@@ -8,7 +8,8 @@ class QuestionResponse(models.Model):
     user = models.TextField(default="")
     response = models.TextField(default="")  
     is_correct = models.BooleanField(default=False)
-    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")  
+    host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="%(class)s_hosted_responses")
+    quiz = models.ForeignKey('Quiz', on_delete=models.CASCADE, related_name="%(class)s_responses")
 
     def update_correctness(self):
         if isinstance(self.question, MultipleChoiceQuestion):
