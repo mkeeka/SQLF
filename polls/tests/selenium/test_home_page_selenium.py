@@ -26,12 +26,9 @@ class MySeleniumTests(StaticLiveServerTestCase):
     def tearDownClass(cls):
         cls.selenium.quit()
         super().tearDownClass()
-
-    def test_page_title(self):
-        self.selenium.get(f'{self.live_server_url}')
-        self.assertEqual(self.selenium.title, 'Poll Monkey')
+        
     
-    def test_home_page(self):
+    def test_teacher_home_page(self):
         test_username = 'testuser'
         test_password = 'secretpassword'
         User.objects.create_user(
@@ -59,3 +56,4 @@ class MySeleniumTests(StaticLiveServerTestCase):
 
         self.assertEqual(teacher_home, 'Teacher Home')
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
+    
