@@ -186,12 +186,15 @@ function createWebSocket() {
                     writtenResponses[response.user] = [];
                 }
         
-                // Append the new response instead of overwriting
-                writtenResponses[response.user].push(response.response);
+                
+                if (!writtenResponses[response.user].includes(response.response)) {
+                    writtenResponses[response.user].push(response.response);
+                }
             }
         
             renderWrittenResponses();
         }
+        
         
         
         

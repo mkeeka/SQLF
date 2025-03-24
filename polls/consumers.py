@@ -267,7 +267,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.models.Quiz import Quiz
-        from polls.views import authorisedHosts
+        from polls.models.Quiz import User
+        from polls.views import authorisedHosts  
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
         # If the host (teacher) leaves, remove all students
@@ -280,6 +281,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                         'type': 'redirectMessage',
                         'url': '/home/'
                     })
+
             quiz = ChatConsumer.localSelectedQuiz[self.host_name]
             quiz = await get_quiz(quiz)
             host = await sync_to_async(User.objects.get)(username=self.host_name)
@@ -381,10 +383,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
                 )
 
-                # Fetch all responses for this question
-                student_responses = await sync_to_async(lambda: list(
-                    QuestionWrittenResponse.objects.filter(question=question).values("user", "response")
-                ))()
+                # Fetch only the latest response from the user who just submitted
+                student_responses = [{"user": username, "response": selected_option}]
+
 
                 # Send responses to the teacher
                 await self.channel_layer.group_send(self.group_name, {
