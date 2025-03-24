@@ -184,13 +184,13 @@ function initializeWebSocket() {
 		else if (data.type === 'username') {
 			usernameElement = document.getElementById('username');
 			username = data.username;
-			const roomTitleElement = document.getElementById('roomTitle');
+			// const roomTitleElement = document.getElementById('roomTitle');
 			if (username) {
 				usernameElement.textContent = data.username;
 			}
-			if (roomTitleElement) {
-				roomTitleElement.textContent = "Quiz Room hosted by: " + data.hostName;
-			}
+			// if (roomTitleElement) {
+			// 	roomTitleElement.textContent = "Quiz Room hosted by: " + data.hostName;
+			// }
 		}
 
 		else if (data.type === 'guestStatus') {
