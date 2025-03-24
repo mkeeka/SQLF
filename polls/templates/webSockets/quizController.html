@@ -24,8 +24,11 @@
         <div class="button-displayContain">
             <button id="RefreshBtn" style="margin-bottom: 5px;">Refresh Window</button>
         
-            <button href="{% url 'export_quiz_csv' quiz.id %}" style="margin-bottom: 5px;">Download Results</button>
-        </div>
+			<form action="{% url 'export_quiz_csv' quiz.id %}" method="get">
+    			{% csrf_token %}
+    			<button type="submit" style="margin-bottom: 5px;">Download Results</button>
+			</form>
+		</div>
         
         <!-- Input for the teacher to type a question
 		<h3>Ask a Question</h3>
@@ -94,32 +97,30 @@
             </div>
         </div>
         
-        <div class="controller-box">
+        <div class="ban-box">
             <!-- Display active students -->
-            <h4>Active Students</h4>
+            <h4 style="position: relative; left: 5px !important; top: 30px !important; max-width: 100px !important; margin-left: 25px !important;">Active Students:</h4>
             <textarea id="studentLog" cols="100" rows="10" readonly></textarea>
 
             <!-- Banning students -->
-            <h4>Banned students</h4>
+            <h4 style="position: relative; left: 5px !important; top: 30px !important; max-width: 100px !important; margin-left: 60px !important;">Banned students:</h4>
             <textarea id="BannedUsers" cols="100" rows="10" readonly></textarea>
 
             <br>
             <br>
 
-            <select name="Ban a user" id="to_ban"></select>
-            <button id="banUsrBtn">Ban User</button>
-
-            <br>
-            <br>
-
-            <select name="Unban a user" id="to_unban"></select>
-            <button id="unbanUsrBtn">Unban User</button>
+            <div class="ban-actions">
+                <select name="Ban a user" id="to_ban"></select>
+                <button id="banUsrBtn">Ban User</button>
+        
+                <br><br>
+        
+                <select name="Unban a user" id="to_unban"></select>
+                <button id="unbanUsrBtn">Unban User</button>
+            </div>
         </div>
         
 
-    <!-- Hidden variables for server-side template values -->
-    <input type="hidden" id="hostNameValue" value="">
-    <input type="hidden" id="environmentValue" value="">
 </body>
 {% endblock %}
 

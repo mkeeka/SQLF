@@ -1,4 +1,5 @@
 var correctAnswer = null;
+var completeSentence = null;
 document.getElementById('quiz-code').textContent = window.opener.hostName;
 window.addEventListener("message", function(event) {
 	console.log("Received message:", event.data);
@@ -6,18 +7,22 @@ window.addEventListener("message", function(event) {
 
 	if(typeof data==="string"){
 		if(data==="On"){
-			correctAnswer.innerHTML = `<span style="color: #ffedd8;">Correct Answer:</span><br><span style="display: block; padding-left: 30px;">${correctAnswer}</span>`;
-			document.getElementById('correctAnswerText').innerHTML = correctAnswer; 
-			const ans = document.getElementById('correctAnswerText');
+			document.getElementById('correctAnswerTextMCQ').innerHTML = `<div style="border: 1px solid rgb(255, 255, 255); margin-top: 20px; margin-bottom: 20px; margin-right: 20px; margin-left: 20px; opacity: 0.25;"></div><span style="display: block; font-size: 30px !important; font-weight: 500 !important; color: #ffedd8 !important;">Correct Answer: <br> <span style="font-size: 30px !important; padding-left: 60px !important; font-weight: 500 !important; color: #59ff00 !important;">${correctAnswer}</span></span>`;
+			document.getElementById('correctAnswerTextDAD').innerHTML = `<span style="display: block; font-size: 30px !important; font-weight: 500 !important; color: #ffedd8 !important;">Correct Answer: <br><span style="font-size: 30px !important; padding-left: 30px !important; font-weight: 500 !important; color: #59ff00 !important;">${correctAnswer}</span><br>Complete Sentence: <br><span style="font-size: 30px !important; padding-left: 30px !important; font-weight: 500 !important; color: #59ff00 !important;">${completeSentence}</span></span>`;  
 			if (window.MathJax) {
 				console.log("MathJax:", window.MathJax);
 
-				MathJax.typesetPromise([ans]).then(() => {
+				MathJax.typesetPromise([document.getElementById('correctAnswerTextMCQ')]).then(() => {
+					console.log("MathJax re-rendered successfully.");
+				}).catch((err) => console.error("MathJax error:", err));
+
+				MathJax.typesetPromise([document.getElementById('correctAnswerTextDAD')]).then(() => {
 					console.log("MathJax re-rendered successfully.");
 				}).catch((err) => console.error("MathJax error:", err));
 			}
 		}else{
-			document.getElementById('correctAnswerText').innerHTML = "";
+			document.getElementById('correctAnswerTextMCQ').innerHTML = "";
+			document.getElementById('correctAnswerTextDAD').innerHTML = "";
 		}
 	}else{
 
@@ -125,9 +130,8 @@ window.addEventListener("message", function(event) {
 				document.getElementById("dragDropContainer").style.display = "block";
 				document.getElementById("writtenContainer").style.display = "none";
 				
-				document.getElementById("incompleteSentence").textContent = qData.incomplete_sentence;
 				const tmp = document.getElementById("options");
-				tmp.innerHTML = "Options: " + qData.draggable_words.map(word => {
+				tmp.innerHTML = qData.draggable_words.map(word => {
 					if (/^\$\$.*\$\$$/.test(word)) {
 						return `<span class="latex">${word}</span>`;
 					} else {
@@ -141,7 +145,8 @@ window.addEventListener("message", function(event) {
 						console.log("MathJax re-rendered successfully.");
 					}).catch((err) => console.error("MathJax error:", err));
 				}
-				document.getElementById("correctAnswerText").textContent = qData.correct_answer;
+				correctAnswer = qData.correct_answer.replace(/ /g, ", ");
+				completeSentence = questionElement.innerHTML.replace(/___/g, () => qData.draggable_words.shift());
 			}
 
 			else if (qData.question_type === "WRITTEN") {
