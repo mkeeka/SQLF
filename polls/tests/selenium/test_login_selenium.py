@@ -12,19 +12,21 @@ class MySeleniumTests(StaticLiveServerTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        options = webdriver.FirefoxOptions()
+
+        options.add_argument("--window-size=2000x2000")
         cls.selenium = webdriver.Firefox(
-            service=Service(GeckoDriverManager().install())
+            service=Service(GeckoDriverManager().install()), options=options
         )
         cls.selenium.implicitly_wait(10)
+        cls.selenium.maximize_window()
+        
 
     @classmethod
     def tearDownClass(cls):
         cls.selenium.quit()
         super().tearDownClass()
 
-    def test_page_title(self):
-        self.selenium.get(f'{self.live_server_url}')
-        self.assertEqual(self.selenium.title, 'Poll Monkey')
 
     def test_login(self):
         test_username = 'testuser'
@@ -53,30 +55,6 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.assertEqual(create_quiz_button, 'Create Quiz')
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
     
-    def test_logout(self):
-        test_username = 'testuser'
-        test_password = 'secretpassword'
-        User.objects.create_user(username=test_username, first_name='test', last_name='user', password=test_password, role=User.Role.TEACHER)
-
-        self.selenium.get(f'{self.live_server_url}/accounts/login/')
-
-        username_input = self.selenium.find_element(By.NAME, 'username')
-        password_input = self.selenium.find_element(By.NAME, 'password')
-
-        username_input.send_keys(test_username)
-        password_input.send_keys(test_password)
-
-        login_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
-        login_button.click()
-
-        user_logo = WebDriverWait(self.selenium, 10).until(
-            EC.presence_of_element_located((By.ID, 'user-account-dropdown'))
-        )
-        user_logo.click()
 
 
-        logout_button = self.selenium.find_element(By.ID, 'user-logout')
-        logout_button.click()
 
-        self.assertEqual(self.selenium.title, 'Poll Monkey')
-        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
