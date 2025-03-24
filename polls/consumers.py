@@ -267,8 +267,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.models.Quiz import Quiz
-        from polls.models.Quiz import User
-        from polls.views import authorisedHosts  
+        from polls.models import User
+        from polls.views import authorisedHosts 
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
         # If the host (teacher) leaves, remove all students
