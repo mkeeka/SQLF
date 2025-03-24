@@ -36,7 +36,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         self.selenium.get(f'{self.live_server_url}')
         home_link = self.selenium.find_element(By.ID, 'home')
         home_link.click()
-        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/')
+        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
     
     
 
