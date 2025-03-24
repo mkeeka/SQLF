@@ -1,0 +1,58 @@
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from selenium import webdriver
+from selenium.webdriver.firefox.service import Service
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.firefox import GeckoDriverManager
+from selenium.webdriver.common.by import By
+from polls.models import User
+
+
+class MySeleniumTests(StaticLiveServerTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        options = webdriver.FirefoxOptions()
+
+        options.add_argument("--window-size=2000x2000")
+        cls.selenium = webdriver.Firefox(
+            service=Service(GeckoDriverManager().install()), options=options
+        )
+        cls.selenium.implicitly_wait(10)
+        cls.selenium.maximize_window()
+        
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.selenium.quit()
+        super().tearDownClass()
+
+
+    def test_quiz_list(self):
+        test_username = 'testuser'
+        test_password = 'secretpassword'
+        User.objects.create_user(username=test_username, first_name='test', last_name='user', password=test_password, role=User.Role.TEACHER)
+
+        self.selenium.get(f'{self.live_server_url}/accounts/login/')
+
+        username_input = self.selenium.find_element(By.NAME, 'username')
+        password_input = self.selenium.find_element(By.NAME, 'password')
+
+        username_input.send_keys(test_username)
+        password_input.send_keys(test_password)
+
+        login_button = self.selenium.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+        login_button.click()
+
+        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
+
+        quiz_list = self.selenium.find_element(By.ID, 'quiz-list')
+        quiz_list.click()
+
+        EC.WebDriverWait(self.selenium, 10).until(
+            self.selenium.current_url == f'{self.live_server_url}/search/'
+        )
+
+        self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/search/')
+
+        title = EC.presence_of_element_located((By.CLASS_NAME, 'title'))
+        self.assertEqual(title, 'Search Quizzes')
