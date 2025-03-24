@@ -198,15 +198,33 @@ window.addEventListener("message", function(event) {
 			document.getElementById('totalAnswers').textContent = `Total Answers: ${data.answer_counts}`;
 		}
 		else if (data.type === "updateWrittenAnswers") {
-            let responseText = "";
-        
-            for (let i = 0; i < data.responses.length; i++) {
-                let res = data.responses[i];
-                responseText += `Student: ${res.user}\nAnswer: ${res.response}\n\n`;
-            }
-        
-            document.getElementById("studentWrittenResponse").value = responseText;
-        }
+			console.log("Hello");
+			const container = document.getElementById("studentResponsesContainer");
+		
+			let res = data.responses[0];
+			console.log("Response: ", res);
+	
+			// Create a new textbox for each student's response
+			let responseBox = document.createElement("textarea");
+			responseBox.cols = 100;
+			responseBox.rows = 5;
+			responseBox.readOnly = true;
+			responseBox.value = `Student: ${res.user}\nAnswer: ${res.response}`;
+	
+			// Optional: Assign a unique ID (useful for tracking)
+			responseBox.id = `response-${Date.now()}-${Math.random()}`;
+	
+			// Add styling
+			responseBox.style.marginBottom = "10px";
+			responseBox.style.display = "block";
+	
+			// Append the new textbox to the container without removing previous ones
+			container.appendChild(responseBox);
+		
+		}
+		
+		
+		
 	}
 
 	
