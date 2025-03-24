@@ -267,6 +267,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         from polls.models.Quiz import Quiz
+        from polls.models import User
         from polls.views import authorisedHosts
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
 
