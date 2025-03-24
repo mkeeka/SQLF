@@ -6,7 +6,8 @@
             "user": "johndoe",
             "response": "2",
             "is_correct": true,
-            "host": 2
+            "host": 2,
+            "quiz": 3
         }
     },
     {
@@ -24,7 +25,8 @@
             "user": "johndoe",
             "response": "1",
             "is_correct": false,
-            "host": 2
+            "host": 2,
+            "quiz": 3
         }
     },
     {
