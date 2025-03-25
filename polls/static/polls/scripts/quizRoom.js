@@ -330,6 +330,7 @@ document.getElementById("radioAnswers").addEventListener("change", function(even
 document.getElementById("submitDragDropAnswer").addEventListener("click", function () {
 	let dropZones = document.querySelectorAll(".dropZone");
 	let selectedWords = Array.from(dropZones).map(zone => zone.textContent);
+	console.log("Selected words: ", selectedWords);
 
 	quizSocket.send(JSON.stringify({
 		"type": "answerSelection",
