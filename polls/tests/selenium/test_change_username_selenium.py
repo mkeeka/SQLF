@@ -28,7 +28,7 @@ class MySeleniumTests(StaticLiveServerTestCase):
         super().tearDownClass()
     
 
-    def test_change_first_name_profile(self):
+    def test_change_username_profile(self):
         test_username = 'testuser'
         test_password = 'secretpassword'
         test_email = 'test@gmail.com'
