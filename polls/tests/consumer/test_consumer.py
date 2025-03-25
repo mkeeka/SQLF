@@ -124,11 +124,67 @@ class ChatConsumerTest(TransactionTestCase):
         self.assertIn(student_ban_response["type"], ["redirectSingle", "redirect"])
         self.assertEqual(student_ban_response.get("url", ""), "/home/")
 
+        await teacher_communicator.send_json_to({
+            "type": "unbanUser",
+            "username": student_name
+        })
+
+        student_ban_response = await student_communicator.receive_json_from()
+        while student_ban_response.get("type") != "studentUpdateMessage" and student_ban_response.get("type") != "studentUpdate":
+            student_ban_response = await student_communicator.receive_json_from()
+
+        self.assertIn(student_ban_response["type"], ["studentUpdateMessage","studentUpdate"])
+
         # Clean up
         await teacher_communicator.disconnect()
         await student_communicator.disconnect()
         await sync_to_async(self.client.logout)()
-    
+
+
+    async def test_written_selection(self):
+        from polls.models.Quiz import  WrittenQuestion
+        from polls.models import Quiz
+
+        quiz = await Quiz.objects.aget(title="Sample Quiz")
+
+        # Create and save the written question asynchronously
+        written_question = WrittenQuestion(
+            quiz=quiz,
+            text="Explain the water cycle in detail.",
+            question_type='WRITTEN',
+            is_latex=False,
+            answer="The water cycle describes how water evaporates, forms clouds, and returns as precipitation."
+        )
+
+        # Saving the question with async save
+        await written_question.asave()
+                
+        await sync_to_async(self.client.login)(username=self.user.username, password=self.user.password)
+        teacher_communicator = WebsocketCommunicator(
+            application, f"/ws/polls/{self.host_name}/?type=teacher"
+        )
+        await teacher_communicator.connect()
+        await teacher_communicator.receive_json_from()  # Skip initial username message
+
+        await teacher_communicator.send_json_to({
+            "type": "answerSelection",
+            "question":"Explain the water cycle in detail.",
+            "selected_option": 1,
+            "question_type":"WRITTEN",
+            "username": "tempStudent"
+        })
+
+
+        response = await teacher_communicator.receive_json_from()
+        while response.get("type") != "updateWrittenAnswersMessage" and response.get("type") != "updateWrittenAnswers":
+            response = await teacher_communicator.receive_json_from()
+
+        self.assertIn(response["type"], ["updateWrittenAnswersMessage", "updateWrittenAnswers"])
+
+        # Clean up
+        await teacher_communicator.disconnect()
+        await sync_to_async(self.client.logout)()
+
 
     async def test_navigation_between_questions(self):
         """Test that a teacher can navigate between questions."""

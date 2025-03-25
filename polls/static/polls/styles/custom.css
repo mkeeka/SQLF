@@ -17,7 +17,7 @@ ul {
     list-style-type: circle;
 }
 
-button{
+button{  /* Generic button styling*/
     margin-left: 5px;
     display: inline-block;
     background-color: #b07d62;
@@ -64,7 +64,6 @@ button:hover {
     color: #774936;
     border: 2px solid #774936;
 }
-
 
 .top-strip {
     display: flex;
@@ -243,6 +242,33 @@ input{
 
 
 /*
+ * Filter quiz form
+ */
+
+#filter-quiz-card{
+    width: 100%;
+    max-width: 300px;
+    background-color: #774936;
+	color: #ffedd8;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+	margin-left: 20px;
+    margin-left: auto; 
+    margin-right: 20px; 
+    margin-top: -90px !important;
+    display: flex;
+    align-items: center;
+}
+
+mjx-container[jax="CHTML"][display="true"] {
+    text-align: left !important;
+    font: 16px !important;
+    margin: 0px !important;
+    padding-top: 10px !important;
+}
+
+/*
  * List of quizzes
  */
 
@@ -324,7 +350,6 @@ input{
 }
 
 .quiz-card-title {
-    /* font-size: clamp(14px, 2.5vw, 20px); */
     font-size: 25px;
     color: #ffedd8;
     white-space: normal;
@@ -339,13 +364,18 @@ input{
     padding-right: 10px;
     text-align: left;
     border-radius: 10px;
-    max-width: 1000px;
+    max-width: 900px;
     font-size: 18px;
 }
 
 .quiz-view-create{
-    text-align: right;
+    text-align: right !important;
     font-size: 15px;
+    max-width: 200px !important;
+    margin-left: auto; 
+    margin-right: 0;
+    margin-top: -90px !important;
+    text-align: left !important; 
 }
 
 .quiz-view-questions {
@@ -444,7 +474,6 @@ input{
     display: none;
 }
 
-
 /*
 * View quiz sliding content 
 */
@@ -468,7 +497,6 @@ input{
     scroll-behavior: smooth;
     gap: 15px;
     padding: 10px;
-    /* width: max-content; */
     min-width: 90%;   
     scrollbar-width: none; 
     background-color: #ffe0bc;
@@ -478,56 +506,6 @@ input{
 .quiz-slider::-webkit-scrollbar {
     display: none;
 }
-
-
-.create-quiz-card {
-    color: #774936 !important;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 30px;
-}
-
-.create-quiz-card .create-quiz-link {
-    text-decoration: none;
-    color: #b07d62;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.create-quiz-text {
-    font-size: 50px;
-    margin: 0;
-    color: #ffedd8;
-    transition: color 0.3s ease-in-out;
-}
-
-.create-quiz-subtext {
-    font-size: 18px;
-    margin: 5px 0 0 0;
-    color: #ffedd8 !important; 
-}
-
-.create-quiz-card:hover {
-    /* background-color: #a68a64; */
-    background-color: #ffedd8;
-    color: #774936 !important;
-}
-
-.create-quiz-card:hover .create-quiz-text {
-    color: #774936 !important; 
-}
-
-.create-quiz-card:hover .create-quiz-subtext {
-    color: #774936 !important; 
-}
-
 
 .quiz-card-slide {
     flex: 0 0 auto;
@@ -590,7 +568,6 @@ input{
     height: 60px;
 }
 
-
 .quiz-slide-btn {  
     background: #b07d62;
     color: #ffedd8;
@@ -619,14 +596,10 @@ input{
     align-self: center;
 }
 
-
-
 .quiz-card-slide .btn:hover {
 	background-color: #ffedd8 !important;
     color: white;
 }
-
-
 
 .slide-left {
     background-color: #b07d62 !important;
@@ -636,8 +609,6 @@ input{
     padding-bottom: 5px;
     padding-left: 12px !important;
     padding-right: 12px !important;
-    /* margin-left: 4px;
-    margin-right: 4px; */
     margin-left: 12px;
     position: absolute;
     z-index: 1000;
@@ -654,8 +625,6 @@ input{
     padding-bottom: 5px;
     padding-left: 12px !important;
     padding-right: 12px !important;
-    /* margin-left: 4px;
-    margin-right: 4px; */
     margin-right: 12px;
     position: absolute;
     z-index: 1000;
@@ -671,6 +640,58 @@ input{
 
 .slide-left { left: 0; }
 .slide-right { right: -10px; }
+
+
+/*
+* Create quiz button in sliding window
+*/
+
+.create-quiz-card {
+    color: #774936 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 30px;
+}
+
+.create-quiz-card .create-quiz-link {
+    text-decoration: none;
+    color: #b07d62;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-quiz-text {
+    font-size: 50px;
+    margin: 0;
+    color: #ffedd8;
+    transition: color 0.3s ease-in-out;
+}
+
+.create-quiz-subtext {
+    font-size: 18px;
+    margin: 5px 0 0 0;
+    color: #ffedd8 !important; 
+}
+
+.create-quiz-card:hover {
+    background-color: #ffedd8;
+    color: #774936 !important;
+}
+
+.create-quiz-card:hover .create-quiz-text {
+    color: #774936 !important; 
+}
+
+.create-quiz-card:hover .create-quiz-subtext {
+    color: #774936 !important; 
+}
 
 .return-back {
     margin-left: 5px;
@@ -832,9 +853,11 @@ input{
     margin-bottom: 10px;
 }
 
+
 /*
  * Messages
  */
+
 .messages-container {
 	border-radius: 0px;
 	width: 100%;
@@ -848,6 +871,7 @@ input{
   --bs-alert-border-color: var(--bs-danger-border-subtle);
   --bs-alert-link-color: var(--bs-danger-text);
 }
+
 
 /*
  * Quiz creation
@@ -874,17 +898,16 @@ input{
     background: #cb997e;
 }
 
-
-/* Live mcq bar chart*/
+/*
+ * Live mcq bar chart
+ */
 
 .mcq-bars {
     width: 100%;
-    /* max-width: 900px; */
 }
 
 .answer-option {
     display: flex;
-    /* align-items: center; */
     margin: 5px 0;
     width: 90%;
     font-size: 30px !important;
@@ -908,8 +931,11 @@ input{
     transition: width 0.5s ease-in-out;
     border-radius: 5px;
 }
-/**/
+/**/edit from here
 
+/*
+ * Quiz button styling (QuizController to present to class)
+ */
 
 .quizButton-titleCard{
     font-size: 50px !important;
@@ -924,7 +950,6 @@ input{
 }
 
 .mcqContainer{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -936,7 +961,6 @@ input{
 }
 
 .dragDropContainer{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -948,7 +972,6 @@ input{
 }
 
 .writtenContainer{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -972,7 +995,6 @@ input{
     border-radius: 8px;
     box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
 }
-
 
 .answer-text {
     color: #ffedd8;
@@ -1034,7 +1056,7 @@ input{
     margin-bottom: 5px;
 }
 
-.correctAnswerText{
+.correctAnswerTextDAD, .correctAnswerTextMCQ{
     color: #59ff00;
     font-size: 20px !important;
     padding-left: 10px !important;
@@ -1058,6 +1080,10 @@ input{
     margin-bottom: 5px;
 }
 
+/*
+ * Quiz Controller styling (Hidden display for students and private teacher info)
+ */
+
 .controller-box{
     /* background-color: #774936; */
     background-color: #8e6150;
@@ -1077,11 +1103,58 @@ input{
 
 .button-contain{
     display: flex;
-    justify-content: space-between; /* Pushes buttons to the edges */
-    width: 100%; /* Ensures it takes full width */
-    padding: 0 20px; /* Adds some spacing from screen edges */
-    box-sizing: border-box; /* Ensures padding doesn't affect width */
+    justify-content: space-between; 
+    width: 100%;
+    padding: 0 20px; 
+    box-sizing: border-box;
 }
+
+#studentLog {
+    /* background-color: #ffedd8 !important; */
+    max-width: 300px !important;
+    color: #774936 !important;
+    margin-top: 10px !important;
+}
+
+#BannedUsers {
+    /* background-color: #ffedd8 !important; */
+    max-width: 300px !important;
+    color: #774936 !important;
+    margin-top: 10px !important;
+}
+
+.ban-box{
+    /* background-color: #774936; */
+    background-color: #8e6150;
+    border: 2px solid #774936;
+    border-radius: 10px !important;
+    color: #ffedd8;
+    font-size: 16px !important;
+    padding-left: 10px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    display: inline-flex !important;
+    gap: 20px; 
+    align-items: flex-start; 
+    /* max-width: fit-content !important; */
+    max-width: 950px !important;
+}
+
+.ban-actions {
+    display: flex !important;
+    flex-direction: column !important; 
+    gap: 10px !important; 
+    margin-right: 10px !important;
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+    width: 100%; 
+    max-width: 250px; 
+}
+
+
+/*
+ * Creating quiz Form
+ */
 
 .create-quiz-form{
     background-color: #774936 !important;
@@ -1095,7 +1168,6 @@ input{
 }
 
 .form-check{
-    /* margin-bottom: 12px !important; */
     margin-top: 20px !important;
     margin-bottom: 0px !important;
 }
@@ -1143,7 +1215,6 @@ input{
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
-
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
@@ -1167,12 +1238,6 @@ input{
 #guestStatus{
     max-width: 200px !important;
 
-}
-
-#correctAnswerText{
-    color: #59ff00 !important;
-    font-size: 32px !important;
-    /* font-weight: bold; */
 }
 
 #options{
@@ -1208,7 +1273,7 @@ input{
 .dropZone {
     display: inline-block; 
     vertical-align: middle; 
-    width: 100px; 
+    width: 180px; 
     height: 60px; 
     border: 2px dashed red;
     margin: 0 5px; 
@@ -1250,7 +1315,6 @@ input{
     margin: 0 auto; 
 }
 
-
 .button-wrapper {
     display: flex;
     flex-direction: column;
@@ -1258,7 +1322,7 @@ input{
 }
 
 #question {
-	font-size: 40px;
+	font-size: 50px !important;
 }
 
 #correctAnswerText, #showCorrectAnswer {
@@ -1271,3 +1335,4 @@ input{
     display: block;
     margin-bottom: 10px;
 }
+
