@@ -1,4 +1,5 @@
 import csv
+from itertools import chain
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
@@ -9,6 +10,8 @@ import django
 import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
+
+from polls.models.Quiz import MultipleChoiceQuestion
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -333,7 +336,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def receive(self, text_data):
         from polls.models import Messages, MessageResponse, User, Quiz
-        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
+        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion, BaseQuestion
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
         text_data_json = json.loads(text_data)
         message_type = text_data_json['type']
@@ -367,9 +370,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'correctAnswer': correctAnswers  
             })
 
-
-        elif message_type == "answerSelection":     
+        elif message_type == "answerSelection":
             question_text = text_data_json["question"]
+
+            question_mcq = await sync_to_async(lambda: list(MultipleChoiceQuestion.objects.all()), thread_sensitive=True)()
+            question_dnd = await sync_to_async(lambda: list(DragDropQuestion.objects.all()), thread_sensitive=True)()
+            question_written = await sync_to_async(lambda: list(WrittenQuestion.objects.all()), thread_sensitive=True)()
+
+            all_questions = list(chain(question_mcq, question_dnd, question_written))
+
+            filtered_questions = [q for q in all_questions if q.text == question_text]
+
+            question_id = filtered_questions[0].id if filtered_questions else None
+
             selected_option = text_data_json["selected_option"]
             question_type = text_data_json["question_type"]
             print(question_type + "____________________________-")
@@ -377,7 +390,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
             if question_type == "WRITTEN":
-                question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
+                question = await get_question_written(question_text)
+
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
                     question=question,
@@ -404,7 +418,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 await sync_to_async(response.update_correctness)()
 
             elif question_type == "MCQ":
-                question = await sync_to_async(MultipleChoiceQuestion.objects.get)(text=question_text)
+                question = await get_question(question_text)
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
@@ -627,3 +641,13 @@ def get_quiz(quiz_id):
     quiz_id = int(quiz_id)
     quiz = Quiz.objects.get(id=quiz_id)  
     return quiz
+
+@database_sync_to_async
+def get_question(question_text):
+    from polls.models.Quiz import MultipleChoiceQuestion
+    return MultipleChoiceQuestion.objects.filter(text=question_text).first()
+
+@database_sync_to_async
+def get_question_written(question_text):
+    from polls.models.Quiz import MultipleChoiceQuestion
+    return MultipleChoiceQuestion.objects.filter(text=question_text).first()
