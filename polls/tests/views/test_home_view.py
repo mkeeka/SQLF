@@ -31,7 +31,7 @@ class HomeViewTestCase(TestCase):
         
         expected_messages = [
             {"text": "Log in to start quiz", "link": "/accounts/login/"},
-            {"text": "Create a new quiz", "link": "/"},
+            {"text": "Create a new quiz", "link": "/create-quiz"},
             {"text": "Join a quiz now", "link": "/home/"},
         ]
         
