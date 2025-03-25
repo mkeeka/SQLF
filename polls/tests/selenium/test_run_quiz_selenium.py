@@ -62,8 +62,11 @@ class MySeleniumTests(StaticLiveServerTestCase):
             option_4='4',
             is_correct_option_2=True
         )
-
-        self.selenium.get(f"{self.live_server_url}/search/1/")
+        
+        quiz_id = Quiz.objects.get(title='Test Quiz').id
+        print(f"Quiz ID: {quiz_id}")
+        self.selenium.get(f"{self.live_server_url}/search/{quiz_id}/")
+        print("2." + self.selenium.current_url)
 
         run_quiz_button = self.selenium.find_element(By.ID, 'run-quiz')
         run_quiz_button.click()
