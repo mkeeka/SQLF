@@ -5,7 +5,7 @@
 
 	<div class="quiz-view">
     	<h2 class="quiz-view-title">{{ quiz.title }}</h2>
-		<a class="return-back" href="{% url 'run_quiz' quiz.id %}">Run Quiz</a>
+		<a id='run-quiz' class="return-back" href="{% url 'run_quiz' quiz.id %}">Run Quiz</a>
         {% if quiz.created_by == user %}
         <a href="{% url 'update_quiz' quiz.id %}" class="return-back">Edit Quiz Details</a>
         <button id="toggle-update-questions" class="edit-question">Edit Questions</button>

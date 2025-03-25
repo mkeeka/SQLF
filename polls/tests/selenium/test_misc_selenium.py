@@ -35,6 +35,8 @@ class MySeleniumTests(StaticLiveServerTestCase):
         home_link.click()
         self.assertEqual(self.selenium.current_url, f'{self.live_server_url}/home/')
     
+    # def test_
+    
     
 
     
