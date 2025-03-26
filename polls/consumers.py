@@ -417,7 +417,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 await sync_to_async(response.update_correctness)()
 
             elif question_type == "MCQ":
-                question = await get_question(question_text)
+                question = await get_question_mcq(question_text)
                 response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
                     user=username,
                     question=question,
@@ -642,7 +642,7 @@ def get_quiz(quiz_id):
     return quiz
 
 @database_sync_to_async
-def get_question(question_text):
+def get_question_mcq(question_text):
     from polls.models.Quiz import MultipleChoiceQuestion
     return MultipleChoiceQuestion.objects.filter(text=question_text).first()
 

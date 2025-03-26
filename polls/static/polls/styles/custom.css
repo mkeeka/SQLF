@@ -988,6 +988,17 @@ mjx-container[jax="CHTML"][display="true"] {
     padding-bottom: 10px !important;
 }
 
+#writtenAnswer {
+    width: 100%;
+    max-width: 90%;
+}
+  
+@media screen and (max-width: 600px) {
+    #writtenAnswer {
+      width: 90%; 
+    }
+}
+
 .quiz-code-card {
     position: fixed;
     bottom: 10px;
