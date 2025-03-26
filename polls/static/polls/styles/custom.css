@@ -243,7 +243,6 @@ input{
     border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
-    /* margin-left: 18px; */
 }
 
 
@@ -937,7 +936,7 @@ mjx-container[jax="CHTML"][display="true"] {
     transition: width 0.5s ease-in-out;
     border-radius: 5px;
 }
-/**/edit from here
+
 
 /*
  * Quiz button styling (QuizController to present to class)
@@ -1097,12 +1096,12 @@ mjx-container[jax="CHTML"][display="true"] {
     margin-bottom: 5px;
 }
 
+
 /*
  * Quiz Controller styling (Hidden display for students and private teacher info)
  */
 
 .controller-box{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -1127,21 +1126,18 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 #studentLog {
-    /* background-color: #ffedd8 !important; */
     max-width: 300px !important;
     color: #774936 !important;
     margin-top: 10px !important;
 }
 
 #BannedUsers {
-    /* background-color: #ffedd8 !important; */
     max-width: 300px !important;
     color: #774936 !important;
     margin-top: 10px !important;
 }
 
 .ban-box{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -1153,7 +1149,6 @@ mjx-container[jax="CHTML"][display="true"] {
     display: inline-flex !important;
     gap: 20px; 
     align-items: flex-start; 
-    /* max-width: fit-content !important; */
     max-width: 950px !important;
 }
 
@@ -1175,7 +1170,6 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .create-quiz-form{
     background-color: #774936 !important;
-    /* background-color: #8e6150; */
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
@@ -1228,7 +1222,6 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .delete-quiz{
     background-color: #774936 !important;
-    /* background-color: #8e6150; */
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
@@ -1328,7 +1321,7 @@ mjx-container[jax="CHTML"][display="true"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 90%; /* 90 or 100???*/
+    width: 90%; 
     margin: 0 auto; 
 }
 

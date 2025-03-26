@@ -163,28 +163,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
 
 
-        # # Send previous questions and responses
-        # questions = await sync_to_async(list)(Messages.objects.filter(host_name=self.host_name))
-        # responses = await sync_to_async(list)(MessageResponse.objects.filter(question__host_name=self.host_name))
-
-        # for question in questions:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'question',
-        #         'message': question.text,
-        #         'isLatex': question.isLatex,
-        #         'created_at': str(question.created_at)
-        #     }))
-
-        # for response in responses:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'response',
-        #         'message': response.text,
-        #         'created_at': str(response.created_at)
-        #     }))
-        
-
-        # Update active students
-
         
     async def loadQuiz(self):
         from polls.models.Quiz import Quiz

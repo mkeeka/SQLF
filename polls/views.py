@@ -367,10 +367,6 @@ class get_CSV(LoginRequiredMixin,TeacherRequiredMixin, View):
         try:
             quiz = Quiz.objects.get(id=quiz_id)
             host = request.user
-            # responses = QuestionResponse.objects.filter(
-            #     question__quiz=quiz,
-            #     host=host  
-            # ).select_related('question', 'host')
 
             mcq_responses = QuestionMCQResponse.objects.filter(
                 question__quiz=quiz,

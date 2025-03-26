@@ -70,8 +70,6 @@
                             </ul>
                         </div>
                         {% if quiz.created_by == user %}
-                            <!-- <button href="{% url 'update_question' quiz.id question.id %}" class="update-question">Update Question</button>
-                            <button href="{% url 'delete_question' quiz.id question.id %}" class="delete-question">Delete Question</button> -->
                             <a href="{% url 'update_question' quiz.id question.id %}" class="update-question hidden">Update Question</a>
                             <a href="{% url 'delete_question' quiz.id question.id %}" class="delete-question hidden">Delete Question</a>
                         {% endif %}

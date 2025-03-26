@@ -22,8 +22,6 @@
         {{ question_form|crispy }}
         
         <button id="save-quiz" type="submit" class="form-button">Save Quiz</button>
-         <button type="submit" name="add_another" class="form-button">Save & Add Another</button>
-         <!-- <button class="form-button" href="{% url 'select_question_type' quiz_id=quiz.id %}">Cancel</button> -->
-    </form>
+        <button type="submit" name="add_another" class="form-button">Save & Add Another</button>
 </div>
 {% endblock %}
