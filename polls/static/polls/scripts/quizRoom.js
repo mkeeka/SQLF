@@ -112,7 +112,7 @@ function initializeWebSocket() {
 					console.log("Correct Answer: ", correctAnswer);
 
 					// Standard MCQ display
-					correctAnswerDisplay.innerHTML = `<span style="color: #ffedd8 !important; font-size: 32px !important;">Correct Answer:</span><br><span style="display: block; padding-left: 30px; font-size: 30px !important;">${correctAnswer}</span>`;
+					correctAnswerDisplay.innerHTML = `<span style="color: #ffedd8 !important; font-size: 32px !important;">Correct Answer:</span><br><span style="display: block; font-size: 30px !important; max-width: 90% !important; word-wrap: break-word; white-space: normal;">${correctAnswer}</span>`;
 					correctAnswerDisplay.classList.add("latex");
 					if (window.MathJax) {
 						console.log("MathJax:", window.MathJax);
