@@ -385,12 +385,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             selected_option = text_data_json["selected_option"]
             question_type = text_data_json["question_type"]
-            print(question_type + "____________________________-")
             username = text_data_json["username"] 
             host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
             if question_type == "WRITTEN":
-                question = await get_question_written(question_text)
+                question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
 
                 response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
                     user=username,
