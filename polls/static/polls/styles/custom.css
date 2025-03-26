@@ -984,7 +984,7 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .quiz-code-card {
     position: fixed;
-    bottom: 20px;
+    bottom: 10px;
     left: 20px;
     color: #774936 !important;
     background: white;
