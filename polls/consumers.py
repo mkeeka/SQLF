@@ -391,12 +391,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if question_type == "WRITTEN":
                 question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
 
-                response, created = await sync_to_async(QuestionWrittenResponse.objects.update_or_create)(
+                response = await sync_to_async(QuestionWrittenResponse.objects.create)(
                     user=username,
                     question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
+                    response=selected_option,
+                    host=host_teacher_user,
+                    quiz=quiz
                 )
-
                 # Fetch only the latest response from the user who just submitted
                 student_responses = [{"user": username, "response": selected_option}]
 
