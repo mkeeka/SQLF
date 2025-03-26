@@ -42,17 +42,20 @@ function initializeWebSocket() {
 			qData = data.qData;
 			aData = data.aData;
 			const questionElement = document.getElementById('question');
-			questionElement.textContent = qData;
 			// Render LaTeX
 			if (data.is_latex){
-				questionElement.innerHTML = `\\( ${qData} \\)`;
-				questionElement.classList.add("latex");
-				if (window.MathJax) {
-					console.log("MathJax:", window.MathJax);
-					MathJax.typesetPromise([questionElement]).then(() => {
-						console.log("MathJax re-rendered successfully.");
-					}).catch((err) => console.error("MathJax error:", err));
-				}
+				questionElement.style.display = "none";
+				// questionElement.innerHTML = `\\( ${qData} \\)`;
+				// questionElement.classList.add("latex");
+				// if (window.MathJax) {
+				// 	console.log("MathJax:", window.MathJax);
+				// 	MathJax.typesetPromise([questionElement]).then(() => {
+				// 		console.log("MathJax re-rendered successfully.");
+				// 	}).catch((err) => console.error("MathJax error:", err));
+				// }
+			} else {
+				questionElement.style.display = "block";
+				questionElement.textContent = qData;
 			}
 
 			// MCQ Handling
