@@ -238,6 +238,12 @@ input{
 .search-quiz-button:hover {
     background-color: #ffedd8;
     color: #774936;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    /* margin-left: 18px; */
 }
 
 
