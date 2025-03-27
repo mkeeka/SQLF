@@ -1,11 +1,10 @@
 from channels.testing import WebsocketCommunicator
 from channels.routing import ProtocolTypeRouter, URLRouter
-from django.test import TransactionTestCase, TestCase
+from django.test import TransactionTestCase
 from polls.routing import websocket_urlpatterns
 from polls.views import authorisedHosts,selectedQuiz
 from poll_monkey.asgi import application
 from asgiref.sync import sync_to_async
-from django.urls import reverse
 from polls.consumers import ChatConsumer
 
 from polls.models import User

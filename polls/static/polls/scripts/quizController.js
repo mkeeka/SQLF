@@ -39,8 +39,6 @@ function createWebSocket() {
         
         if (data.type === "qANDa") {
             currentQuiz = data;
-            // data.qData contains the question text.
-            // data.aData is the structured question object.
             questionElement.innerHTML = data.qData;
             const qData = data.aData;
 
@@ -196,8 +194,6 @@ function createWebSocket() {
         }
         
         
-        
-        
         //UPDATING THE COUNTS FOR MCQ
         else if (data.type === "updateCounts") {
             // Update the counts next to each answer
@@ -276,7 +272,6 @@ function createWebSocket() {
         else {
             console.log("Unknown message type: ", data);
         }
-        //tempWindow.postMessage(data, "*");
     };
 
     quizSocket.onclose = function() {

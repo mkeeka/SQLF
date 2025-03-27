@@ -17,6 +17,7 @@ ul {
     list-style-type: circle;
 }
 
+
 button{  /* Generic button styling*/
     margin-left: 5px;
     display: inline-block;
@@ -33,6 +34,7 @@ button:hover {
     color: #774936;
     border: 2px solid #774936;
 }
+
 .roomTitle {
 	padding-bottom: 20px;
 }
@@ -74,6 +76,7 @@ button:hover {
     background-color: #4f3024;
     text-align: center;
 }
+
 .top-strip a {
     color: white; 
     font-size: 18px; 
@@ -243,7 +246,6 @@ input{
     border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
-    /* margin-left: 18px; */
 }
 
 
@@ -273,6 +275,7 @@ mjx-container[jax="CHTML"][display="true"] {
     margin: 0px !important;
     padding-top: 10px !important;
 }
+
 
 /*
  * List of quizzes
@@ -479,6 +482,7 @@ mjx-container[jax="CHTML"][display="true"] {
 .hidden {
     display: none;
 }
+
 
 /*
 * View quiz sliding content 
@@ -721,7 +725,7 @@ mjx-container[jax="CHTML"][display="true"] {
  * Pagination for quiz list
  */ 
 
- .pagination {
+.pagination {
 	justify-content: center !important;
 	width: 200px !important;
 	margin: 0 auto;
@@ -904,6 +908,7 @@ mjx-container[jax="CHTML"][display="true"] {
     background: #cb997e;
 }
 
+
 /*
  * Live mcq bar chart
  */
@@ -937,7 +942,7 @@ mjx-container[jax="CHTML"][display="true"] {
     transition: width 0.5s ease-in-out;
     border-radius: 5px;
 }
-/**/edit from here
+
 
 /*
  * Quiz button styling (QuizController to present to class)
@@ -993,7 +998,7 @@ mjx-container[jax="CHTML"][display="true"] {
     max-width: 90%;
 }
   
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 600px) { /* Mobile phone view display */
     #writtenAnswer {
       width: 90%; 
     }
@@ -1035,12 +1040,15 @@ mjx-container[jax="CHTML"][display="true"] {
 #option-0-count {
     margin-top: 59px !important;
 }
+
 #option-1-count {
     margin-top: 59px !important;
 }
+
 #option-2-count {
     margin-top: 59px !important;
 }
+
 #option-3-count {
     margin-top: 59px !important;
 }
@@ -1097,12 +1105,12 @@ mjx-container[jax="CHTML"][display="true"] {
     margin-bottom: 5px;
 }
 
+
 /*
  * Quiz Controller styling (Hidden display for students and private teacher info)
  */
 
 .controller-box{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -1127,21 +1135,18 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 #studentLog {
-    /* background-color: #ffedd8 !important; */
     max-width: 300px !important;
     color: #774936 !important;
     margin-top: 10px !important;
 }
 
 #BannedUsers {
-    /* background-color: #ffedd8 !important; */
     max-width: 300px !important;
     color: #774936 !important;
     margin-top: 10px !important;
 }
 
 .ban-box{
-    /* background-color: #774936; */
     background-color: #8e6150;
     border: 2px solid #774936;
     border-radius: 10px !important;
@@ -1153,7 +1158,6 @@ mjx-container[jax="CHTML"][display="true"] {
     display: inline-flex !important;
     gap: 20px; 
     align-items: flex-start; 
-    /* max-width: fit-content !important; */
     max-width: 950px !important;
 }
 
@@ -1175,7 +1179,6 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .create-quiz-form{
     background-color: #774936 !important;
-    /* background-color: #8e6150; */
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
@@ -1228,7 +1231,6 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .delete-quiz{
     background-color: #774936 !important;
-    /* background-color: #8e6150; */
     color: #ffedd8 !important;
     border-radius: 10px !important;
     border-width: 10px !important;
@@ -1269,7 +1271,7 @@ mjx-container[jax="CHTML"][display="true"] {
     color: #ffedd8 !important; 
 }
 
-  #draggableWordsContainer .draggable {
+#draggableWordsContainer .draggable {
     color: #774936 !important;
     border: 2px solid black;
     padding: 10px !important;
@@ -1328,7 +1330,7 @@ mjx-container[jax="CHTML"][display="true"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 90%; /* 90 or 100???*/
+    width: 90%; 
     margin: 0 auto; 
 }
 

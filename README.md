@@ -3,7 +3,7 @@
 ## Team Members
 The members of the team are:
 - Muhammad (Mushtaq) Ahmad
-- Mohammed Hossain
+- Mohammed Shafayat Hossain
 - Rishi Hundia
 - Muhammed Keeka
 - James (Efe) Kok
@@ -48,3 +48,12 @@ $ python3 manage.py test
 
 ## Sources
 The packages used by this application are specified in `requirements.txt`
+
+## Basic login:
+Teacher ->  Username: janedoe
+            Password: Password123@
+
+Student ->  Username: johndoe
+            Password: Password123@
+
+Students can still join quizzes without logging in.

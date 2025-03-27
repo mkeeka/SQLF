@@ -45,14 +45,6 @@ function initializeWebSocket() {
 			// Render LaTeX
 			if (data.is_latex){
 				questionElement.style.display = "none";
-				// questionElement.innerHTML = `\\( ${qData} \\)`;
-				// questionElement.classList.add("latex");
-				// if (window.MathJax) {
-				// 	console.log("MathJax:", window.MathJax);
-				// 	MathJax.typesetPromise([questionElement]).then(() => {
-				// 		console.log("MathJax re-rendered successfully.");
-				// 	}).catch((err) => console.error("MathJax error:", err));
-				// }
 			} else {
 				questionElement.style.display = "block";
 				questionElement.textContent = qData;
@@ -125,8 +117,6 @@ function initializeWebSocket() {
 				}
 				else if (document.getElementById("dragDropContainer").style.display === "block") {
 
-					//renderDragAndDrop({ incomplete_sentence: data.correctAnswer, draggable_words: [] });
-
 					// Update drop zones with the correct answer
 					let dropZones = document.querySelectorAll(".dropZone");
 					let correctWords = Array.isArray(data.correctAnswer) ? data.correctAnswer : data.correctAnswer.split(" ");
@@ -151,7 +141,6 @@ function initializeWebSocket() {
 					}
 				} 
 				else  {
-					// TODO: What even is this?
 					if (data.correctAnswer && data.correctAnswer.trim() !== "") {
 						correctAnswerDisplay.textContent = "Example Answer: " + data.correctAnswer;
 						correctAnswerDisplay.style.display = "block";
@@ -187,13 +176,9 @@ function initializeWebSocket() {
 		else if (data.type === 'username') {
 			usernameElement = document.getElementById('username');
 			username = data.username;
-			// const roomTitleElement = document.getElementById('roomTitle');
 			if (username) {
 				usernameElement.textContent = data.username;
 			}
-			// if (roomTitleElement) {
-			// 	roomTitleElement.textContent = "Quiz Room hosted by: " + data.hostName;
-			// }
 		}
 
 		else if (data.type === 'guestStatus') {
@@ -254,13 +239,6 @@ function renderDragAndDrop(qData) {
 
 	// The following chunk replaces every "___" in the sentence with a drop zone
 	let dropIndex = 0;
-	// let modifiedSentence = sentence.replace(/___/g, function() {
-	// 	return `<span class="dropZone" id="dropZone-${dropIndex++}" 
-	// 			style="border: 2px dashed red; min-width: 60px; min-height: 30px;
-	// 					display: inline-block; color: #774936 !important; margin: 5px; text-align: center;
-	// 					padding: 5px; background-color: #ffedd8 !important;">
-	// 			</span>`;
-	// });
 	let modifiedSentence = sentence.replace(/___/g, function() {
 		return `<span class="dropZone" id="dropZone-${dropIndex++}"></span>`;
 	});
@@ -274,28 +252,9 @@ function renderDragAndDrop(qData) {
 		let wordDiv = document.createElement("div");
 		wordDiv.setAttribute("id", "options");
 	
-		// wordDiv.textContent = `\\( ${word} \\)`;
-
-		// const tmp = wordDiv;
-		// if (window.MathJax) {
-		// 	console.log("MathJax:", window.MathJax);
-		//
-		// 	MathJax.typesetPromise([tmp]).then(() => {
-		// 		console.log("MathJax re-rendered successfully.");
-		// 	}).catch((err) => console.error("MathJax error:", err));
-		// }
-	
 		wordDiv.textContent = word;
 		wordDiv.classList.add("draggable");
 		wordDiv.setAttribute("draggable", "true");
-
-		// Style
-		// wordDiv.style.border = "2px solid black";
-		// wordDiv.style.padding = "10px";
-		// wordDiv.style.display = "inline-block";
-		// wordDiv.style.margin = "5px";
-		// wordDiv.style.backgroundColor = "#f0f0f0";
-		// wordDiv.style.cursor = "grab";
 
 		// Drag event
 		wordDiv.addEventListener("dragstart", function (e) {

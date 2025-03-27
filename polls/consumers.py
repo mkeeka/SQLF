@@ -1,4 +1,3 @@
-import csv
 from itertools import chain
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
@@ -6,12 +5,7 @@ from channels.db import database_sync_to_async
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
 import random
-import django
 import asyncio
-from django.shortcuts import redirect
-from django.contrib import messages
-
-#from polls.models.Quiz import MultipleChoiceQuestion
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -29,7 +23,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
 
     async def connect(self):
-        from polls.models import Messages, MessageResponse
         from polls.views import selectedQuiz
         ChatConsumer.localSelectedQuiz = selectedQuiz
 
@@ -162,28 +155,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 'banned_users': list(ChatConsumer.banned_users)
             })
 
-
-        # # Send previous questions and responses
-        # questions = await sync_to_async(list)(Messages.objects.filter(host_name=self.host_name))
-        # responses = await sync_to_async(list)(MessageResponse.objects.filter(question__host_name=self.host_name))
-
-        # for question in questions:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'question',
-        #         'message': question.text,
-        #         'isLatex': question.isLatex,
-        #         'created_at': str(question.created_at)
-        #     }))
-
-        # for response in responses:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'response',
-        #         'message': response.text,
-        #         'created_at': str(response.created_at)
-        #     }))
-        
-
-        # Update active students
 
         
     async def loadQuiz(self):
@@ -335,7 +306,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage', 'banned_users': '', 'active_users': ''})
     
     async def receive(self, text_data):
-        from polls.models import Messages, MessageResponse, User, Quiz
+        from polls.models import User
         from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion, BaseQuestion
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
         text_data_json = json.loads(text_data)
