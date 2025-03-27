@@ -7,6 +7,7 @@
 
 {% block content %}
 	{% if user.role == Role.TEACHER %}
+	<script src="/static/polls/scripts/sliderScripts.js" defer></script>
 	<div class="home-div">
 		<h1 id="teacher-home" class="title">Teacher Home</h1>
 		<div class="teacher-home-body">
@@ -76,9 +77,11 @@
 	</script>
 
 	{% if labels %}
+
 		<div class="top-strip" id="top-message" >
 			<a id="message-link"></a>
 		</div>
+
 	{% endif %}
 
 		<div class="card poll-card" style="max-width: 400px; margin: 0 auto; border-radius: 10px;">
@@ -96,21 +99,23 @@
 				</div>
 			</div>
 		</div>
+
+		<script>
+			document.querySelector('#hostNameInput').focus();
+			document.querySelector('#hostNameInput').addEventListener('keydown', function(e) {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+				}
+			});
+			document.querySelector('#hostNameSubmit').onclick = function(e){
+				var hostName = document.querySelector('#hostNameInput').value;
+				if (hostName != '') {
+					window.location.pathname = '/polls/' + hostName + '/';
+				}
+			};
+		</script>
+
 	{% endif %}
 
-	<script>
-		document.querySelector('#hostNameInput').focus();
-		document.querySelector('#hostNameInput').addEventListener('keydown', function(e) {
-			if (e.key === 'Enter') {
-				e.preventDefault();
-			}
-		});
-		document.querySelector('#hostNameSubmit').onclick = function(e){
-			var hostName = document.querySelector('#hostNameInput').value;
-			if (hostName != '') {
-				window.location.pathname = '/polls/' + hostName + '/';
-			}
-		};
-	</script>
-{% endblock %}
+	{% endblock %}
 
