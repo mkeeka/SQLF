@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('polls', '0003_messages_messageresponse'),
+        ('polls', '0002_quiz_question'),
     ]
 
     operations = [

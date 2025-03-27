@@ -1,8 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.messages import get_messages
-from polls.models import User, Quiz, QuestionResponse
-from polls.models.QuestionResponse import QuestionResponse
+from polls.models import User, Quiz
 from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
 from polls.models.QuestionResponse import QuestionWrittenResponse, QuestionMCQResponse, QuestionDragDropResponse
 
