@@ -22,6 +22,7 @@ import json
 
 
 class LoginProhibitedMixin:
+    """Mixin to prevent logged in users from accessing a view"""
     redirect_url = "/"
 
     def dispatch(self, request, *args, **kwargs):
@@ -31,7 +32,7 @@ class LoginProhibitedMixin:
 
 
 class TeacherRequiredMixin:
-
+    """Mixin to restrict access to teachers only"""
     def dispatch(self, request, *args, **kwargs):
         if request.user.role != 'teacher':
             return HttpResponseForbidden("You must be a teacher to access this page.")
@@ -39,6 +40,7 @@ class TeacherRequiredMixin:
 
 
 class CustomLoginView(LoginProhibitedMixin, LoginView):
+    """Custom login view which redirects to the home page after login"""
     template_name = 'login.html'
 
     def get(self, request, *args, **kwargs):
@@ -62,11 +64,13 @@ class CustomLoginView(LoginProhibitedMixin, LoginView):
 
 
 def logout_view(request):
+    """Logout view which redirects to the home page after logout"""
     logout(request)
     return redirect('home')
 
 
 class SignupView(LoginProhibitedMixin, FormView):
+    """Signup view for user registration"""
     form_class = PollMonkeyUserCreationForm
     template_name = 'signup.html'
 
@@ -81,6 +85,7 @@ class SignupView(LoginProhibitedMixin, FormView):
 
 
 class PasswordChangeView(LoginRequiredMixin, FormView):
+    """View to change the user's password"""
     form_class = PollMonkeyPasswordChangeForm
     template_name = 'passwordChange.html'
     redirect_url = "/login/"
@@ -96,17 +101,20 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
         kwargs['user'] = self.request.user
         return kwargs
 
-
+# Holds the selected quiz for each user
 selectedQuiz = {}
 
+authorisedHosts = []
+
 class HomeView(View):
+    """Home view to display the home page."""
     template_name = 'home.html'
 
     def get(self, request, *args, **kwargs):
         messages = []
         quizzes = []
         cache_key = f"recent_quizzes_{request.user.id}"
-        rec = cache.get(cache_key, [])
+        rec = cache.get(cache_key, [])  # Get the recent quizzes from cache
 
         # Filter out deleted quizzes
         valid_rec = []
@@ -121,7 +129,7 @@ class HomeView(View):
             if request.user.role == User.Role.TEACHER:
                 quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
                 
-            ## Temporary quiz selection
+            # Temporary quiz selection
             selectedQuiz[request.user.username] = 4
 
         else:
@@ -138,19 +146,19 @@ class HomeView(View):
             "rec": valid_rec  # Use the updated list
         })
 
-
-authorisedHosts = []
-
 def quizRoom(request, hostName):
+    """View to display the quiz to the student."""
     environment = settings.ENVIRONMENT
     return render(request, 'webSockets/quizRoom.html',
                   {'hostName': hostName, 'authorisedHosts': json.dumps(authorisedHosts), 'environment': environment})
 
 def runQuizButtons(request):
+    """View to display the quiz for students on the teachers computer."""
     return render(request, 'webSockets/quizButtons.html')
 
 
 def quizController(request, hostName):
+    """View to display the quiz controller for the teacher."""
     if request.user.is_authenticated:
         hostName = request.user.username
         environment = settings.ENVIRONMENT
@@ -161,6 +169,7 @@ def quizController(request, hostName):
         return redirect('login')
 
 def run_quiz_view(request, quiz_id):
+    """View to run a quiz."""
     quiz = Quiz.objects.get(id=quiz_id)
     quiz.hits += 1
     quiz.save()
@@ -170,6 +179,7 @@ def run_quiz_view(request, quiz_id):
 
 
 class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to search through quizzes."""
     template_name = 'searchQuiz.html'
 
     def get(self, request, *args, **kwargs):
@@ -205,6 +215,7 @@ class SearchQuizzes(LoginRequiredMixin, TeacherRequiredMixin, View):
         return render(request, self.template_name, context)    
 
 class ViewQuiz(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to display the quiz details."""
     template_name = 'quizView.html'
 
     def get(self, request, quiz_id, *args, **kwargs):
@@ -229,6 +240,7 @@ class ViewQuiz(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class ProfileView(LoginRequiredMixin, UpdateView):
+    """View to display (and allow edits to) the user's profile."""
     template_name = 'editProfile.html'
     form_class = ProfileForm
     success_url = reverse_lazy('home')
@@ -248,6 +260,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
     
 
 class CreateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to create a new quiz."""
     template_name = 'create-quiz.html'
 
     def post(self, request):
@@ -266,6 +279,7 @@ class CreateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class SelectQuestionTypeView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to select the type of question to add to a quiz."""
     template_name = 'select-question-type.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -298,6 +312,7 @@ class SelectQuestionTypeView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to add questions to a quiz."""
     template_name = 'add-questions.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -362,6 +377,7 @@ class AddQuestionsView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class get_CSV(LoginRequiredMixin,TeacherRequiredMixin, View):
+    """View to get the CSV file of the quiz results."""
 
     def get(self, request, quiz_id):
         try:
@@ -424,6 +440,7 @@ class get_CSV(LoginRequiredMixin,TeacherRequiredMixin, View):
 
         
 class UpdateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to update a quiz."""
     template_name = 'update-quiz.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -448,6 +465,7 @@ class UpdateQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class UpdateQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to update a question."""
     template_name = 'update-question.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -501,7 +519,7 @@ class UpdateQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class DeleteQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
-
+    """View to delete a quiz."""
     def dispatch(self, request, *args, **kwargs):
         self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
         if self.quiz.created_by != request.user:
@@ -519,7 +537,7 @@ class DeleteQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class DeleteQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
-
+    """View to delete a question."""
     def dispatch(self, request, *args, **kwargs):
         self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
         
@@ -557,6 +575,7 @@ class DeleteQuestionView(LoginRequiredMixin, TeacherRequiredMixin, View):
 
 
 class CopyQuizView(LoginRequiredMixin, TeacherRequiredMixin, View):
+    """View to copy a quiz made by another user."""
     def dispatch(self, request, *args, **kwargs):
         self.quiz = get_object_or_404(Quiz, id=self.kwargs['quiz_id'])
         
