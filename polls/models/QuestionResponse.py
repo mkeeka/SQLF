@@ -1,7 +1,5 @@
 from django.db import models 
 from polls.models import User, MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
-from polls.models import BaseQuestion
-
 
 
 class QuestionResponse(models.Model):
