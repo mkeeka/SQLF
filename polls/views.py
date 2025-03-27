@@ -20,6 +20,11 @@ from polls.models.QuestionResponse import QuestionDragDropResponse, QuestionMCQR
 from django.core.cache import cache
 import json
 
+#Assigns the quiz to the hostname which is passed to the consumer
+selectedQuiz = {}
+
+#Prevents students from joing rooms which haven't been started
+authorisedHosts = []
 
 class LoginProhibitedMixin:
     """Mixin to prevent logged in users from accessing a view"""
@@ -102,9 +107,7 @@ class PasswordChangeView(LoginRequiredMixin, FormView):
         return kwargs
 
 # Holds the selected quiz for each user
-selectedQuiz = {}
 
-authorisedHosts = []
 
 class HomeView(View):
     """Home view to display the home page."""
