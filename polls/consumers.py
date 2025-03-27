@@ -11,8 +11,6 @@ import asyncio
 from django.shortcuts import redirect
 from django.contrib import messages
 
-#from polls.models.Quiz import MultipleChoiceQuestion
-
 
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
