@@ -21,6 +21,46 @@ The section headers below provide a suggested structure.  You should feel free t
 
 \section{Functional specifications}
 \label{sect:functional-specifications}
+\subsection*{3.1.1 Teachers:}
+\begin{itemize}
+    \item Teachers can create, manage, and launch quizzes.
+    
+    This can be found on the teachers' homepage under the 'Create Quiz' button. Launching quizzes can be achieved by selecting an existing quiz and pressing 'Run Quiz'.
+
+    Our site is tailored to underserved subjects in that teachers are able to select the subject area during quiz creation, and use \LaTeX\;in formatting both questions and answers.
+    
+    \item Teachers can control quiz settings (display answers, pause, resume, end quizzes and set question types).
+
+    This contributes to the objective of giving teachers control over their quizzes such as displaying when to show answers instead of linking it to a timer which allows the teacher to set the pace of the quiz themselves. Setting questions give the teacher control over what types of questions can appear in their quizzes (e.g. MCQ, Drag and Drop, Written responses). These controls can be found in the window that is opened when a quiz is run by a teacher.
+
+    \item Teachers can view real-time quiz results and track student performance and also export results in CSV format.
+
+    This is associated with allowing teachers to collect data and have it in a format that makes it easy to analyse with whatever tools they want.
+
+    \item Teachers can moderate quizzes (e.g., kick students, only allow guests).
+
+    This provides the teachers another facet of control over the quiz. These features allow the teacher to maintain a safe environment in the quiz room and can stop any potential misbehaving students from disrupting other student experiences which is part of the objective. These controls can be found in the window that opens after a quiz is run by a teacher and the controls can only be accessed by the teacher.
+    
+    \item Teachers must create account in Teacher-Type role.
+\end{itemize}
+
+\subsection*{3.1.2 Students:}
+\begin{itemize}
+    \item Students can join quizzes using a unique quiz code.
+    \item Students can participate in the quiz by answering questions in real-time.
+    \item Students can view and answer different question types (MCQ, written answers, drag-and-drop).
+    \item Students can create accounts as Student-Type role.
+\end{itemize}
+
 
 \section{Non-functional specifications}
 \label{sect:non-functional-specifications}
+
+\begin{itemize}
+    \item Passwords for student and teacher logins should be encrypted for security.
+    \item Application should be able to handle multiple concurrent students accessing the same quiz.
+    \item Application should be easy to navigate and intuitive to use.
+    \item Application should have a mobile-friendly design for students.
+    
+\end{itemize}
+
