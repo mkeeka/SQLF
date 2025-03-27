@@ -82,6 +82,22 @@
 		</div>
 	{% endif %}
 
+		<script>
+			document.querySelector('#hostNameInput').focus();
+			document.querySelector('#hostNameInput').addEventListener('keydown', function(e) {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+				}
+			});
+			document.querySelector('#hostNameSubmit').onclick = function(e){
+				var hostName = document.querySelector('#hostNameInput').value;
+				if (hostName != '') {
+					window.location.pathname = '/polls/' + hostName + '/';
+				}
+			};
+		</script>
+
+
 		<div class="card poll-card" style="max-width: 400px; margin: 0 auto; border-radius: 10px;">
 			<div class="card-body">
 				<div class="join-poll-container">
@@ -99,19 +115,5 @@
 		</div>
 	{% endif %}
 
-	<script>
-		document.querySelector('#hostNameInput').focus();
-		document.querySelector('#hostNameInput').addEventListener('keydown', function(e) {
-			if (e.key === 'Enter') {
-				e.preventDefault();
-			}
-		});
-		document.querySelector('#hostNameSubmit').onclick = function(e){
-			var hostName = document.querySelector('#hostNameInput').value;
-			if (hostName != '') {
-				window.location.pathname = '/polls/' + hostName + '/';
-			}
-		};
-	</script>
-{% endblock %}
+	{% endblock %}
 
