@@ -217,7 +217,9 @@ function createWebSocket() {
             sendQuizInformation();
 
             const activeUsers = data.active_users;
+            console.log("Hello ->" + activeUsers)
             const bannedUsers = data.banned_users;
+            print(data)
             const banDropdown = document.getElementById("to_ban");
             const unbanDropdown = document.getElementById("to_unban");
             const bannedUsersTextArea = document.getElementById("BannedUsers");

@@ -1,6 +1,7 @@
 from itertools import chain
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
+from polls.utils.redis_store import RedisStore
 from channels.db import database_sync_to_async
 from asgiref.sync import sync_to_async
 from urllib.parse import parse_qs
@@ -21,7 +22,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
     student_CSV_export = {}
     showCorrectAnswer = False # Default to no able to see
 
-
     async def connect(self):
         from polls.views import selectedQuiz
         ChatConsumer.localSelectedQuiz = selectedQuiz
@@ -31,130 +31,69 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
-        
-        self.username = ""
 
-        if self.user_type == "student":
-            if self.scope["user"].is_authenticated:
-                self.username = self.scope["user"].username
-                if self.username in ChatConsumer.banned_users:
-                    await self.accept()
-                    await self.send(text_data=json.dumps({
-                        'type': 'redirect',
-                        'url': '/home/'  # Redirect to home page
-                    }))
-                    await self.close()
-                    return
-
-            else:
-                # Check if guests are allowed
-                if not ChatConsumer.allow_guests:
-                    await self.accept()  
-                    await self.send(text_data=json.dumps({
-                        'type': 'redirect',
-                        'url': '/home/'  # Redirect to home page
-                    }))
-                    await self.close()
-                    return
-
-                verbs = [
-                    "Jumping", "Running", "Floating", "Dancing", "Hiding", 
-                    "Spinning", "Climbing", "Drifting", "Glowing", "Melting",
-                    "Twisting", "Charging", "Sliding", "Crashing", "Sneaking", 
-                    "Falling", "Rising", "Swimming", "Grabbing", "Throwing", 
-                    "Sprinting", "Chasing", "Lifting", "Digging", "Shouting"
-                ]
-
-                nouns = [
-                    "Chair", "Table", "Cloud", "Rocket", "Lamp", 
-                    "Mountain", "Ocean", "Forest", "Bridge", "Shadow",
-                    "Castle", "Tunnel", "Comet", "Planet", "River", 
-                    "Storm", "Desert", "Island", "Flame", "Machine", 
-                    "Statue", "Mirror", "Window", "Beacon", "Compass"
-                ]
-
-                random_verb = random.choice(verbs)
-                random_noun = random.choice(nouns)
-                random_number = random.randint(1, 99)
-
-                self.username = f"{random_verb}{random_noun}{random_number}"
-                ChatConsumer.guestCounter += 1
-
-        elif self.user_type == "teacher":
+        # generate username
+        if self.user_type == "teacher":
             self.username = self.scope["user"].username
             self.currentQuestionIndex = 0
-
         else:
-            ChatConsumer.user[self.group_name] = []
+            if self.scope["user"].is_authenticated:
+                self.username = self.scope["user"].username
+            else:
+                verbs = ["Jumping", "Running", "Floating", "Dancing", "Hiding"]
+                nouns = ["Chair", "Table", "Cloud", "Rocket", "Lamp"]
+                self.username = f"{random.choice(verbs)}{random.choice(nouns)}{random.randint(1,99)}"
 
-        #Prevent duplicate logins
-        if self.username in ChatConsumer.user.get(self.group_name, []):
-            users_in_group = ChatConsumer.user.get("polls_janedoe", [])
+        # check if banned
+        banned_users = await RedisStore.get(f"{self.group_name}:banned_users", [])
+        if self.username in banned_users:
             await self.accept()
-            await self.send(text_data=json.dumps({
+            await self.send(json.dumps({
                 'type': 'redirect',
                 'url': '/home/'
             }))
             await self.close()
             return
 
-        #Add username to user 
-        if  (self.username != self.host_name):
-            if (self.group_name in ChatConsumer.user):
-                ChatConsumer.user[self.group_name].append(self.username)
-            else:
-                ChatConsumer.user[self.group_name] = [self.username]
+        # add to active users
+        users = await RedisStore.get(f"{self.group_name}:users", [])
+        if self.username not in users:
+            users.append(self.username)
+            await RedisStore.set(f"{self.group_name}:users", users)
 
-        # Join WebSocket Group
         await self.channel_layer.group_add(self.group_name, self.channel_name)
-        await self.accept()  
+        await self.accept()
 
-        # Send the username to the front-end
-        await self.send(text_data=json.dumps({
+        # send username
+        await self.send(json.dumps({
             'type': 'username',
-            'username': self.username,  
+            'username': self.username,
             'hostName': self.host_name
         }))
 
-        # Send guest permission status
-        await self.send(text_data=json.dumps({
+        # send guest status (keep old field)
+        allow_guests = await RedisStore.get(f"{self.group_name}:allow_guests", True)
+        await self.send(json.dumps({
             'type': 'guestStatus',
-            'allow_guests': ChatConsumer.allow_guests
+            'allow_guests': allow_guests
         }))
 
-  
+        # teacher: load quiz + send current students
         if self.user_type == 'teacher':
             asyncio.create_task(self.loadQuiz())
-
-            # Prepare lists of active and banned users
-            active_users =  ChatConsumer.user.get(self.group_name, []) 
-            banned_users = list(ChatConsumer.banned_users)
-
-            # Send active and banned users to the teacher
-            await self.send(text_data=json.dumps({
+            banned_users = await RedisStore.get(f"{self.group_name}:banned_users", [])
+            await self.send(json.dumps({
                 'type': 'studentUpdate',
-                'active_users': active_users,
+                'active_users': users,
                 'banned_users': banned_users
             }))
-
-            
-        elif self.user_type == 'student':
-            try:
-                myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-                currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-                await self.send(text_data=json.dumps({
-                    'type':'qANDa',
-                    'qData': currentQuestion,
-                    'aData': myQuiz[currentQuestion],
-                }))
-            except Exception:
-                pass
-            await self.channel_layer.group_send(self.group_name,{
+        else:
+            # notify teacher of join
+            await self.channel_layer.group_send(self.group_name, {
                 'type': 'studentUpdateMessage',
-                'active_users': ChatConsumer.user.get(self.group_name, []),
-                'banned_users': list(ChatConsumer.banned_users)
+                'active_users': users,
+                'banned_users': banned_users
             })
-
 
         
     async def loadQuiz(self):
@@ -240,274 +179,270 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
 
     async def disconnect(self, close_code):
-        from polls.models.Quiz import Quiz
         from polls.models import User
-        from polls.views import authorisedHosts 
-        from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
+        from polls.views import authorisedHosts
+        from polls.models.QuestionResponse import (
+            QuestionMCQResponse,
+            QuestionWrittenResponse,
+            QuestionDragDropResponse,
+        )
 
-        # If the host (teacher) leaves, remove all students
         if self.username == self.host_name:
-            if self.user_type == 'teacher' and self.host_name in authorisedHosts:
+            if self.user_type == "teacher" and self.host_name in authorisedHosts:
                 authorisedHosts.remove(self.host_name)
-            if self.group_name in ChatConsumer.user and ChatConsumer.user[self.group_name]:
-                for student in ChatConsumer.user[self.group_name]:  # Notify all students
-                    await self.channel_layer.group_send(self.group_name, {
-                        'type': 'redirectMessage',
-                        'url': '/home/'
-                    })
 
-            quiz = ChatConsumer.localSelectedQuiz[self.host_name]
-            quiz = await get_quiz(quiz)
-            host = await sync_to_async(User.objects.get)(username=self.host_name)
+            active_users = await RedisStore.get(f"{self.group_name}:users", [])
+            for student in active_users:
+                await self.channel_layer.group_send(
+                    self.group_name, {"type": "redirectMessage", "url": "/home/"}
+                )
 
-            await sync_to_async(QuestionMCQResponse.objects.filter(host=host).delete)()
+            host_user = await sync_to_async(User.objects.get)(username=self.host_name)
+            await sync_to_async(QuestionMCQResponse.objects.filter(host=host_user).delete)()
+            await sync_to_async(QuestionWrittenResponse.objects.filter(host=host_user).delete)()
+            await sync_to_async(QuestionDragDropResponse.objects.filter(host=host_user).delete)()
 
-            await sync_to_async(QuestionWrittenResponse.objects.filter(host=host).delete)()
-            await sync_to_async(QuestionDragDropResponse.objects.filter(host=host).delete)()
+            await RedisStore.delete(f"{self.group_name}:users")
+            await RedisStore.delete(f"{self.group_name}:banned_users")
+            await RedisStore.delete(f"{self.group_name}:allow_guests")
 
-            # Clear all users in the group
-            ChatConsumer.user[self.group_name] = []
+            answer_keys = await RedisStore.keys(f"{self.group_name}:answers:*")
+            selection_keys = await RedisStore.keys(f"{self.group_name}:selections:*")
+            for k in answer_keys + selection_keys:
+                await RedisStore.delete(k)
 
-        # If the user was in the room, remove them
-        elif self.group_name in ChatConsumer.user:
-            if self.username in ChatConsumer.user[self.group_name]: 
-                ChatConsumer.user[self.group_name].remove(self.username)
+            return  
 
-            # Remove MCQ answer selection for this user
-            uniqueUsername = self.host_name + self.username
-            if uniqueUsername in ChatConsumer.student_selections:
-                for uniqueQuestion, previous_answer in ChatConsumer.student_selections[uniqueUsername].items():
-                    if previous_answer is not None:
-                        ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
-                            0, ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
-                        )
+        users = await RedisStore.get(f"{self.group_name}:users", [])
+        if self.username in users:
+            users.remove(self.username)
+            await RedisStore.set(f"{self.group_name}:users", users)
 
-                    # Send updated counts
-                    answerArray = [
-                        ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
-                        ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
-                        ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
-                        ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
-                    ]
-                    total_answers = sum(answerArray)
+        selection_key = f"{self.group_name}:selections:{self.username}"
+        selections = await RedisStore.get(selection_key, {})
 
-                    await self.channel_layer.group_send(self.group_name, {
-                        'type': 'updateCountsMessage',
-                        'question': uniqueQuestion[len(self.host_name):],  
-                        'answer_counts': total_answers,
-                        'student_answers': answerArray
-                    })
+        for question_text, prev_opt in selections.items():
+            answers_key = f"{self.group_name}:answers:{question_text}"
+            answers = await RedisStore.get(
+                answers_key, {"1": 0, "2": 0, "3": 0, "4": 0}
+            )
 
-                # Remove user selection record
-                del ChatConsumer.student_selections[uniqueUsername]
+            if prev_opt in answers:
+                answers[prev_opt] = max(0, answers[prev_opt] - 1)
 
-            # Remove the user from the WebSocket group
-            await self.channel_layer.group_discard(self.group_name, self.channel_name)
-            await self.channel_layer.group_send(self.group_name, {'type': 'studentUpdateMessage', 'banned_users': '', 'active_users': ''})
-    
+            await RedisStore.set(answers_key, answers)
+
+            total = sum(answers.values())
+            await self.channel_layer.group_send(
+                self.group_name,
+                {
+                    "type": "updateCountsMessage",
+                    "question": question_text,
+                    "answer_counts": total,
+                    "student_answers": [
+                        answers["1"],
+                        answers["2"],
+                        answers["3"],
+                        answers["4"],
+                    ],
+                },
+            )
+
+        await RedisStore.delete(selection_key)
+
+        await self.channel_layer.group_discard(self.group_name, self.channel_name)
+
+        banned = await RedisStore.get(f"{self.group_name}:banned_users", [])
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                "type": "studentUpdateMessage",
+                "banned_users": banned,
+                "active_users": users,
+            },
+        )
+
+
     async def receive(self, text_data):
         from polls.models import User
-        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion, BaseQuestion
+        from polls.models.Quiz import MultipleChoiceQuestion, WrittenQuestion, DragDropQuestion
         from polls.models.QuestionResponse import QuestionMCQResponse, QuestionWrittenResponse, QuestionDragDropResponse
-        text_data_json = json.loads(text_data)
-        message_type = text_data_json['type']
-        quiz = ChatConsumer.localSelectedQuiz[self.host_name]
-        quiz = await get_quiz(quiz)
 
-        
-        if message_type == "showCorrectAnswer" and self.user_type == 'teacher':
-            self.showCorrectAnswer = not self.showCorrectAnswer 
+        data = json.loads(text_data)
+        msg_type = data["type"]
+
+        quiz_id = ChatConsumer.localSelectedQuiz[self.host_name]
+        quiz = await get_quiz(quiz_id)
+        host_user = await sync_to_async(User.objects.get)(username=self.host_name)
+
+        if msg_type == "showCorrectAnswer" and self.user_type == "teacher":
+            self.showCorrectAnswer = not self.showCorrectAnswer
             myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
             currentQuestion = list(myQuiz)[self.currentQuestionIndex]
-            questionData = myQuiz[currentQuestion]
-            
-            correctAnswers = None  # Default to None
+            qdata = myQuiz[currentQuestion]
 
-            if questionData["question_type"] == "MCQ":
-                correctOptions = questionData["correct_options"]
-                correctAnswers = [questionData["options"][i - 1] for i in correctOptions]
+            if qdata["question_type"] == "MCQ":
+                correct = [qdata["options"][i - 1] for i in qdata["correct_options"]]
+            elif qdata["question_type"] == "DRAG_DROP":
+                correct = qdata["correct_answer"]
+            else:
+                correct = qdata["answer"]
 
-            elif questionData["question_type"] == "DRAG_DROP":
-                correctAnswers = questionData["correct_answer"]
+            await self.channel_layer.group_send(
+                self.group_name,
+                {
+                    "type": "displayCorrectAnswer",
+                    "showAnswer": self.showCorrectAnswer,
+                    "question": currentQuestion,
+                    "correctAnswer": correct,
+                },
+            )
+            return
 
-            elif questionData["question_type"] == "WRITTEN":
-                correctAnswers = questionData["answer"]  
+        if msg_type == "answerSelection" and data["question_type"] == "WRITTEN":
+            q_text = data["question"]
+            response = data["selected_option"]
+            question = await sync_to_async(WrittenQuestion.objects.get)(text=q_text)
 
-            
-            await self.channel_layer.group_send(self.group_name, {
-                'type': 'displayCorrectAnswer',
-                'showAnswer': self.showCorrectAnswer,
-                'question': currentQuestion,
-                'correctAnswer': correctAnswers  
-            })
+            await sync_to_async(QuestionWrittenResponse.objects.create)(
+                user=data["username"],
+                question=question,
+                response=response,
+                host=host_user,
+                quiz=quiz,
+            )
 
-        elif message_type == "answerSelection":
-            question_text = text_data_json["question"]
-
-            question_mcq = await sync_to_async(lambda: list(MultipleChoiceQuestion.objects.all()), thread_sensitive=True)()
-            question_dnd = await sync_to_async(lambda: list(DragDropQuestion.objects.all()), thread_sensitive=True)()
-            question_written = await sync_to_async(lambda: list(WrittenQuestion.objects.all()), thread_sensitive=True)()
-
-            all_questions = list(chain(question_mcq, question_dnd, question_written))
-
-            filtered_questions = [q for q in all_questions if q.text == question_text]
-
-            question_id = filtered_questions[0].id if filtered_questions else None
-
-            selected_option = text_data_json["selected_option"]
-            question_type = text_data_json["question_type"]
-            username = text_data_json["username"] 
-            host_teacher_user = await sync_to_async(User.objects.get)(username=self.host_name)
-
-            if question_type == "WRITTEN":
-                question = await sync_to_async(WrittenQuestion.objects.get)(text=question_text)
-
-                response = await sync_to_async(QuestionWrittenResponse.objects.create)(
-                    user=username,
-                    question=question,
-                    response=selected_option,
-                    host=host_teacher_user,
-                    quiz=quiz
-                )
-                # Fetch only the latest response from the user who just submitted
-                student_responses = [{"user": username, "response": selected_option}]
-
-                # Send responses to the teacher
-                await self.channel_layer.group_send(self.group_name, {
+            await self.channel_layer.group_send(
+                self.group_name,
+                {
                     "type": "updateWrittenAnswersMessage",
-                    "question_text": question_text,
-                    "responses": student_responses
-                })
-
-            elif question_type == "DRAG_DROP":
-                question = await sync_to_async(DragDropQuestion.objects.get)(text=question_text)
-                response, created = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
-                    user=username,
-                    question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
-                )
-                await sync_to_async(response.update_correctness)()
-
-            elif question_type == "MCQ":
-                question = await get_question_mcq(question_text)
-                response, created = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
-                    user=username,
-                    question=question,
-                    defaults={"response": selected_option, "host": host_teacher_user, "quiz": quiz},
-                )
-                await sync_to_async(response.update_correctness)()
-
-                uniqueUsername = self.host_name + username
-                uniqueQuestion = self.host_name + question_text
-
-                # Initialize dictionaries if they do not exist
-                if uniqueQuestion not in ChatConsumer.student_answers:
-                    ChatConsumer.student_answers[uniqueQuestion] = {"1": 0, "2": 0, "3": 0, "4": 0}
-
-                if uniqueUsername not in ChatConsumer.student_selections:
-                    ChatConsumer.student_selections[uniqueUsername] = {}
-                    ChatConsumer.student_CSV_export[question_text] = {}
-
-                #Get the students previous answer
-                previous_answer = ChatConsumer.student_selections.get(uniqueUsername, {}).get(uniqueQuestion, None)
-                
-
-                # Decrement the previous selection count
-                if previous_answer is not None:
-                    ChatConsumer.student_answers[uniqueQuestion][previous_answer] = max(
-                        0,
-                        ChatConsumer.student_answers[uniqueQuestion][previous_answer] - 1
-                    )
-                
-
-                # Increment new selection count
-                if selected_option in ChatConsumer.student_answers.get(uniqueQuestion, {}):
-                    ChatConsumer.student_answers[uniqueQuestion][selected_option] += 1
-
-                # Update student's latest answer
-                ChatConsumer.student_selections[uniqueUsername][uniqueQuestion] = selected_option
-                
-
-                answerArray = [
-                    ChatConsumer.student_answers[uniqueQuestion].get("1", 0),
-                    ChatConsumer.student_answers[uniqueQuestion].get("2", 0),
-                    ChatConsumer.student_answers[uniqueQuestion].get("3", 0),
-                    ChatConsumer.student_answers[uniqueQuestion].get("4", 0)
-                ]
-                total_answers = sum(answerArray)
-
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'updateCountsMessage',  
-                    'question': question_text,
-                    'answer_counts': total_answers,  # Total number of answers
-                    'student_answers': answerArray  # Array with counts for each option
-                })
-
-        elif message_type == "reloadStudentQuiz":
-            await self.channel_layer.group_send(self.group_name, {
-                'type': 'reloadStudentSite',  
-                'quiz': text_data_json['quiz'], # Array with counts for each option
-            })
+                    "question_text": q_text,
+                    "responses": [{"user": data["username"], "response": response}],
+                },
+            )
             return
-        
-        elif message_type == "nextQuestion" and self.user_type == 'teacher':
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            currentQuizLength = len(list(myQuiz))
 
-            self.currentQuestionIndex = (self.currentQuestionIndex + 1) % currentQuizLength
+        if msg_type == "answerSelection" and data["question_type"] == "DRAG_DROP":
+            q_text = data["question"]
+            question = await sync_to_async(DragDropQuestion.objects.get)(text=q_text)
+            response, _ = await sync_to_async(QuestionDragDropResponse.objects.update_or_create)(
+                user=data["username"],
+                question=question,
+                defaults={
+                    "response": data["selected_option"],
+                    "host": host_user,
+                    "quiz": quiz,
+                },
+            )
+            await sync_to_async(response.update_correctness)()
+            return
+
+        if msg_type == "answerSelection" and data["question_type"] == "MCQ":
+            q_text = data["question"]
+            opt = data["selected_option"]
+            username = data["username"]
+
+            question = await get_question_mcq(q_text)
+            response, _ = await sync_to_async(QuestionMCQResponse.objects.update_or_create)(
+                user=username,
+                question=question,
+                defaults={"response": opt, "host": host_user, "quiz": quiz},
+            )
+            await sync_to_async(response.update_correctness)()
+
+            answers_key = f"{self.group_name}:answers:{q_text}"
+            selection_key = f"{self.group_name}:selections:{username}"
+
+            current_answers = await RedisStore.get(answers_key, {"1": 0, "2": 0, "3": 0, "4": 0})
+            user_selections = await RedisStore.get(selection_key, {})
+
+            prev = user_selections.get(q_text)
+            if prev and prev in current_answers:
+                current_answers[prev] = max(0, current_answers[prev] - 1)
+
+            if opt in current_answers:
+                current_answers[opt] += 1
+
+            user_selections[q_text] = opt
+            await RedisStore.set(answers_key, current_answers)
+            await RedisStore.set(selection_key, user_selections)
+
+            total = sum(current_answers.values())
+            await self.channel_layer.group_send(
+                self.group_name,
+                {
+                    "type": "updateCountsMessage",
+                    "question": q_text,
+                    "answer_counts": total,
+                    "student_answers": [
+                        current_answers["1"],
+                        current_answers["2"],
+                        current_answers["3"],
+                        current_answers["4"],
+                    ],
+                },
+            )
+            return
+
+        if msg_type == "reloadStudentQuiz":
+            await self.channel_layer.group_send(
+                self.group_name,
+                {"type": "reloadStudentSite", "quiz": data["quiz"]},
+            )
+            return
+
+        if msg_type in ("nextQuestion", "prevQuestion") and self.user_type == "teacher":
+            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            total_q = len(myQuiz)
+            delta = 1 if msg_type == "nextQuestion" else -1
+            self.currentQuestionIndex = (self.currentQuestionIndex + delta) % total_q
             await self.sendQuizInformation()
             return
 
-        elif message_type == "prevQuestion" and self.user_type == 'teacher':
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
-            currentQuizLength = len(list(myQuiz))
-
-            self.currentQuestionIndex = (self.currentQuestionIndex - 1) % currentQuizLength
-            await self.sendQuizInformation()
+        if msg_type == "toggleGuestAccess" and self.scope["user"].role == User.Role.TEACHER:
+            allow = data["allow_guests"]
+            await RedisStore.set(f"{self.group_name}:allow_guests", allow)
+            await self.channel_layer.group_send(
+                self.group_name, {"type": "guestStatusMessage", "allow_guests": allow}
+            )
             return
 
-        elif message_type == "toggleGuestAccess" and self.scope["user"].role == User.Role.TEACHER:
-            ChatConsumer.allow_guests = text_data_json['allow_guests']
-            await self.channel_layer.group_send(self.group_name, {
-                'type': 'guestStatusMessage',
-                'allow_guests': ChatConsumer.allow_guests
-            })
+        if msg_type == "banUser":
+            uname = data.get("username")
+            if uname and uname != self.host_name:
+                banned = await RedisStore.get(f"{self.group_name}:banned_users", [])
+                if uname not in banned:
+                    banned.append(uname)
+                    await RedisStore.set(f"{self.group_name}:banned_users", banned)
+
+                users = await RedisStore.get(f"{self.group_name}:users", [])
+                if uname in users:
+                    users.remove(uname)
+                    await RedisStore.set(f"{self.group_name}:users", users)
+
+                await self.channel_layer.group_send(
+                    self.group_name,
+                    {"type": "studentUpdateMessage", "banned_users": banned, "active_users": users},
+                )
+
+                await self.channel_layer.group_send(
+                    self.group_name,
+                    {"type": "redirectSingleMesssage", "url": "/home/", "username": uname},
+                )
             return
-        
 
-        elif message_type == "banUser":
-            username_to_ban = text_data_json.get("username")
-            if username_to_ban != self.host_name:
-                ChatConsumer.banned_users.append(username_to_ban)
-
-                # Remove the banned user from active users list
-                if username_to_ban in ChatConsumer.user.get(self.group_name, []):
-                    ChatConsumer.user[self.group_name].remove(username_to_ban)
-
-                # Notify all clients about the banned user
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'studentUpdateMessage',
-                    'banned_users': list(ChatConsumer.banned_users),
-                    'active_users': ChatConsumer.user
-                })
-
-                # If the banned user is currently connected, force disconnect them
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'redirectSingleMesssage',
-                    'url': '/home/',
-                    'username': username_to_ban
-                })
-
-        elif message_type == "unbanUser":
-            username_to_unban = text_data_json.get("username")
-            if username_to_unban in ChatConsumer.banned_users:
-                ChatConsumer.banned_users.remove(username_to_unban)
-
-                await self.channel_layer.group_send(self.group_name, {
-                    'type': 'studentUpdateMessage',
-                    'banned_users': list(ChatConsumer.banned_users),
-                    'active_users': ChatConsumer.user
-                })
+        if msg_type == "unbanUser":
+            uname = data.get("username")
+            banned = await RedisStore.get(f"{self.group_name}:banned_users", [])
+            if uname in banned:
+                banned.remove(uname)
+                await RedisStore.set(f"{self.group_name}:banned_users", banned)
+                users = await RedisStore.get(f"{self.group_name}:users", [])
+                await self.channel_layer.group_send(
+                    self.group_name,
+                    {"type": "studentUpdateMessage", "banned_users": banned, "active_users": users},
+                )
+        return
 
 
     async def sendQuizInformation(self):
@@ -520,7 +455,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'qData': currentQuestion,
             'aData': questionData,
             'is_latex': questionData['is_latex'],
-            'correctAnswer': tempAnswers
+            'correctAnswer': tempAnswers,
         })
 
     async def qANDa(self,event):
@@ -599,9 +534,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
         }))
 
     async def studentUpdateMessage(self, event):
+        users = await RedisStore.get(f"{self.group_name}:users", ['No Active Users...'])
+        users = [val for val in users if val != self.host_name]
         await self.send(text_data=json.dumps({
             'type': 'studentUpdate',
-            'map': ChatConsumer.user.get(self.group_name, []), 
+            'map': users, 
             'banned_users': event['banned_users'],
             'active_users': event['active_users']   
         }))
