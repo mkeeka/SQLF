@@ -24,13 +24,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def connect(self):
         from polls.views import selectedQuiz
-        ChatConsumer.localSelectedQuiz = selectedQuiz
 
         queryParam = parse_qs(self.scope['query_string'].decode())
         self.user_type = queryParam.get("type", ["student"])[0]
 
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
+        
+        await RedisStore.set(f"{self.group_name}:{self.host_name}", selectedQuiz[self.host_name])
 
         # generate username
         if self.user_type == "teacher":
@@ -101,7 +102,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         from polls.models import MultipleChoiceQuestion, DragDropQuestion, WrittenQuestion
 
         try:
-            chosenQuiz = ChatConsumer.localSelectedQuiz[self.host_name]
+            chosenQuiz = await RedisStore.get(f"{self.group_name}:{self.host_name}")
 
             # Fetch all questions separately from their respective models
             mcq_questions = await sync_to_async(lambda: list(
@@ -172,6 +173,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
             # Store the structured quiz data
             ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
+            await RedisStore.set(f"{self.group_name}:allActiveQuizzes:{self.host_name}", qAndA)
             await self.sendQuizInformation()
 
         except Exception as e:
@@ -271,13 +273,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
         data = json.loads(text_data)
         msg_type = data["type"]
 
-        quiz_id = ChatConsumer.localSelectedQuiz[self.host_name]
+        quiz_id = await RedisStore.get(f'{self.group_name}:{self.host_name}')
         quiz = await get_quiz(quiz_id)
         host_user = await sync_to_async(User.objects.get)(username=self.host_name)
 
         if msg_type == "showCorrectAnswer" and self.user_type == "teacher":
             self.showCorrectAnswer = not self.showCorrectAnswer
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            myQuiz = await RedisStore.get(f"{self.group_name}:allActiveQuizzes:{self.host_name}")
             currentQuestion = list(myQuiz)[self.currentQuestionIndex]
             qdata = myQuiz[currentQuestion]
 
@@ -392,7 +394,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
 
         if msg_type in ("nextQuestion", "prevQuestion") and self.user_type == "teacher":
-            myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+            myQuiz = await RedisStore.get(f"{self.group_name}:allActiveQuizzes:{self.host_name}")
             total_q = len(myQuiz)
             delta = 1 if msg_type == "nextQuestion" else -1
             self.currentQuestionIndex = (self.currentQuestionIndex + delta) % total_q
@@ -446,7 +448,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
 
     async def sendQuizInformation(self):
-        myQuiz = ChatConsumer.allActiveQuizzes[self.host_name]
+        myQuiz = await RedisStore.get(f"{self.group_name}:allActiveQuizzes:{self.host_name}")
         currentQuestion = list(myQuiz)[self.currentQuestionIndex]
         questionData = myQuiz[currentQuestion]  
         tempAnswers = questionData.get('correct_options')or[0]
