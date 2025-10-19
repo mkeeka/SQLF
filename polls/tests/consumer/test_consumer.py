@@ -67,6 +67,7 @@ class ChatConsumerTest(TransactionTestCase):
         communicator = WebsocketCommunicator(application, f"/ws/polls/{self.host_name}/?type=student")
         connected, _ = await communicator.connect()
         response = await communicator.receive_json_from()
+        print(f"response: ---> {response}")
         self.assertEqual(response["type"], "redirect")
         await communicator.disconnect()
         

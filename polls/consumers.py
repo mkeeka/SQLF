@@ -1,4 +1,3 @@
-from itertools import chain
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from polls.utils.redis_store import RedisStore
@@ -12,16 +11,10 @@ import asyncio
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
     user = {}
-    banned_users = []
     allow_guests = True  # Default: Guests are allowed
-    localSelectedQuiz = {}
-    allActiveQuizzes = {}
     currentQuestionIndex = 0
-    student_answers = {}  # Tracks counts of each option
-    student_selections = {}  # Tracks each student's last selected option
-    student_CSV_export = {}
     showCorrectAnswer = False # Default to no able to see
-
+    
     async def connect(self):
         from polls.views import selectedQuiz
 
@@ -31,16 +24,25 @@ class ChatConsumer(AsyncWebsocketConsumer):
         self.host_name = self.scope['url_route']['kwargs']['hostName']
         self.group_name = f"polls_{self.host_name}"
         
-        await RedisStore.set(f"{self.group_name}:{self.host_name}", selectedQuiz[self.host_name])
 
         # generate username
         if self.user_type == "teacher":
             self.username = self.scope["user"].username
             self.currentQuestionIndex = 0
+            await RedisStore.set(f"{self.group_name}:{self.host_name}", selectedQuiz[self.host_name])
         else:
             if self.scope["user"].is_authenticated:
                 self.username = self.scope["user"].username
             else:
+                if not ChatConsumer.allow_guests:
+                    await self.accept()
+                    await self.send(json.dumps({
+                        'type': 'redirect',
+                        'url': '/home/'
+                    }))
+                    await self.close()
+                    return
+
                 verbs = ["Jumping", "Running", "Floating", "Dancing", "Hiding"]
                 nouns = ["Chair", "Table", "Cloud", "Rocket", "Lamp"]
                 self.username = f"{random.choice(verbs)}{random.choice(nouns)}{random.randint(1,99)}"
@@ -172,7 +174,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }
 
             # Store the structured quiz data
-            ChatConsumer.allActiveQuizzes[self.host_name] = qAndA
             await RedisStore.set(f"{self.group_name}:allActiveQuizzes:{self.host_name}", qAndA)
             await self.sendQuizInformation()
 

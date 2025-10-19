@@ -26,7 +26,7 @@ function initializeWebSocket() {
 	};
 
 	quizSocket.onmessage = function (e) {
-		console.log("Received message: ", e.data);
+		// console.log("Received message: ", e.data);
 		var data = JSON.parse(e.data);
 		
 		if(data.type === "reloadStudent"){

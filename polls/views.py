@@ -133,7 +133,7 @@ class HomeView(View):
                 quizzes = Quiz.objects.filter(created_by=request.user).order_by('-created_at')
                 
             # Temporary quiz selection
-            selectedQuiz[request.user.username] = 4
+            # selectedQuiz[request.user.username] = 4
 
         else:
             messages = [
@@ -166,8 +166,10 @@ def quizController(request, hostName):
         hostName = request.user.username
         environment = settings.ENVIRONMENT
         authorisedHosts.append(hostName)
+
         if hostName not in selectedQuiz:
             return redirect('home')
+        
         quiz = Quiz.objects.get(id=selectedQuiz[hostName])
         return render(request, 'webSockets/quizController.html', {'hostName': hostName, 'environment': environment, 'quiz': quiz})
     else:

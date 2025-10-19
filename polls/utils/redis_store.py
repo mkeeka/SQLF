@@ -1,7 +1,7 @@
 # polls/utils/redis_store.py
 import json
-import os
 from redis import asyncio as aioredis
+from django.conf import settings
 
 # we are gonna use a singleton pattern here cuz we don't want multiple redis instances
 class RedisStore:
@@ -10,7 +10,7 @@ class RedisStore:
     @classmethod
     async def connect(cls):
         if cls._redis is None:
-            redis_url = os.getenv("REDIS_URL", "redis://127.0.0.1:6379")
+            redis_url = settings.REDIS_URL
             cls._redis = await aioredis.from_url(redis_url, decode_responses=True)
         return cls._redis
 

@@ -26,10 +26,10 @@ class QuestionResponse(models.Model):
             student_answer = self.response  
             
             correct_answer_list = correct_answer.lower().split()  
-            student_answer_list = eval(student_answer) if isinstance(student_answer, str) else student_answer
+            # student_answer_list = eval(student_answer) if isinstance(student_answer, str) else student_answer
             
             # Compare both lists
-            self.is_correct = correct_answer_list == student_answer_list
+            self.is_correct = correct_answer_list == student_answer
 
         self.save()
 
