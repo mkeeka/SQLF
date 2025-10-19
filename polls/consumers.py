@@ -47,9 +47,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 nouns = ["Chair", "Table", "Cloud", "Rocket", "Lamp"]
                 self.username = f"{random.choice(verbs)}{random.choice(nouns)}{random.randint(1,99)}"
 
-        # check if banned
+        # check if banned or already in channel!
         banned_users = await RedisStore.get(f"{self.group_name}:banned_users", [])
-        if self.username in banned_users:
+        users = await RedisStore.get(f"{self.group_name}:users", [])
+        if self.username in banned_users or self.username in users:
             await self.accept()
             await self.send(json.dumps({
                 'type': 'redirect',
@@ -59,7 +60,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
 
         # add to active users
-        users = await RedisStore.get(f"{self.group_name}:users", [])
         if self.username not in users:
             users.append(self.username)
             await RedisStore.set(f"{self.group_name}:users", users)
@@ -189,7 +189,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             QuestionWrittenResponse,
             QuestionDragDropResponse,
         )
-
+        if not hasattr(self, 'username'):
+            return
+        
         if self.username == self.host_name:
             if self.user_type == "teacher" and self.host_name in authorisedHosts:
                 authorisedHosts.remove(self.host_name)

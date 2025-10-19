@@ -2,16 +2,20 @@
 import json
 from redis import asyncio as aioredis
 from django.conf import settings
+import asyncio
 
-# we are gonna use a singleton pattern here cuz we don't want multiple redis instances
+
 class RedisStore:
-    _redis = None 
+    _redis = None
+    _loop = None
 
     @classmethod
     async def connect(cls):
-        if cls._redis is None:
-            redis_url = settings.REDIS_URL
-            cls._redis = await aioredis.from_url(redis_url, decode_responses=True)
+        current_loop = asyncio.get_running_loop()
+        if cls._redis is None or cls._loop != current_loop:
+            redis_url = getattr(settings, "REDIS_URL", "redis://localhost")
+            cls._redis = aioredis.from_url(redis_url, decode_responses=True)
+            cls._loop = current_loop
         return cls._redis
 
     @classmethod
@@ -38,3 +42,10 @@ class RedisStore:
     async def keys(cls, pattern="*"):
         redis = await cls.connect()
         return await redis.keys(pattern)
+
+    @classmethod
+    async def close(cls):
+        if cls._redis:
+            await cls._redis.close()
+            cls._redis = None
+            cls._loop = None

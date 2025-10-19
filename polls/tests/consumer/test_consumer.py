@@ -6,6 +6,8 @@ from polls.views import authorisedHosts,selectedQuiz
 from poll_monkey.asgi import application
 from asgiref.sync import sync_to_async
 from polls.consumers import ChatConsumer
+from polls.utils.redis_store import RedisStore
+
 
 from polls.models import User
 
@@ -16,7 +18,8 @@ class ChatConsumerTest(TransactionTestCase):
         'polls/tests/fixtures/default_users.json',
         'polls/tests/fixtures/default_quizzes.json'
     ]
-
+    async def asyncTearDown(self):
+        await RedisStore.close()
 
     def setUp(self):
         self.user = User.objects.get(username='janedoe')
@@ -29,7 +32,6 @@ class ChatConsumerTest(TransactionTestCase):
         selectedQuiz[self.user.username] = 2  # Example quiz ID
 
     def tearDown(self):
-        
         authorisedHosts.clear()
         selectedQuiz.clear()
         self.client.logout()
