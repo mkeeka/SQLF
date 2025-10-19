@@ -6,17 +6,16 @@ import asyncio
 
 
 class RedisStore:
-    _redis = None
-    _loop = None
+    _connections = {}
 
     @classmethod
     async def connect(cls):
         current_loop = asyncio.get_running_loop()
-        if cls._redis is None or cls._loop != current_loop:
+        if current_loop not in cls._connections:
             redis_url = getattr(settings, "REDIS_URL", "redis://localhost")
-            cls._redis = aioredis.from_url(redis_url, decode_responses=True)
-            cls._loop = current_loop
-        return cls._redis
+            cls._connections[current_loop] = aioredis.from_url(redis_url, decode_responses=True)
+
+        return cls._connections[current_loop]
 
     @classmethod
     async def get(cls, key, default=None):
@@ -45,7 +44,6 @@ class RedisStore:
 
     @classmethod
     async def close(cls):
-        if cls._redis:
-            await cls._redis.close()
-            cls._redis = None
-            cls._loop = None
+        for conn in cls._connections.values():
+            await conn.close()
+        cls._connections.clear()

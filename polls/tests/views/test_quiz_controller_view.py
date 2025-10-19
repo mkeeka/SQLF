@@ -50,8 +50,9 @@ class QuizControllerViewTestCase(TestCase):
         if self.teacher.username in views.selectedQuiz:
             del views.selectedQuiz[self.teacher.username]
         
-        with self.assertRaises(KeyError):
-            response = self.client.get(reverse('quizController', kwargs={'hostName': self.teacher.username}))
+        response = self.client.get(reverse('quizController', kwargs={'hostName': self.teacher.username}))
+        self.assertRedirects(response, reverse('home'))
+
     
     def test_quiz_controller_nonexistent_quiz(self):
         self.client.force_login(self.teacher)

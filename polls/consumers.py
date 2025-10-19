@@ -10,7 +10,6 @@ import asyncio
 
 class ChatConsumer(AsyncWebsocketConsumer):
     guestCounter = 1
-    user = {}
     allow_guests = True  # Default: Guests are allowed
     currentQuestionIndex = 0
     showCorrectAnswer = False # Default to no able to see

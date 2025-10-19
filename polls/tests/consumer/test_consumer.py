@@ -18,8 +18,11 @@ class ChatConsumerTest(TransactionTestCase):
         'polls/tests/fixtures/default_users.json',
         'polls/tests/fixtures/default_quizzes.json'
     ]
+
+
     async def asyncTearDown(self):
         await RedisStore.close()
+
 
     def setUp(self):
         self.user = User.objects.get(username='janedoe')
@@ -31,12 +34,12 @@ class ChatConsumerTest(TransactionTestCase):
         authorisedHosts.append(self.host_name)
         selectedQuiz[self.user.username] = 2  # Example quiz ID
 
+
     def tearDown(self):
         authorisedHosts.clear()
         selectedQuiz.clear()
         self.client.logout()
         self.client.cookies.clear()
-        ChatConsumer.user.clear()
 
 
     async def test_student_connection(self):
@@ -93,6 +96,7 @@ class ChatConsumerTest(TransactionTestCase):
 
         self.assertEqual(response["type"], "updateCounts")
         await communicator.disconnect()
+
 
     async def test_ban_user(self):
         """Test that a teacher can ban a student and the student gets redirected."""
@@ -293,9 +297,7 @@ class ChatConsumerTest(TransactionTestCase):
         response1 = await communicator1.receive_json_from()
         username = response1.get("username")
         
-        # Try to connect with same username
-        ChatConsumer.user[f"polls_{self.host_name}"] = [username]
-        
+        # Try to connect with same username        
         communicator2 = WebsocketCommunicator(application, f"/ws/polls/{self.host_name}/?type=teacher")
         await communicator2.connect()
         response2 = await communicator2.receive_json_from()
