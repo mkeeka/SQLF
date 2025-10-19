@@ -430,7 +430,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
                 await self.channel_layer.group_send(
                     self.group_name,
-                    {"type": "redirectSingleMesssage", "url": "/home/", "username": uname},
+                    {"type": "redirectSingleMessage", "url": "/home/", "username": uname},
                 )
             return
 
@@ -523,7 +523,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'url': event['url']
         }))
 
-    async def redirectSingleMesssage(self, event):
+    async def redirectSingleMessage(self, event):
         await self.send(text_data=json.dumps({
             'type': 'redirectSingle',
             'url': event['url'],
