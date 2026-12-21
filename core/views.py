@@ -1,7 +1,8 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from urllib.request import urlopen
 
-from django.core.cache import cache
+from django.core.cache import caches
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_datetime
@@ -10,16 +11,39 @@ from django.utils.dateparse import parse_datetime
 def home(request):
     return render(request, "core/home.html")
 
-def fpl(request):
-    data = cache.get("fpl-708701")
+def fetch_fpl(path, *fields):
+    url = f"https://fantasy.premierleague.com/api/{path}"
+    try:
+        with urlopen(url, timeout=5) as response:
+            data = json.load(response)
+    except (OSError, ValueError):
+        return None
+
+    if isinstance(data, dict) and all(field in data for field in fields):
+        return data
+    return None
+
+def save_or_restore(path, data):
+    backup = caches["fpl_backup"]
     if data is None:
-        url = "https://fantasy.premierleague.com/api/leagues-classic/708701/standings/"
-        try:
-            with urlopen(url, timeout=5) as response:
-                data =json.load(response)
-        except (OSError, ValueError):
-            return HttpResponse("FPL is unavailable. Try again shortly.", status=503)
-        cache.set("fpl-708701", data, 300)
+        return backup.get(path)
+
+    backup.set(path, data, timeout=None)
+    return data
+
+def fpl(request):
+    standings_path = "leagues-classic/708701/standings/"
+    gameweeks_path = "bootstrap-static/"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        standings = pool.submit(fetch_fpl, standings_path, "league", "standings")
+        schedule = pool.submit(fetch_fpl, gameweeks_path, "events")
+
+    data = save_or_restore(standings_path, standings.result())
+    gameweeks = save_or_restore(gameweeks_path, schedule.result())
+
+    if data is None:
+        return HttpResponse("FPL is unavailable. Try again shortly.", status=503)
 
     rows = data["standings"]["results"]
     for row in rows:
@@ -27,16 +51,7 @@ def fpl(request):
         last_rank = row.get("last_rank") or row["rank"]
         row["movement"] = last_rank - row["rank"]
 
-    events = cache.get("fpl-events")
-    if events is None:
-        events_url = "https://fantasy.premierleague.com/api/bootstrap-static/"
-        try:
-            with urlopen(events_url, timeout=5) as response:
-                events = json.load(response)["events"]
-        except (OSError, ValueError, KeyError):
-            events = []
-        else:
-            cache.set("fpl-events", events, 900)
+    events = gameweeks["events"] if gameweeks else []
 
     current = next((event for event in events if event["is_current"]), {})
     upcoming = next((event for event in events if event["is_next"]), {})
