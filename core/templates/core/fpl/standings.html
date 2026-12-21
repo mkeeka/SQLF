@@ -16,7 +16,7 @@
         <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
             <table class="standings">
                 <tr>
-                    <th>Rank</th><th>Manager</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
+                    <th>Rank</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
                 </tr>
                 {% for row in rows %}
                 <tr>
@@ -28,8 +28,10 @@
                         {% endif %}
                          {{ row.rank }}
                     </td>
-                    <td>{{ row.player_name }}</td>
-                    <td>{{ row.entry_name }}</td>
+                    <td>
+                        <strong>{{ row.entry_name }}</strong>
+                        <small class="manager-name">{{ row.player_name }}</small>
+                    </td>
                     <td>{{ row.event_total }}</td>
                     <td>{{ row.total }}</td>
                     <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
@@ -38,11 +40,12 @@
             </table>
         </div>
 
-        <p>
+        <p class="standings-meta">
+            {% if current_gameweek %}{{ current_gameweek }} • {% endif %}
+            {{  rows|length }} manager{{ rows|length|pluralize }}<br>
             <small>
-                Last updated: {{ last_updated|date:"j M, H:i T"|default:"-" }}<br>
-                Current gameweek: {{ current_gameweek|default:"-" }}<br>
-                Next deadline: {{ next_deadline|date:"j M, H:i T"|default:"-" }}
+                Next deadline: {{ next_deadline|date:"j M, H:i T"|default:"-" }}<br>
+                Last updated: {{ last_updated|date:"j M, H:i T"|default:"-" }}
             </small>
         </p>
     </main>

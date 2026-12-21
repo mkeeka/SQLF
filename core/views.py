@@ -61,6 +61,7 @@ def fpl(request):
         "rows": rows,
         "last_updated": parse_datetime(data.get("last_updated_data") or ""),
         "current_gameweek": current.get("name"),
+        "gameweek_number": current.get("id"),
         "next_deadline": parse_datetime(upcoming.get("deadline_time") or ""),
     }
     return render(request, "core/fpl/standings.html", context)

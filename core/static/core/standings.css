@@ -37,3 +37,17 @@
     width: 100%;
     min-width: 34rem;
 }
+
+.manager-name {
+    display: block;
+    color: var(--ctp-mocha-subtext0);
+}
+
+.standings-meta {
+    text-align: center;
+    line-height: 1.5;
+}
+
+.standings-meta small {
+    color: var(--ctp-mocha-subtext0);
+}
