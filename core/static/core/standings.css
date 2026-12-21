@@ -1,0 +1,15 @@
+.standings {
+    border-collapse: collapse;
+    text-align: right;
+    font-variant-number: tabular-nums;
+}
+
+.standings th,
+.standings td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--ctp-mocha-surface0);
+}
+
+.standings th {
+    color: var(--ctp-mocha-mauve);
+}

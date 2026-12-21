@@ -1,0 +1,62 @@
+@import "catppuccin.css";
+@import "standings.css";
+
+body
+{
+  margin: 0;
+  background: var(--ctp-mocha-base);
+  color: var(--ctp-mocha-text);
+  font-family: "Ubuntu", sans-serif;
+}
+
+.container
+{
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+h1 {
+  color: var(--ctp-mocha-mauve);
+}
+
+.link-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 600px);
+}
+
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.links li {
+  padding: 5px;
+}
+
+.links .title {
+  font-size: 20px;
+}
+
+a {
+  color: var(--ctp-mocha-text);
+  text-decoration: none;
+}
+
+a:visited {
+  color: var(--ctp-mocha-mauve);
+}
+
+a:hover {
+  color: var(--ctp-mocha-mauve);
+  text-decoration: underline;
+}

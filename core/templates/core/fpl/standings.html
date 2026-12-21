@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ league.name }} • FPL</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+    <main class="container">
+        <h1>{{ league.name }}</h1>
+
+        <table class="standings">
+            <tr>
+                <th>Rank</th><th>Manager</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
+            </tr>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.rank }}</td>
+                <td>{{ row.player_name }}</td>
+                <td>{{ row.entry_name }}</td>
+                <td>{{ row.event_total }}</td>
+                <td>{{ row.total }}</td>
+                <td>{{ row.gap }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </main>
+    <script src="{% static 'core/main.js' %}"></script>
+</body>
+
+</html>
