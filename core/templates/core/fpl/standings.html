@@ -4,6 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ league.name }} • FPL</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}">
 </head>
@@ -12,28 +13,30 @@
     <main class="container">
         <h1>{{ league.name }}</h1>
 
-        <table class="standings">
-            <tr>
-                <th>Rank</th><th>Manager</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
-            </tr>
-            {% for row in rows %}
-            <tr>
-                <td>
-                    {% if row.movement > 0 %}
-                        <span class="rank-up">+{{ row.movement }}</span>
-                    {% elif row.movement < 0 %}
-                        <span class="rank-down">{{ row.movement }}</span>
-                    {% endif %}
-                     {{ row.rank }}
-                </td>
-                <td>{{ row.player_name }}</td>
-                <td>{{ row.entry_name }}</td>
-                <td>{{ row.event_total }}</td>
-                <td>{{ row.total }}</td>
-                <td>{{ row.gap }}</td>
-            </tr>
-            {% endfor %}
-        </table>
+        <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
+            <table class="standings">
+                <tr>
+                    <th>Rank</th><th>Manager</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
+                </tr>
+                {% for row in rows %}
+                <tr>
+                    <td>
+                        {% if row.movement > 0 %}
+                            <span class="rank-up">+{{ row.movement }}</span>
+                        {% elif row.movement < 0 %}
+                            <span class="rank-down">{{ row.movement }}</span>
+                        {% endif %}
+                         {{ row.rank }}
+                    </td>
+                    <td>{{ row.player_name }}</td>
+                    <td>{{ row.entry_name }}</td>
+                    <td>{{ row.event_total }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
 
         <p>
             <small>

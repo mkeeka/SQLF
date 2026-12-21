@@ -26,3 +26,14 @@
 .rank-down {
     color: var(--ctp-mocha-red);
 }
+
+.standings-scroll {
+    width: 100%;
+    max-width: 760px;
+    overflow-x: auto;
+}
+
+.standings {
+    width: 100%;
+    min-width: 34rem;
+}

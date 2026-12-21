@@ -60,3 +60,14 @@ a:hover {
   color: var(--ctp-mocha-mauve);
   text-decoration: underline;
 }
+
+@media (max-width: 600px) {
+  .container {
+    min-height: 100svh;
+    justify-content: flex-start;
+  }
+
+  .link-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
