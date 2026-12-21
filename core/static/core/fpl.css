@@ -51,3 +51,11 @@
 .standings-meta small {
     color: var(--ctp-mocha-subtext0);
 }
+
+.pitch {
+    max-width: 100%;
+    overflow-x: auto;
+    font-family: monospace;
+    line-height: 1.25;
+    color: var(--ctp-mocha-text);
+}

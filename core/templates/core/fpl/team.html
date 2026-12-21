@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ team_name }} • FPL</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+    <main class="container">
+        <p><a href="{%  url 'fpl_standings' %}">Back to standings</a></p>
+        <h1>{{ team_name }}</h1>
+
+        {% if weeks %}
+        <form method="get">
+            <label for="gw">Gameweek</label>
+            <select id="gw" name="gw">
+                {% for week in weeks reversed%}
+                <option value="{{ week.id }}" {% if week.id == gw %}selected{% endif %}>
+                    {{ week.id }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Show</button>
+        </form>
+        {% endif %}
+
+        {% if pitch %}
+            <h2>Starting XI</h2>
+            <pre class="pitch" tabindex="0">{{ pitch }}</pre>
+            <small>C = captain • V = vice-captain • prices are current</small>
+
+            <h2>Bench</h2>
+            <table class="standings">
+                <tr>
+                    <th>Player</th>
+                    <th>Points</th>
+                    <th>Counted</th>
+                    <th>Price</th>
+                </tr>
+                {% for player in bench %}
+                <tr>
+                    <td>{{ player.name }}</td>
+                    <td>{{ player.points|default_if_none:"-" }}</td>
+                    <td>{{ player.counted|default_if_none:"-" }}</td>
+                    <td>{% if player.price %}£{{ player.price }}m{% else %}-{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No lineup available for this gameweek.</p>
+        {% endif %}
+    </main>
+</body>
+
+</html>

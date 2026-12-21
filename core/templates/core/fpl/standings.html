@@ -29,7 +29,7 @@
                          {{ row.rank }}
                     </td>
                     <td>
-                        <strong>{{ row.entry_name }}</strong>
+                        <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
                         <small class="manager-name">{{ row.player_name }}</small>
                     </td>
                     <td>{{ row.event_total }}</td>
