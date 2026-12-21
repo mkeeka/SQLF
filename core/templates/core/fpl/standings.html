@@ -28,6 +28,13 @@
             {% endfor %}
         </table>
 
+        <p>
+            <small>
+                Last updated: {{ last_updated|date:"j M, H:i T"|default:"-" }}<br>
+                Current gameweek: {{ current_gameweek|default:"-" }}<br>
+                Next deadline: {{ next_deadline|date:"j M, H:i T"|default:"-" }}
+            </small>
+        </p>
     </main>
     <script src="{% static 'core/main.js' %}"></script>
 </body>
