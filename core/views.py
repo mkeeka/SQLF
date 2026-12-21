@@ -24,6 +24,8 @@ def fpl(request):
     rows = data["standings"]["results"]
     for row in rows:
         row["gap"] = rows[0]["total"] - row["total"]
+        last_rank = row.get("last_rank") or row["rank"]
+        row["movement"] = last_rank - row["rank"]
 
     events = cache.get("fpl-events")
     if events is None:

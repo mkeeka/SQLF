@@ -18,7 +18,14 @@
             </tr>
             {% for row in rows %}
             <tr>
-                <td>{{ row.rank }}</td>
+                <td>
+                    {% if row.movement > 0 %}
+                        <span class="rank-up">+{{ row.movement }}</span>
+                    {% elif row.movement < 0 %}
+                        <span class="rank-down">{{ row.movement }}</span>
+                    {% endif %}
+                     {{ row.rank }}
+                </td>
                 <td>{{ row.player_name }}</td>
                 <td>{{ row.entry_name }}</td>
                 <td>{{ row.event_total }}</td>

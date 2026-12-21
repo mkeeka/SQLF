@@ -12,4 +12,17 @@
 
 .standings th {
     color: var(--ctp-mocha-mauve);
+    background: var(--ctp-mocha-surface0);
+}
+
+.standings tr:nth-child(even) {
+    background: var(--ctp-mocha-mantle);
+}
+
+.rank-up {
+    color: var(--ctp-mocha-green);
+}
+
+.rank-down {
+    color: var(--ctp-mocha-red);
 }
