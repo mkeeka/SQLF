@@ -1,12 +1,12 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from urllib.request import urlopen
-from unicodedata import normalize
 
 from django.core.cache import caches
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_datetime
+from django.utils.html import format_html
 
 def home(request):
     return render(request, "core/home.html")
@@ -44,6 +44,14 @@ def fpl_team(request, entry_id):
 
         squad = team_feed(f"entry/{entry_id}/event/{gw}/picks/", 300, "picks")
         if squad:
+            context["week_points"] = squad.get("entry_history", {}).get("points")
+            active_chip = squad.get("active_chip")
+            context["chips"] = [
+                ascii_chip("Bench Boost", active_chip == "boost"),
+                ascii_chip("Triple Captain", active_chip == "3xc"),
+                ascii_chip("Wildcard", active_chip == "wildcard"),
+                ascii_chip("Free Hit", active_chip == "freehit"),
+            ]
             live = team_feed(f"event/{gw}/live/", 300, "elements") or {}
             points = {p["id"]: p["stats"]["total_points"] for p in live.get("elements", [])}
             players = {p["id"]: p for p in catalog["elements"]}
@@ -65,19 +73,22 @@ def fpl_team(request, entry_id):
                 })
 
             context["pitch"] = ascii_pitch([p for p in lineup if p["position"] <= 11])
-            context["bench"] = [p for p in lineup if p["position"] > 11]
+            bench = [p for p in lineup if p["position"] > 11]
+            context["bench"] = ascii_bench(bench)
 
     return render(request, "core/fpl/team.html", context)
 
 def ascii_pitch(xi):
-    width = 62
+    cell = max(16, max((len(p["name"]) for p in xi), default=0))
+    width = 5 * cell + 2
+    box_width = 3 * cell + 2
     edge = "+" + "-" * width + "+"
-    goal = "+------+".strip().center(width + 2)
-    box = "+-------------------+"
+    goal = "+------+".center(width + 2)
+    box = "+" + "-" * box_width + "+"
 
     def row(text="", in_box=False):
         if in_box:
-            text = "|" + text.center(20) + "|"
+            text = "|" + text.center(box_width) + "|"
         return "|" + text.center(width) + "|"
 
     def players(position, in_box=False):
@@ -89,12 +100,11 @@ def ascii_pitch(xi):
                 continue
 
             tag = " (C)" if player["captain"] else " (V)" if player["vice"] else ""
-            name = player["name"][:12 - len(tag)] + tag
             points = player["counted"] if player["counted"] is not None else "-"
             price = f'£{player["price"]}m' if player["price"] is not None else "-"
 
-            names.append(name.center(12))
-            scores.append(f"{points}pt {price}".center(12))
+            names.append(f"{player["name"]}{tag}".center(cell))
+            scores.append(f"{points}pt {price}".center(cell))
 
         return [
             row("".join(names), in_box),
@@ -103,14 +113,49 @@ def ascii_pitch(xi):
 
     return "\n".join([
         goal, edge,
-        row(in_box=True), row(box), row(),
-        *players(4), row(),
-        *players(3), row(),
+        *players(1, in_box=True),
+        row(box),
+        row(),
+        *players(2),
+        row(),
         "|" + "( + )".center(width, "-") + "|",
-        row(), *players(2), row(),
-        row(box), *players(1, in_box=True),
+        row(),
+        *players(3),
+        row(),
+        row(box),
+        *players(4, in_box=True),
         edge, goal,
     ])
+
+def ascii_bench(bench):
+    players = []
+    for player in bench:
+        points = player["points"] if player["points"] is not None else "-"
+        price = f'£{player["price"]}m' if player["price"] is not None else "-"
+        players.append((player["name"], f'{points}pt {price}'))
+
+    cell = max([16] + [len(text) for player in players for text in player])
+    edge = "+" + "-" * (cell * len(players)) + "+"
+    lines = [edge]
+
+    for line in zip(*players):
+        lines.append("|" + "".join(text.center(cell) for text in line) + "|")
+
+    lines.append(edge)
+    return "\n".join(lines)
+
+def ascii_chip(name, played):
+    width = 16
+    border = "+" + "-" * width + "+"
+    status = "Selected" if played else "Unselected"
+
+    return {
+        "played": played,
+        "art": format_html(
+            "{}\n|<span>{}</span>|\n|<span>{}</span>|\n{}",
+            border, name.center(width), status.center(width), border,
+        ),
+    }
 
 def fetch_fpl(path, *fields):
     url = f"https://fantasy.premierleague.com/api/{path}"

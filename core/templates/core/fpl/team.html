@@ -13,6 +13,9 @@
     <main class="container">
         <p><a href="{%  url 'fpl_standings' %}">Back to standings</a></p>
         <h1>{{ team_name }}</h1>
+    {% if pitch %}
+        <p>Gameweek {{ gw }} • {{  week_points|default_if_none:"-" }} points</p>
+    {% endif %}
 
         {% if weeks %}
         <form method="get">
@@ -34,22 +37,14 @@
             <small>C = captain • V = vice-captain • prices are current</small>
 
             <h2>Bench</h2>
-            <table class="standings">
-                <tr>
-                    <th>Player</th>
-                    <th>Points</th>
-                    <th>Counted</th>
-                    <th>Price</th>
-                </tr>
-                {% for player in bench %}
-                <tr>
-                    <td>{{ player.name }}</td>
-                    <td>{{ player.points|default_if_none:"-" }}</td>
-                    <td>{{ player.counted|default_if_none:"-" }}</td>
-                    <td>{% if player.price %}£{{ player.price }}m{% else %}-{% endif %}</td>
-                </tr>
+            <pre class="pitch" tabindex="0">{{ bench }}</pre>
+
+            <h2>Chips</h2>
+            <ul class="chip-list">
+                {% for chip in chips %}
+                    <li><pre class="chip{% if chip.played %} chip-played{% endif %}">{{ chip.art }}</pre></li>
                 {% endfor %}
-            </table>
+            </ul>
         {% else %}
             <p>No lineup available for this gameweek.</p>
         {% endif %}
