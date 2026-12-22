@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ league.name }} • FPL</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <script src="{% static 'core/standings-sort.js' %}" defer></script>
 </head>
 
 <body>
@@ -18,28 +19,36 @@
 
         <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
             <table class="standings">
-                <tr>
-                    <th>Rank</th><th>Team</th><th>GW Points</th><th>Total</th><th>Behind</th>
-                </tr>
-                {% for row in rows %}
-                <tr>
-                    <td>
-                        {% if row.movement > 0 %}
-                            <span class="rank-up">+{{ row.movement }}</span>
-                        {% elif row.movement < 0 %}
-                            <span class="rank-down">{{ row.movement }}</span>
-                        {% endif %}
-                         {{ row.rank }}
-                    </td>
-                    <td>
-                        <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
-                        <small class="manager-name">{{ row.player_name }}</small>
-                    </td>
-                    <td>{{ row.event_total }}</td>
-                    <td>{{ row.total }}</td>
-                    <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
-                </tr>
-                {% endfor %}
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="ascending"><button type="button">Rank</button></th>
+                        <th scope="col" data-type="text"><button type="button">Team</button></th>
+                        <th scope="col"><button type="button">GW Points</button></th>
+                        <th scope="col"><button type="button">Total</button></th>
+                        <th scope="col"><button type="button">Behind</button></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td data-sort="{{ row.rank }}">
+                            {% if row.movement > 0 %}
+                                <span class="rank-up">+{{ row.movement }}</span>
+                            {% elif row.movement < 0 %}
+                                <span class="rank-down">{{ row.movement }}</span>
+                            {% endif %}
+                             {{ row.rank }}
+                        </td>
+                        <td data-sort="{{ row.entry_name }}">
+                            <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
+                            <small class="manager-name">{{ row.player_name }}</small>
+                        </td>
+                        <td data-sort="{{ row.event_total }}">{{ row.event_total }}</td>
+                        <td data-sort="{{ row.total }}">{{ row.total }}</td>
+                        <td data-sort="-{{ row.gap }}">{% if row.gap %}-{% endif %}{{ row.gap }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
 

@@ -100,4 +100,20 @@
     position: absolute;
     top: 1rem;
     left: 1rem;
+
+.standings th button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.standings th[aria-sort="ascending"] button::after {
+    content: " \2191"
+}
+
+.standings th[aria-sort="descending"] button::after {
+    content: " \2193"
 }
