@@ -12,10 +12,24 @@
 <body>
     <main class="container">
         <p><a href="{%  url 'fpl_standings' %}">Back to standings</a></p>
-        <h1>{{ team_name }}</h1>
-    {% if pitch %}
-        <p>Gameweek {{ gw }} • {{  week_points|default_if_none:"-" }} points</p>
-    {% endif %}
+
+        <header class="team-summary">
+            <div class="summary-line" aria-hidden="true">
+                <span>+</span><span class="summary-dashes">{{ summary_dashes }}</span><span>+</span>
+            </div>
+
+            {% for line in summary_lines %}
+                <div class="summary-line">
+                    <span aria-hidden="true">|</span>
+                    <h2>{{ line }}</h2>
+                    <span aria-hidden="true">|</span>
+                </div>
+            {% endfor %}
+
+            <div class="summary-line" aria-hidden="true">
+                <span>+</span><span class="summary-dashes">{{ summary_dashes }}</span><span>+</span>
+            </div>
+        </header>
 
         {% if weeks %}
         <form method="get">

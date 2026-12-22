@@ -30,11 +30,12 @@ def fpl_team(request, entry_id):
 
     league = caches["fpl_backup"].get("leagues-classic/708701/standings/") or {}
     rows = league.get("standings", {}).get("results", [])
-    team_name = next(
-        (row["entry_name"] for row in rows if row["entry"] == entry_id),
-        f"FPL team {entry_id}",
-    )
-    context = {"team_name": team_name, "weeks": weeks}
+    team = next((row for row in rows if row["entry"] == entry_id), {})
+    context = {
+        "team_name": team.get("entry_name", f"FPL team {entry_id}"),
+        "manager_name": team.get("player_name"),
+        "weeks": weeks,
+    }
 
     if weeks:
         selected = request.GET.get("gw")
@@ -75,6 +76,18 @@ def fpl_team(request, entry_id):
             context["pitch"] = ascii_pitch([p for p in lineup if p["position"] <= 11])
             bench = [p for p in lineup if p["position"] > 11]
             context["bench"] = ascii_bench(bench)
+
+    summary = [context["team_name"]]
+
+    if context.get("manager_name"):
+        summary.append(context["manager_name"])
+
+    points = context.get("week_points")
+    if points is not None:
+        summary.append(f"Gameweek {context['gw']} - {points} points")
+
+    context["summary_lines"] = summary
+    context["summary_dashes"] = "-" * 80
 
     return render(request, "core/fpl/team.html", context)
 

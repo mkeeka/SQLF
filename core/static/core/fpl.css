@@ -53,6 +53,7 @@
 }
 
 .pitch {
+    margin-top: 0;
     max-width: 100%;
     overflow-x: auto;
     font-family: monospace;
@@ -84,4 +85,30 @@
     .chip-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+.team-summary {
+    width: min(100%, 36rem);
+    margin: 0 0 1rem;
+}
+
+.summary-line {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: center;
+    text-align: center;
+}
+
+.summary-line span {
+    font: 1.1rem/1 monospace;
+}
+
+.summary-dashes {
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.summary-line h2 {
+    margin: 0.15em 0;
 }
