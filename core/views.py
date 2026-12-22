@@ -44,7 +44,7 @@ def fpl_team(request, entry_id):
         context["gw"] = gw
         index = weeks.index(week)
         if index > 0:
-            context["previous_gwk"] = weeks[index - 1]["id"]
+            context["previous_gw"] = weeks[index - 1]["id"]
         if index + 1 < len(weeks):
             context["next_gw"] = weeks[index + 1]["id"]
 
@@ -53,7 +53,7 @@ def fpl_team(request, entry_id):
             context["week_points"] = squad.get("entry_history", {}).get("points")
             active_chip = squad.get("active_chip")
             context["chips"] = [
-                ascii_chip("Bench Boost", active_chip == "boost"),
+                ascii_chip("Bench Boost", active_chip == "bboost"),
                 ascii_chip("Triple Captain", active_chip == "3xc"),
                 ascii_chip("Wildcard", active_chip == "wildcard"),
                 ascii_chip("Free Hit", active_chip == "freehit"),

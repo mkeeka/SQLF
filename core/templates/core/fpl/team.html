@@ -14,32 +14,31 @@
         <a class="team-back" href="{% url 'fpl_standings' %}">&larr; Back to standings</a>
 
         <header class="team-summary">
-            <h2>{{ team_name }}</h2>
+            <h1>{{ team_name }}</h1>
             {% if manager_name %}
                 <p>{{ manager_name }}</p>
             {% endif %}
+            {% if weeks %}
+            <nav aria-label="Gameweek navigation">
+                {% if previous_gw %}
+                    <a href="?gw={{ previous_gw }}" aria-label="Previous game">&larr;</a>
+                {% else %}
+                    <span aria-hidden="true">&larr;</span>
+                {% endif %}
+
+                Gameweek {{ gw }}
+
+                {% if next_gw %}
+                    <a href="?gw={{ next_gw }}" aria-label="Next game">&rarr;</a>
+                {% else %}
+                    <span aria-hidden="true">&rarr;</span>
+                {% endif %}
+            </nav>
+            {% endif %}
             {% if pitch and week_points is not None %}
-                <p>Gameweek {{ gw }} • {{ week_points }} points</p>
+                <p>{{ week_points }} points</p>
             {% endif %}
         </header>
-
-        {% if weeks %}
-        <nav aria-label="Gameweek navigation">
-            {% if previous_gw %}
-                <a href="?gw{{ previous_gw }}" aria-label="Previous game">&larr;</a>
-            {% else %}
-                <span aria-hidden="true">&larr;</span>
-            {% endif %}
-
-            {{ gw }}
-
-            {% if next_gw %}
-                <a href="?gw{{ next_gw }}" aria-label="Next game">&rarr;</a>
-            {% else %}
-                <span aria-hidden="true">&rarr;</span>
-            {% endif %}
-        </nav>
-        {% endif %}
 
         {% if pitch %}
             <h2>Starting XI</h2>
