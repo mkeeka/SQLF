@@ -42,6 +42,11 @@ def fpl_team(request, entry_id):
         week = next((e for e in weeks if str(e["id"]) == selected), weeks[-1])
         gw = week["id"]
         context["gw"] = gw
+        index = weeks.index(week)
+        if index > 0:
+            context["previous_gwk"] = weeks[index - 1]["id"]
+        if index + 1 < len(weeks):
+            context["next_gw"] = weeks[index + 1]["id"]
 
         squad = team_feed(f"entry/{entry_id}/event/{gw}/picks/", 300, "picks")
         if squad:
@@ -76,18 +81,6 @@ def fpl_team(request, entry_id):
             context["pitch"] = ascii_pitch([p for p in lineup if p["position"] <= 11])
             bench = [p for p in lineup if p["position"] > 11]
             context["bench"] = ascii_bench(bench)
-
-    summary = [context["team_name"]]
-
-    if context.get("manager_name"):
-        summary.append(context["manager_name"])
-
-    points = context.get("week_points")
-    if points is not None:
-        summary.append(f"Gameweek {context['gw']} - {points} points")
-
-    context["summary_lines"] = summary
-    context["summary_dashes"] = "-" * 80
 
     return render(request, "core/fpl/team.html", context)
 

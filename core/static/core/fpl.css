@@ -88,27 +88,27 @@
 }
 
 .team-summary {
-    width: min(100%, 36rem);
     margin: 0 0 1rem;
-}
-
-.summary-line {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
-    align-items: center;
     text-align: center;
 }
 
-.summary-line span {
-    font: 1.1rem/1 monospace;
+.team-summary h2 {
+    margin: 0;
 }
 
-.summary-dashes {
-    overflow: hidden;
-    white-space: nowrap;
-    text-align: left;
+.team-summary p {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ctp-mocha-subtext0);
 }
 
-.summary-line h2 {
-    margin: 0.15em 0;
+.container.team-page {
+    position: relative;
+    padding-top: 3rem;
+}
+
+.team-back {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
 }

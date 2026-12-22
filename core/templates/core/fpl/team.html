@@ -10,39 +10,35 @@
 </head>
 
 <body>
-    <main class="container">
-        <p><a href="{%  url 'fpl_standings' %}">Back to standings</a></p>
+    <main class="container team-page">
+        <a class="team-back" href="{% url 'fpl_standings' %}">&larr; Back to standings</a>
 
         <header class="team-summary">
-            <div class="summary-line" aria-hidden="true">
-                <span>+</span><span class="summary-dashes">{{ summary_dashes }}</span><span>+</span>
-            </div>
-
-            {% for line in summary_lines %}
-                <div class="summary-line">
-                    <span aria-hidden="true">|</span>
-                    <h2>{{ line }}</h2>
-                    <span aria-hidden="true">|</span>
-                </div>
-            {% endfor %}
-
-            <div class="summary-line" aria-hidden="true">
-                <span>+</span><span class="summary-dashes">{{ summary_dashes }}</span><span>+</span>
-            </div>
+            <h2>{{ team_name }}</h2>
+            {% if manager_name %}
+                <p>{{ manager_name }}</p>
+            {% endif %}
+            {% if pitch and week_points is not None %}
+                <p>Gameweek {{ gw }} • {{ week_points }} points</p>
+            {% endif %}
         </header>
 
         {% if weeks %}
-        <form method="get">
-            <label for="gw">Gameweek</label>
-            <select id="gw" name="gw">
-                {% for week in weeks reversed%}
-                <option value="{{ week.id }}" {% if week.id == gw %}selected{% endif %}>
-                    {{ week.id }}
-                </option>
-                {% endfor %}
-            </select>
-            <button type="submit">Show</button>
-        </form>
+        <nav aria-label="Gameweek navigation">
+            {% if previous_gw %}
+                <a href="?gw{{ previous_gw }}" aria-label="Previous game">&larr;</a>
+            {% else %}
+                <span aria-hidden="true">&larr;</span>
+            {% endif %}
+
+            {{ gw }}
+
+            {% if next_gw %}
+                <a href="?gw{{ next_gw }}" aria-label="Next game">&rarr;</a>
+            {% else %}
+                <span aria-hidden="true">&rarr;</span>
+            {% endif %}
+        </nav>
         {% endif %}
 
         {% if pitch %}
