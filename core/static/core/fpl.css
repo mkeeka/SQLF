@@ -87,21 +87,6 @@
     }
 }
 
-.team-summary {
-    margin: 0 0 1rem;
-    text-align: center;
-}
-
-.team-summary h1 {
-    margin: 0;
-}
-
-.team-summary p,
-.team-summary nav {
-    margin: 0.2rem 0 0;
-    font-size: 0.9rem;
-    color: var(--ctp-mocha-subtext0);
-}
 
 .team-summary nav a {
     color: inherit;
@@ -111,12 +96,7 @@
     opacity: 0.45;
 }
 
-.container.team-page {
-    position: relative;
-    padding-top: 3rem;
-}
-
-.team-back {
+.page-back {
     position: absolute;
     top: 1rem;
     left: 1rem;

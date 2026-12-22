@@ -11,17 +11,37 @@ body
 
 .container
 {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  max-width: 50rem;
   min-height: 100vh;
-  padding: 16px;
+  margin-inline: auto;
+  padding: 3rem 1rem 1rem;
 }
 
 h1 {
   color: var(--ctp-mocha-mauve);
+}
+
+.page-heading {
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.page-heading h1 {
+  margin: 0;
+}
+
+.page-heading p,
+.page-heading nav {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ctp-mocha-subtext0);
 }
 
 .link-groups {
@@ -49,7 +69,9 @@ h1 {
 
 a {
   color: var(--ctp-mocha-text);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 a:visited {
@@ -58,13 +80,11 @@ a:visited {
 
 a:hover {
   color: var(--ctp-mocha-mauve);
-  text-decoration: underline;
 }
 
 @media (max-width: 600px) {
   .container {
     min-height: 100svh;
-    justify-content: flex-start;
   }
 
   .link-groups {

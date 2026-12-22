@@ -10,10 +10,10 @@
 </head>
 
 <body>
-    <main class="container team-page">
-        <a class="team-back" href="{% url 'fpl_standings' %}">&larr; Back to standings</a>
+    <main class="container">
+        <a class="page-back" href="{% url 'fpl_standings' %}">&larr; Standings</a>
 
-        <header class="team-summary">
+        <header class="page-heading team-summary">
             <h1>{{ team_name }}</h1>
             {% if manager_name %}
                 <p>{{ manager_name }}</p>

@@ -11,7 +11,10 @@
 
 <body>
     <main class="container">
-        <h1>{{ league.name }}</h1>
+        <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
+        <header class="page-heading">
+            <h1>{{ league.name }}</h1>
+        </header>
 
         <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
             <table class="standings">
