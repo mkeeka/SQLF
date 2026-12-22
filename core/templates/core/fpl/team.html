@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ team_name }} • FPL</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+    <main class="container">
+        <a class="page-back" href="{% url 'fpl_standings' %}">&larr; Standings</a>
+
+        <header class="page-heading team-summary">
+            <h1>{{ team_name }}</h1>
+            {% if manager_name %}
+                <p>{{ manager_name }}</p>
+            {% endif %}
+            {% if weeks %}
+            <nav aria-label="Gameweek navigation">
+                {% if previous_gw %}
+                    <a href="?gw={{ previous_gw }}" aria-label="Previous game">&larr;</a>
+                {% else %}
+                    <span aria-hidden="true">&larr;</span>
+                {% endif %}
+
+                Gameweek {{ gw }}
+
+                {% if next_gw %}
+                    <a href="?gw={{ next_gw }}" aria-label="Next game">&rarr;</a>
+                {% else %}
+                    <span aria-hidden="true">&rarr;</span>
+                {% endif %}
+            </nav>
+            {% endif %}
+            {% if pitch and week_points is not None %}
+                <p>{{ week_points }} points</p>
+            {% endif %}
+        </header>
+
+        {% if pitch %}
+            <h2>Starting XI</h2>
+            <pre class="pitch" tabindex="0">{{ pitch }}</pre>
+            <small>C = captain • V = vice-captain • prices are current</small>
+
+            <h2>Bench</h2>
+            <pre class="pitch" tabindex="0">{{ bench }}</pre>
+
+            <h2>Chips</h2>
+            <ul class="chip-list">
+                {% for chip in chips %}
+                    <li><pre class="chip{% if chip.played %} chip-played{% endif %}">{{ chip.art }}</pre></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No lineup available for this gameweek.</p>
+        {% endif %}
+    </main>
+</body>
+
+</html>
