@@ -4,7 +4,7 @@ const body = table.tBodies[0];
 
 for (const header of headers) {
     header.querySelector("button").addEventListener("click", () => {
-       const ascending = header.getAttribute("aria-sort") !== ascending;
+       const ascending = header.getAttribute("aria-sort") !== "ascending";
        const column = header.cellIndex;
        const rows = Array.from(body.rows);
 
