@@ -24,7 +24,25 @@
         {% endif %}
 
         {% if pitch %}
-
+            <div class="team-panels">
+                <section class="fpl-panel" aria-labelledby="pitch-title">
+                    <h2 id="pitch-title">Starting XI</h2>
+                    <pre class="pitch" tabindex="0">{{ pitch }}</pre>
+                    <p class="fpl-panel-note">C = captain • V = vice-captain • prices are current</p>
+                </section>
+                <section class="fpl-panel" aria-labelledby="bench-title">
+                    <h2 id="bench-title">Bench</h2>
+                    <pre class="pitch" tabindex="0">{{ bench }}</pre>
+                </section>
+                <section class="fpl-panel" aria-labelledby="chips-title">
+                    <h2 id="chips-title">Chips</h2>
+                    <ul class="chip-list">
+                        {% for chip in chips %}
+                            <li><pre class="chip{% if chip.played %} chip-played{% endif %}">{{ chip.art }}</pre></li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
         {% else %}
             <p>No lineup available for this gameweek.</p>
         {% endif %}
