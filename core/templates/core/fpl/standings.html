@@ -14,42 +14,58 @@
             <h1>{{ league.name }}</h1>
         </header>
 
-        <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
-            <table class="standings">
-                <thead>
-                    <tr>
-                        <th scope="col" aria-sort="ascending"><button type="button">Rank</button></th>
-                        <th scope="col" data-type="text"><button type="button">Team</button></th>
-                        <th scope="col"><button type="button">GW Points</button></th>
-                        <th scope="col"><button type="button">Total</button></th>
-                        <th scope="col"><button type="button">Behind</button></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in rows %}
-                    <tr>
-                        <td data-sort="{{ row.rank }}">
-                            {% if row.movement > 0 %}
-                                <span class="rank-up">+{{ row.movement }}</span>
-                            {% elif row.movement < 0 %}
-                                <span class="rank-down">{{ row.movement }}</span>
-                            {% endif %}
-                             {{ row.rank }}
-                        </td>
-                        <td data-sort="{{ row.entry_name }}">
-                            <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
-                            <small class="manager-name">{{ row.player_name }}</small>
-                        </td>
-                        <td data-sort="{{ row.event_total }}">{{ row.event_total }}</td>
-                        <td data-sort="{{ row.total }}">{{ row.total }}</td>
-                        <td data-sort="-{{ row.gap }}">{% if row.gap %}-{% endif %}{{ row.gap }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="fpl-panel standings-panel">
+            <div class="standings-toolbar">
+                <fieldset class="standings-order" aria-label="Sort standings">
+                    <label>
+                        <input type="radio" name="standings-order" value="overall" checked>
+                        <span>Overall</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="standings-order" value="week">
+                        <span>This week</span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="standings-scroll" role="region" aria-label="League standings" tabindex="0">
+                <table class="fpl-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Rank</th>
+                            <th scope="col">Team</th>
+                            <th scope="col" data-order="week">GW Points</th>
+                            <th scope="col" data-order="overall" aria-sort="descending">Total</th>
+                            <th scope="col">Behind</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr data-rank="{{ row.rank|unlocalize }}"
+                                data-week-points="{{ row.event_total|unlocalize }}"
+                                data-total-points="{{ row.total|unlocalize }}">
+                                <td>
+                                    {% if row.movement > 0 %}
+                                        <span class="rank-up">+{{ row.movement }}</span>
+                                    {% elif row.movement < 0 %}
+                                        <span class="rank-down">-{{ row.movement }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
+                                    <small class="manager-name">{{ row.player_name }}</small>
+                                </td>
+                                <td>{{ row.event_total }}</td>
+                                <td>{{ row.total }}</td>
+                                <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <p class="standings-meta">
+        <p class="fpl-meta">
             {% if current_gameweek %}{{ current_gameweek }} • {% endif %}
             {{  rows|length }} manager{{ rows|length|pluralize }}<br>
             <small>

@@ -86,7 +86,10 @@ def fpl(request):
         schedule = pool.submit(fetch_fpl, CATALOG_PATH, "events")
 
     data = save_or_restore(STANDINGS_PATH, standings.result())
-    gameweeks = save_or_restore(CATALOG_PATH, schedule.result())
+    gameweeks = schedule.result()
+    if gameweeks is not None:
+        gameweeks = {"events": gameweeks["events"]}
+    gameweeks = save_or_restore(CATALOG_PATH, gameweeks)
 
     if data is None:
         return HttpResponse("FPL is unavailable. Try again shortly.", status=503)

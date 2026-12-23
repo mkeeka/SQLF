@@ -1,24 +1,29 @@
-const table = document.querySelector(".standings")
-const headers = table.tHead.rows[0].cells;
+const table = document.querySelector(".standings-scroll .fpl-table")
+const control = document.querySelector(".standings-order");
 const body = table.tBodies[0];
+const sortHeaders = table.querySelectorAll("th[data-order]")
 
-for (const header of headers) {
-    header.querySelector("button").addEventListener("click", () => {
-       const ascending = header.getAttribute("aria-sort") !== "ascending";
-       const column = header.cellIndex;
-       const rows = Array.from(body.rows);
+function sortStandings() {
+   const order = control.querySelector("input:checked").value;
+   const pointsKey = order === "week" ? "weekPoints" : "totalPoints"
+   const rows = Array.from(body.rows);
 
-       rows.sort((a, b) => {
-          const left = a.cells[column].dataset.sort;
-          const right = b.cells[column].dataset.sort;
-          const order = header.dataset.type === "text"
-              ? left.localeCompare(right)
-              : Number(left) - Number(right);
-          return ascending ? order : -order;
-       });
-
-       body.append(...rows);
-       for (const cell of headers) cell.removeAttribute("aria-sort");
-       header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+    rows.sort((a, b) => {
+       const points = Number(b.dataset[pointsKey]) - Number(a.dataset[pointsKey]);
+       return points || Number(a.dataset.rank) - Number(b.dataset.rank);
     });
+
+    if(rows.some((rows, index) => row !== body.rows[index])) {
+       body.append(...rows);
+    }
+    for (const header of sortHeaders) {
+       if (header.dataset.order === order) {
+          header.setAttribute("aria-sort", "descending");
+       } else {
+          header.removeAttribute("aria-sort");
+       }
+    }
 }
+
+control.addEventListener("change", sortStandings);
+sortStandings();

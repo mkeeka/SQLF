@@ -1,22 +1,33 @@
-.standings {
+.fpl-table {
     border-collapse: collapse;
     text-align: right;
-    font-variant-number: tabular-nums;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
 }
 
-.standings th,
-.standings td {
+.fpl-table th,
+.fpl-table td {
     padding: 8px 12px;
     border-bottom: 1px solid var(--ctp-mocha-surface0);
 }
 
-.standings th {
-    color: var(--ctp-mocha-mauve);
+.fpl-table th {
+    color: var(--ctp-mocha-subtext1);
+    font-size: 0.85rem;
+}
+
+.fpl-table tbody tr:nth-child(even) {
+    background-color: var(--ctp-mocha-base);
+}
+
+.fpl-table tbody tr:first-child td {
     background: var(--ctp-mocha-surface0);
 }
 
-.standings tr:nth-child(even) {
-    background: var(--ctp-mocha-mantle);
+.fpl-table tr:last-child(even) {
+    color: var(--ctp-mocha-mauve);
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 .rank-up {
@@ -27,14 +38,21 @@
     color: var(--ctp-mocha-red);
 }
 
-.standings-scroll {
+.standings-panel {
     width: 100%;
     max-width: 760px;
+}
+
+.standings-toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.standings-scroll {
     overflow-x: auto;
 }
 
-.standings {
-    width: 100%;
+.standings-scroll .fpl-table {
     min-width: 34rem;
 }
 
@@ -43,12 +61,12 @@
     color: var(--ctp-mocha-subtext0);
 }
 
-.standings-meta {
+.fpl-meta {
     text-align: center;
     line-height: 1.5;
 }
 
-.standings-meta small {
+.fpl-meta small {
     color: var(--ctp-mocha-subtext0);
 }
 
@@ -102,19 +120,53 @@
     left: 1rem;
 }
 
-.standings th button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
+.standings-order {
+    display: flex;
+    gap: 2px;
+    margin: 0 0 0.75rem;
+    padding: 3px;
+    border: 1px solid var(--ctp-mocha-surface1);
+    border-radius: 6px;
+    background: var(--ctp-mocha-mantle);
+}
+
+.standings-order label {
+    position: relative;
+}
+
+.standings-order input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.standings-order span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 3px;
+    color: var(--ctp-mocha-subtext0);
+    font-size: 0.875rem;
     cursor: pointer;
 }
 
-.standings th[aria-sort="ascending"] button::after {
-    content: " \2191"
+.standings-order input:checked + span {
+    background: var(--ctp-mocha-surface0);
+    color: var(--ctp-mocha-mauve);
+    font-weight: bold;
 }
 
-.standings th[aria-sort="descending"] button::after {
-    content: " \2193"
+.fpl-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--ctp-mocha-surface1);
+    border-block-start: 2px solid var(--ctp-mocha-mauve);
+    background: var(--ctp-mocha-mantle);
+    box-shadow: 3px 3px var(--ctp-mocha-crust);
+}
+
+.standings-order input:focus-visible + span {
+    outline: 2px solid var(--ctp-mocha-mauve);
+    outline-offset: 2px;
 }
