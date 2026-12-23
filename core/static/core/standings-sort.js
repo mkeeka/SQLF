@@ -5,7 +5,7 @@ const sortHeaders = table.querySelectorAll("th[data-order]");
 
 function sortStandings() {
     const order = control.querySelector("input:checked").value;
-    const pointsKey = order === "week" ? "weekPoints" : "totalPoints"
+    const pointsKey = order === "week" ? "weekPoints" : "totalPoints";
     const rows = Array.from(body.rows);
 
     rows.sort((a, b) => {

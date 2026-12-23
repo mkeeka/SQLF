@@ -1,0 +1,8 @@
+{% load l10n %}
+<label>Gameweek
+    <select name="gw" onchange="this.form.requestSubmit()">
+        {% for week in weeks %}
+            <option value="{{ week.id|unlocalize }}"{% if week.id == selected %} selected{% endif %}>{{ week.name }}</option>
+        {% endfor %}
+    </select>
+</label>

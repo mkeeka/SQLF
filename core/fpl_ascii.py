@@ -2,7 +2,19 @@ from django.utils.html import format_html
 
 
 def ascii_pitch(xi):
-    cell = max(16, max((len(p["name"]) for p in xi), default=0))
+    bands = {}
+    cell = 16
+
+    for player in xi:
+        tag = " (C)" if player["captain"] else " (V)" if player["vice"] else ""
+        name = f'{player["name"]}{tag}'
+        points = player["counted"] if player["counted"] is not None else "-"
+        price = f'£{player["price"]}m' if player["price"] is not None else "-"
+        score = f"{points}pt {price}"
+
+        bands.setdefault(player["type"], []).append((name, score))
+        cell = max(cell, len(name), len(score))
+
     width = 5 * cell + 2
     box_width = 3 * cell + 2
     edge = "+" + "-" * width + "+"
@@ -15,24 +27,10 @@ def ascii_pitch(xi):
         return "|" + text.center(width) + "|"
 
     def players(position, in_box=False):
-        names = []
-        scores = []
-
-        for player in xi:
-            if player["type"] != position:
-                continue
-
-            tag = " (C)" if player["captain"] else " (V)" if player["vice"] else ""
-            points = player["counted"] if player["counted"] is not None else "-"
-            price = f'£{player["price"]}m' if player["price"] is not None else "-"
-
-            names.append(f"{player["name"]}{tag}".center(cell))
-            scores.append(f"{points}pt {price}".center(cell))
-
-        return [
-            row("".join(names), in_box),
-            row("".join(scores), in_box)
-        ]
+        band = bands.get(position, ())
+        names = "".join(name.center(cell) for name, _ in band)
+        scores = "".join(score.center(cell) for _, score in band)
+        return [row(names, in_box), row(scores, in_box)]
 
     return "\n".join([
         goal, edge,

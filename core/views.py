@@ -30,7 +30,7 @@ def fpl_team(request, entry_id):
     context = {
         "team_name": team.get("entry_name", f"FPL team {entry_id}"),
         "manager_name": team.get("player_name"),
-        "weeks": weeks,
+        "weeks": weeks[::-1],
     }
 
     if weeks:
@@ -38,11 +38,6 @@ def fpl_team(request, entry_id):
         week = next((e for e in weeks if str(e["id"]) == selected), weeks[-1])
         gw = week["id"]
         context["gw"] = gw
-        index = weeks.index(week)
-        if index > 0:
-            context["previous_gw"] = weeks[index - 1]["id"]
-        if index + 1 < len(weeks):
-            context["next_gw"] = weeks[index + 1]["id"]
 
         squad = team_feed(f"entry/{entry_id}/event/{gw}/picks/", 300, "picks")
         if squad:

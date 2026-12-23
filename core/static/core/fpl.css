@@ -24,7 +24,7 @@
     background: var(--ctp-mocha-surface0);
 }
 
-.fpl-table td:last-child(even) {
+.fpl-table td:last-child {
     color: var(--ctp-mocha-mauve);
     font-weight: bold;
     white-space: nowrap;
@@ -38,9 +38,15 @@
     color: var(--ctp-mocha-red);
 }
 
-.standings-panel {
+.standings-panel,
+.team-panels {
     width: 100%;
     max-width: 760px;
+}
+
+.team-panels {
+    display: grid;
+    gap: 1rem;
 }
 
 .standings-toolbar {
@@ -71,8 +77,9 @@
 }
 
 .pitch {
-    margin-top: 0;
+    width: max-content;
     max-width: 100%;
+    margin: 0 auto;
     overflow-x: auto;
     font-family: monospace;
     line-height: 1.25;
@@ -97,21 +104,6 @@
 
 .chip-played {
     color: var(--ctp-mocha-mauve);
-}
-
-@media (max-width: 480px) {
-    .chip-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-
-.team-summary nav a {
-    color: inherit;
-}
-
-.team-summary nav span[aria-hidden='true'] {
-    opacity: 0.45;
 }
 
 .page-back {
@@ -166,7 +158,77 @@
     box-shadow: 3px 3px var(--ctp-mocha-crust);
 }
 
-.standings-order input:focus-visible + span {
+.fpl-panel h2 {
+    margin: 0 0 0.75rem;
+    color: var(--ctp-mocha-mauve);
+    font-size: 1.125rem;
+}
+
+.fpl-panel-note {
+    margin: 0.5rem 0 0;
+    color: var(--ctp-mocha-subtext0);
+    font-size: 0.85rem;
+}
+
+.team-panels .fpl-panel-note {
+    text-align: center;
+}
+
+.analytics-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 0.625rem;
+    max-width: 100%;
+    margin-bottom: 1.25rem;
+}
+
+.analytics-filters label {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    color: var(--ctp-mocha-subtext0);
+    font-size: 0.85rem;
+}
+
+.analytics-filters select,
+.analytics-filters button {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--ctp-mocha-surface1);
+    background: var(--ctp-mocha-mantle);
+    color: var(--ctp-mocha-text);
+    font: inherit;
+}
+
+.analytics-filters select {
+    appearance: none;
+    padding-inline-end: 1.875rem;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--ctp-mocha-subtext0) 50%);
+        linear-gradient(135deg, var(--ctp-mocha-subtext0) 50%, transparent 50%);
+    background-position: right 1rem center, right 0.6875rem center;
+    background-size: 0.3125rem 0.3125rem;
+    background-repeat: no-repeat;
+}
+
+@media (forced-colors: active) {
+    .analytics-filters select {
+        appearance: auto;
+        padding-inline-end: 0.625rem;
+        background-image: none;
+    }
+}
+
+.analytics-filters button {
+    color: var(--ctp-mocha-mauve);
+    cursor: pointer;
+}
+
+.standings-order input:focus-visible + span,
+.analytics-filters :focus-visible {
     outline: 2px solid var(--ctp-mocha-mauve);
     outline-offset: 2px;
 }
