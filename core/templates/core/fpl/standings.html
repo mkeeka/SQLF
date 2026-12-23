@@ -1,16 +1,13 @@
+{% extends "core/fpl/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ league.name }} • FPL</title>
-    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+{% block title %}{{ league.name }} • FPL{% endblock %}
+
+{% block fpl_head %}
     <script src="{% static 'core/standings-sort.js' %}" defer></script>
-</head>
+{% endblock %}
 
-<body>
+{% block content %}
     <main class="container">
         <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
         <header class="page-heading">
@@ -61,6 +58,4 @@
             </small>
         </p>
     </main>
-</body>
-
-</html>
+{% endblock %}
