@@ -10,15 +10,15 @@ from .fpl_api import (
     fetch_fpl,
     save_or_restore,
     saved_fpl_data,
-    team_feed,
 )
 from .fpl_ascii import ascii_bench, ascii_chip, ascii_pitch
+from .fpl_team import team_catalog, team_gameweek
 
 def home(request):
     return render(request, "core/home.html")
 
 def fpl_team(request, entry_id):
-    catalog = team_feed(CATALOG_PATH, 900, "events", "elements") or {}
+    catalog = team_catalog()
     weeks = [
         event for event in catalog.get("events", [])
         if event["finished"] or event["is_current"]
@@ -39,35 +39,17 @@ def fpl_team(request, entry_id):
         gw = week["id"]
         context["gw"] = gw
 
-        squad = team_feed(f"entry/{entry_id}/event/{gw}/picks/", 300, "picks")
-        if squad:
-            context["week_points"] = squad.get("entry_history", {}).get("points")
-            active_chip = squad.get("active_chip")
+        snapshot = team_gameweek(entry_id, week, catalog)
+        if snapshot is not None:
+            context["week_points"] = snapshot["week_points"]
+            active_chip = snapshot["active_chip"]
             context["chips"] = [
                 ascii_chip("Bench Boost", active_chip == "bboost"),
                 ascii_chip("Triple Captain", active_chip == "3xc"),
                 ascii_chip("Wildcard", active_chip == "wildcard"),
                 ascii_chip("Free Hit", active_chip == "freehit"),
             ]
-            live = team_feed(f"event/{gw}/live/", 300, "elements") or {}
-            points = {p["id"]: p["stats"]["total_points"] for p in live.get("elements", [])}
-            players = {p["id"]: p for p in catalog["elements"]}
-            lineup = []
-
-            for pick in sorted(squad["picks"], key=lambda p: p["position"]):
-                player = players.get(pick["element"], {})
-                raw = points.get(pick["element"])
-                cost = player.get("now_cost")
-                lineup.append({
-                    "name": player.get("web_name") or f'#{pick["element"]}',
-                    "position": pick["position"],
-                    "type": pick["element_type"],
-                    "captain": pick["is_captain"],
-                    "vice": pick["is_vice_captain"],
-                    "points": raw,
-                    "counted": raw * pick["multiplier"] if raw is not None else None,
-                    "price": f"{int(cost) / 10:.1f}" if cost is not None else None,
-                })
+            lineup = snapshot["lineup"]
 
             context["pitch"] = ascii_pitch([p for p in lineup if p["position"] <= 11])
             bench = [p for p in lineup if p["position"] > 11]

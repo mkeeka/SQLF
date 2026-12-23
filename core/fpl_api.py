@@ -2,6 +2,7 @@ import json
 from urllib.request import urlopen
 
 from django.core.cache import caches
+from django.utils import timezone
 
 CATALOG_PATH = "bootstrap-static/"
 STANDINGS_PATH = "leagues-classic/708701/standings/"
@@ -20,8 +21,45 @@ def fetch_fpl(path, *fields, expected_type=dict):
     return None
 
 
+def valid_squad_picks(picks):
+    return (
+        isinstance(picks, list)
+        and len(picks) == 15
+        and all(
+            isinstance(pick, dict)
+            and isinstance(pick.get("element"), int)
+            and isinstance(pick.get("multiplier"), int)
+            for pick in picks
+        )
+        and len({pick["element"] for pick in picks}) == 15
+    )
+
+
+def live_player_points(live):
+    points = {}
+    if live is not None and isinstance(live["elements"], list):
+        for player in live["elements"]:
+            try:
+                player_id, total = player["id"], player["stats"]["total_points"]
+            except (KeyError, TypeError):
+                continue
+            if isinstance(player_id, int) and isinstance(total, int):
+                points[player_id] = total
+    return points
+
+
 def saved_fpl_data(key):
     return caches["fpl_backup"].get(key)
+
+
+def save_snapshot(key, snapshot):
+    snapshot["last_updated"] = timezone.now()
+    caches["fpl_backup"].set(key, snapshot, timeout=None)
+    return snapshot
+
+
+def snapshot_is_fresh(snapshot, max_age):
+    return snapshot is not None and timezone.now() - snapshot["last_updated"] < max_age
 
 
 def save_or_restore(path, data):

@@ -94,6 +94,7 @@ CACHES = {
     'fpl_backup': {
         'BACKEND': "django.core.cache.backends.db.DatabaseCache",
         'LOCATION': 'fpl_cache',
+        'OPTIONS': {'MAX_ENTRIES': 1000},
     },
 }
 
