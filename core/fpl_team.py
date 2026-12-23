@@ -24,7 +24,7 @@ def team_catalog():
     data = team_feed(CATALOG_PATH, int(CATALOG_MAX_AGE.total_seconds()), "events", "elements")
     if (
         data is None
-        or not all(isinstance(data[field], list) and data[field] for field in ["events", "elements"])
+        or not all(isinstance(data[field], list) and data[field] for field in ("events", "elements"))
         or not all(
             isinstance(week, dict) and {"id", "name", "finished", "is_current", "deadline_time"} <= week.keys()
             for week in data["events"]
@@ -96,7 +96,7 @@ def build_lineup(picks, catalog_players, points):
     for pick in sorted(picks, key=lambda p: p["position"]):
         player = players.get(pick["element"], {})
         raw = points.get(pick["element"])
-        cost = raw.get("now_cost")
+        cost = player.get("now_cost")
         lineup.append({
             "name": player.get("web_name") or f'#{pick["element"]}',
             "position": pick["position"],
