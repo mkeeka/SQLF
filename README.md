@@ -1,4 +1,4 @@
-# Southampton Queer Liberation Front
+# SQLF
 
 ## Project structure
 The project is called `SQLF`.  It currently consists of a single app `core`.
@@ -29,6 +29,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
 Generate a key with `python -c "import secrets; print(secrets.token_hex(32))"`
+and put the result in `.env`.
 
 Create the local SQLite database and FPL cache table:
 

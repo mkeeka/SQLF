@@ -1,34 +1,30 @@
-import json
 from concurrent.futures import ThreadPoolExecutor
-from urllib.request import urlopen
 
-from django.core.cache import caches
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_datetime
 from django.utils.html import format_html
 
+from .fpl_api import (
+    CATALOG_PATH,
+    STANDINGS_PATH,
+    fetch_fpl,
+    save_or_restore,
+    saved_fpl_data,
+    team_feed,
+)
+
 def home(request):
     return render(request, "core/home.html")
 
-def team_feed(path, ttl, *fields):
-    cache = caches["default"]
-    key = f"team:{path}"
-    data = cache.get(key)
-    if data is None:
-        data = fetch_fpl(path, *fields)
-        if data is not None:
-            cache.set(key, data, ttl)
-    return data
-
 def fpl_team(request, entry_id):
-    catalog = team_feed("bootstrap-static/", 900, "events", "elements") or {}
+    catalog = team_feed(CATALOG_PATH, 900, "events", "elements") or {}
     weeks = [
         event for event in catalog.get("events", [])
         if event["finished"] or event["is_current"]
     ]
 
-    league = caches["fpl_backup"].get("leagues-classic/708701/standings/") or {}
+    league = saved_fpl_data(STANDINGS_PATH) or {}
     rows = league.get("standings", {}).get("results", [])
     team = next((row for row in rows if row["entry"] == entry_id), {})
     context = {
@@ -163,36 +159,13 @@ def ascii_chip(name, played):
         ),
     }
 
-def fetch_fpl(path, *fields):
-    url = f"https://fantasy.premierleague.com/api/{path}"
-    try:
-        with urlopen(url, timeout=5) as response:
-            data = json.load(response)
-    except (OSError, ValueError):
-        return None
-
-    if isinstance(data, dict) and all(field in data for field in fields):
-        return data
-    return None
-
-def save_or_restore(path, data):
-    backup = caches["fpl_backup"]
-    if data is None:
-        return backup.get(path)
-
-    backup.set(path, data, timeout=None)
-    return data
-
 def fpl(request):
-    standings_path = "leagues-classic/708701/standings/"
-    gameweeks_path = "bootstrap-static/"
-
     with ThreadPoolExecutor(max_workers=2) as pool:
-        standings = pool.submit(fetch_fpl, standings_path, "league", "standings")
-        schedule = pool.submit(fetch_fpl, gameweeks_path, "events")
+        standings = pool.submit(fetch_fpl, STANDINGS_PATH, "league", "standings")
+        schedule = pool.submit(fetch_fpl, CATALOG_PATH, "events")
 
-    data = save_or_restore(standings_path, standings.result())
-    gameweeks = save_or_restore(gameweeks_path, schedule.result())
+    data = save_or_restore(STANDINGS_PATH, standings.result())
+    gameweeks = save_or_restore(CATALOG_PATH, schedule.result())
 
     if data is None:
         return HttpResponse("FPL is unavailable. Try again shortly.", status=503)
