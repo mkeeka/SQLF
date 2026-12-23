@@ -20,6 +20,23 @@ Install all required packages:
 $ pip3 install -r requirements.txt
 ```
 
+Create a `.env` file next to `manage.py` with these local settings:
+
+```dotenv
+ENVIRONMENT=development
+SECRET_KEY=replace-with-a-generated-key
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+Generate a key with `python -c "import secrets; print(secrets.token_hex(32))"`
+
+Create the local SQLite database and FPL cache table:
+
+```
+python manage.py migrate
+python manage.py createcachetable
+```
+
 Run locally with
 
 ```
