@@ -1,5 +1,5 @@
 {% extends "core/fpl/base.html" %}
-{% load static %}
+{% load static l10n %}
 
 {% block title %}{{ league.name }} • FPL{% endblock %}
 
@@ -41,24 +41,25 @@
                     </thead>
                     <tbody>
                         {% for row in rows %}
-                            <tr data-rank="{{ row.rank|unlocalize }}"
-                                data-week-points="{{ row.event_total|unlocalize }}"
-                                data-total-points="{{ row.total|unlocalize }}">
-                                <td>
-                                    {% if row.movement > 0 %}
-                                        <span class="rank-up">+{{ row.movement }}</span>
-                                    {% elif row.movement < 0 %}
-                                        <span class="rank-down">-{{ row.movement }}</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
-                                    <small class="manager-name">{{ row.player_name }}</small>
-                                </td>
-                                <td>{{ row.event_total }}</td>
-                                <td>{{ row.total }}</td>
-                                <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
-                            </tr>
+                        <tr data-rank="{{ row.rank|unlocalize }}"
+                            data-week-points="{{ row.event_total|unlocalize }}"
+                            data-total-points="{{ row.total|unlocalize }}">
+                            <td>
+                                {% if row.movement > 0 %}
+                                    <span class="rank-up">+{{ row.movement }}</span>
+                                {% elif row.movement < 0 %}
+                                    <span class="rank-down">{{ row.movement }}</span>
+                                {% endif %}
+                                {{ row.rank }}
+                            </td>
+                            <td>
+                                <strong><a href="{% url 'fpl_team' row.entry %}">{{ row.entry_name }}</a></strong>
+                                <small class="manager-name">{{ row.player_name }}</small>
+                            </td>
+                            <td>{{ row.event_total }}</td>
+                            <td>{{ row.total }}</td>
+                            <td>{% if row.gap %}-{% endif %}{{ row.gap }}</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>

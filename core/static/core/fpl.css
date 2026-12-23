@@ -17,14 +17,14 @@
 }
 
 .fpl-table tbody tr:nth-child(even) {
-    background-color: var(--ctp-mocha-base);
+    background: var(--ctp-mocha-base);
 }
 
 .fpl-table tbody tr:first-child td {
     background: var(--ctp-mocha-surface0);
 }
 
-.fpl-table tr:last-child(even) {
+.fpl-table td:last-child(even) {
     color: var(--ctp-mocha-mauve);
     font-weight: bold;
     white-space: nowrap;
