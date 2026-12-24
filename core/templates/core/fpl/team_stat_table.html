@@ -1,0 +1,21 @@
+<table class="fpl-table fpl-data-table">
+    <thead>
+        <tr><th scope="col">Team</th><th scope="col">{{ heading }}</th></tr>
+    </thead>
+    <tbody>
+        {% for team in teams %}
+            <tr>
+                <td><a href="{% url 'fpl_team' team.entry_id %}">{{ team.name }}</a></td>
+                {% if show_value and team.value is not None %}
+                    <td>£{{ team.value|floatformat:1 }}m</td>
+                {% elif show_value %}
+                    <td>Unavailable</td>
+                {% else %}
+                    <td>{{ team.unique|default_if_none:"Unavailable" }}</td>
+                {% endif %}
+            </tr>
+        {% empty %}
+            <tr><td colspan="2">No teams found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

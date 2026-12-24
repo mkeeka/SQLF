@@ -21,11 +21,11 @@ def fetch_fpl(path, *fields, expected_type=dict):
         return data
     return None
 
+
 def fetch_gameweek_feeds(pool, gameweek, entry_ids, fetch_squad):
-    live = pool.submit(fetch_fpl, f"event/{gameweek}/live", "elements")
+    live = pool.submit(fetch_fpl, f"event/{gameweek}/live/", "elements")
     squads = list(pool.map(partial(fetch_squad, gameweek=gameweek), entry_ids))
     return squads, live.result()
-
 
 
 def valid_squad_picks(picks):

@@ -1,0 +1,79 @@
+{% extends "core/fpl/base.html" %}
+
+{% block title %}Statistics • FPL{% endblock %}
+
+{% block content %}
+    <main class="container fpl-wide">
+        <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
+        <header class="page-heading">
+            <h1>Statistics</h1>
+            {% if league_name %}
+                <p>{{ league_name }}{% if gameweek %} • {{ gameweek.name }}{% endif %}</p>
+            {% endif %}
+        </header>
+
+        {% if unavailable %}
+            <p>FPL statistics are temporarily unavailable.</p>
+        {% elif not gameweek %}
+            <p>Squads will appear after the first gameweek deadline.</p>
+        {% else %}
+            {% if squads_loaded < team_count %}
+                <p>Based on {{ squads_loaded }} of {{ team_count }} squads.</p>
+            {% endif %}
+
+            <div class="fpl_grid">
+                <section class="fpl_grid" aria-labelledby="unique-title">
+                    <h2 id="unique-title">Unique picks</h2>
+                    {% include "core/fpl/team_stat_table.html" with teams=team_uniques heading="Unique players" only %}
+                    <p class="fpl-panel-note">Players owned by just one manager among the squads shown.</p>
+                </section>
+
+                <section class="fpl_grid" aria-labelledby="value-title">
+                    <h2 id="value-title">Squad value</h2>
+                    {% include "core/fpl/team_stat_table.html" with teams=team_values heading="Value" show_value=True only %}
+                    <p class="fpl-panel-note">Current FPL prices for all 15 picks, including the bench.</p>
+                </section>
+
+                <section class="fpl_grid" aria-labelledby="ownership-title">
+                    <h2 id="ownership-title">Most-owned players</h2>
+                    <table class="fpl-table fpl-data-table">
+                        <thead>
+                            <tr><th scope="col">Player</th><th scope="col">Managers</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for player in most_owned %}
+                                <tr><td>{{ player.name }}</td><td>{{ player.owners }}</td></tr>
+                            {% empty %}
+                                <tr><td colspan="2">Ownership is unavailable.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="fpl-panel-note">The 20 players picked by the most managers in the squads shown, including the bench.</p>
+                </section>
+
+                <section class="fpl_grid" aria-labelledby="club-title">
+                    <h2 id="club-title">Points by club</h2>
+                    <table class="fpl-table fpl-data-table">
+                        <thead>
+                            <tr><th scope="col">Premier League club</th><th scope="col">Points</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for club in club_points %}
+                                <tr><td>{{ club.name }}</td><td>{{ club.points }}</td></tr>
+                            {% empty %}
+                                <tr><td colspan="2">Club points are unavailable.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="fpl-panel-note">Points credited across the league, grouped by each player's current FPL club. Includes captain and chip multipliers.</p>
+                </section>
+            </div>
+        {% endif %}
+
+    {% if last_updated %}
+        <p class="fpl-meta">
+            <small>Last updated: {{ last_updated|date:"j M, H:i T" }}</small>
+        </p>
+    {% endif %}
+    </main>
+{% endblock %}

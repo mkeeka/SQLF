@@ -148,6 +148,17 @@
     font-weight: bold;
 }
 
+.container.fpl-wide {
+    max-width: 76rem;
+}
+
+.fpl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    width: 100%;
+}
+
 .fpl-panel {
     box-sizing: border-box;
     min-width: 0;
@@ -164,6 +175,12 @@
     font-size: 1.125rem;
 }
 
+.fpl-data-table th:first-child,
+.fpl-data-table td:first-child {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
 .fpl-panel-note {
     margin: 0.5rem 0 0;
     color: var(--ctp-mocha-subtext0);
@@ -172,6 +189,12 @@
 
 .team-panels .fpl-panel-note {
     text-align: center;
+}
+
+@media (max-width: 600px) {
+    .fpl-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .analytics-filters {
@@ -231,4 +254,11 @@
 .analytics-filters :focus-visible {
     outline: 2px solid var(--ctp-mocha-mauve);
     outline-offset: 2px;
+}
+
+@media (max-width: 400px) {
+    .fpl-data-table th,
+    .fpl-data-table td {
+        padding-inline: 6px;
+    }
 }

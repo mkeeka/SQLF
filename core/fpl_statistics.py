@@ -17,6 +17,7 @@ from .fpl_api import (
 STATISTICS_CACHE_KEY = f"statistics:{STANDINGS_PATH}"
 STATISTICS_MAX_AGE = timedelta(minutes=5)
 
+
 def fetch_squad(entry_id, gameweek):
     data = fetch_fpl(f"entry/{entry_id}/event/{gameweek}/picks/", "picks")
     if data is None:
@@ -92,6 +93,7 @@ def points_per_club(squads, players, clubs, points):
         ({"name": club["name"], "points": totals[club["id"]]} for club in clubs),
         key=lambda club: (-club["points"], club["name"].casefold()),
     )
+
 
 def league_statistics():
     snapshot = saved_fpl_data(STATISTICS_CACHE_KEY)

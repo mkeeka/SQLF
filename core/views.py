@@ -12,6 +12,7 @@ from .fpl_api import (
     saved_fpl_data,
 )
 from .fpl_ascii import ascii_bench, ascii_chip, ascii_pitch
+from .fpl_statistics import league_statistics
 from .fpl_team import team_catalog, team_gameweek
 
 def home(request):
@@ -91,3 +92,11 @@ def fpl(request):
         "next_deadline": parse_datetime(upcoming.get("deadline_time") or ""),
     }
     return render(request, "core/fpl/standings.html", context)
+
+
+def fpl_statistics(request):
+    context = league_statistics()
+    if context is None:
+        return render(request, "core/fpl/statistics.html", {"unavailable": True}, status=503)
+
+    return render(request, "core/fpl/statistics.html", context)
