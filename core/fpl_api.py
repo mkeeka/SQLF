@@ -1,4 +1,5 @@
 import json
+from functools import partial
 from urllib.request import urlopen
 
 from django.core.cache import caches
@@ -19,6 +20,12 @@ def fetch_fpl(path, *fields, expected_type=dict):
     if isinstance(data, expected_type) and all(field in data for field in fields):
         return data
     return None
+
+def fetch_gameweek_feeds(pool, gameweek, entry_ids, fetch_squad):
+    live = pool.submit(fetch_fpl, f"event/{gameweek}/live", "elements")
+    squads = list(pool.map(partial(fetch_squad, gameweek=gameweek), entry_ids))
+    return squads, live.result()
+
 
 
 def valid_squad_picks(picks):
@@ -46,6 +53,25 @@ def live_player_points(live):
             if isinstance(player_id, int) and isinstance(total, int):
                 points[player_id] = total
     return points
+
+
+def fetch_league_entries():
+    data = fetch_fpl(STANDINGS_PATH, "league", "standings")
+    if data is None:
+        return None
+
+    standings = data["standings"]
+    entries = list(standings["results"])
+    while standings["has_next"]:
+        page = standings["page"] + 1
+        data_page = fetch_fpl(f"{STANDINGS_PATH}?page_standings={page}", "standings")
+        if data_page is None:
+            return None
+
+        standings = data_page["standings"]
+        entries.extend(standings["results"])
+
+    return data["league"]["name"], entries
 
 
 def saved_fpl_data(key):
