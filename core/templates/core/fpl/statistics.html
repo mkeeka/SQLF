@@ -21,20 +21,20 @@
                 <p>Based on {{ squads_loaded }} of {{ team_count }} squads.</p>
             {% endif %}
 
-            <div class="fpl_grid">
-                <section class="fpl_grid" aria-labelledby="unique-title">
+            <div class="fpl-grid">
+                <section class="fpl-panel" aria-labelledby="unique-title">
                     <h2 id="unique-title">Unique picks</h2>
                     {% include "core/fpl/team_stat_table.html" with teams=team_uniques heading="Unique players" only %}
                     <p class="fpl-panel-note">Players owned by just one manager among the squads shown.</p>
                 </section>
 
-                <section class="fpl_grid" aria-labelledby="value-title">
+                <section class="fpl-panel" aria-labelledby="value-title">
                     <h2 id="value-title">Squad value</h2>
                     {% include "core/fpl/team_stat_table.html" with teams=team_values heading="Value" show_value=True only %}
                     <p class="fpl-panel-note">Current FPL prices for all 15 picks, including the bench.</p>
                 </section>
 
-                <section class="fpl_grid" aria-labelledby="ownership-title">
+                <section class="fpl-panel" aria-labelledby="ownership-title">
                     <h2 id="ownership-title">Most-owned players</h2>
                     <table class="fpl-table fpl-data-table">
                         <thead>
@@ -51,7 +51,7 @@
                     <p class="fpl-panel-note">The 20 players picked by the most managers in the squads shown, including the bench.</p>
                 </section>
 
-                <section class="fpl_grid" aria-labelledby="club-title">
+                <section class="fpl-panel" aria-labelledby="club-title">
                     <h2 id="club-title">Points by club</h2>
                     <table class="fpl-table fpl-data-table">
                         <thead>
@@ -70,10 +70,10 @@
             </div>
         {% endif %}
 
-    {% if last_updated %}
-        <p class="fpl-meta">
-            <small>Last updated: {{ last_updated|date:"j M, H:i T" }}</small>
-        </p>
-    {% endif %}
+        {% if last_updated %}
+            <p class="fpl-meta">
+                <small>Last updated: {{ last_updated|date:"j M, H:i T" }}</small>
+            </p>
+        {% endif %}
     </main>
 {% endblock %}
