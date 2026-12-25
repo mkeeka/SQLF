@@ -74,10 +74,6 @@
             </div>
         {% endif %}
 
-        {% if last_updated %}
-            <p class="fpl-meta">
-                <small>Last updated: {{ last_updated|date:"j M, H:i T" }}</small>
-            </p>
-        {% endif %}
+        {% include "core/fpl/snapshot_meta.html" with next_deadline=next_deadline last_updated=last_updated only %}
     </main>
 {% endblock %}

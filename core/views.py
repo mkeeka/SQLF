@@ -116,8 +116,13 @@ def fpl_analytics(request):
     if options is None:
         return render(request, template, {"unavailable": True}, status=503)
 
-    league_name, entries, weeks, names = options
-    context = {"league_name": league_name, "entries": entries, "gameweeks": weeks[::-1]}
+    league_name, entries, weeks, names, next_deadline = options
+    context = {
+        "league_name": league_name,
+        "entries": entries,
+        "gameweeks": weeks[::-1],
+        "next_deadline": next_deadline,
+    }
     if not weeks or not entries:
         return render(request, template, context)
 
@@ -152,7 +157,7 @@ def fpl_captaincy(request):
     if options is None:
         return JsonResponse({"error": "FPL is unavailable."}, status=503)
 
-    _, entries, weeks, _ = options
+    _, entries, weeks, _, _ = options
     entry_ids = {str(entry["entry"]): entry["entry"] for entry in entries}
     manager = entry_ids.get(request.GET.get("manager"))
     week = next((week for week in weeks if str(week["id"]) == request.GET.get("gw")), None)

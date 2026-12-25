@@ -1,0 +1,9 @@
+{% if next_deadline or last_updated %}
+    <p class="fpl-meta">
+        <small>
+            {% if next_deadline %}Next deadline: {{ next_deadline|date:"j M, H:i T" }}{% endif %}
+            {% if next_deadline and last_updated %}<br>{% endif %}
+            {% if last_updated %}Last updated: {{ last_updated|date:"j M, H:i T" }}{% endif %}
+        </small>
+    </p>
+{% endif %}

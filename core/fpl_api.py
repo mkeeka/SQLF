@@ -4,6 +4,7 @@ from urllib.request import urlopen
 
 from django.core.cache import caches
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 CATALOG_PATH = "bootstrap-static/"
 STANDINGS_PATH = "leagues-classic/708701/standings/"
@@ -20,6 +21,11 @@ def fetch_fpl(path, *fields, expected_type=dict):
     if isinstance(data, expected_type) and all(field in data for field in fields):
         return data
     return None
+
+
+def next_fpl_deadline(events):
+    upcoming = next((event for event in events if event.get("is_next")), {})
+    return parse_datetime(upcoming.get("deadline_time") or "")
 
 
 def fetch_gameweek_feeds(pool, gameweek, entry_ids, fetch_squad):

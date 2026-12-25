@@ -10,6 +10,7 @@ from .fpl_api import (
     fetch_gameweek_feeds,
     fetch_league_entries,
     live_player_points,
+    next_fpl_deadline,
     save_snapshot,
     saved_fpl_data,
     snapshot_is_fresh,
@@ -25,8 +26,9 @@ SETTLED_MAX_AGE = timedelta(days=1)
 def analytics_options():
     key = f"analytics:options:{STANDINGS_PATH}"
     saved = saved_fpl_data(key)
-    if snapshot_is_fresh(saved, LIVE_MAX_AGE):
-        return saved["options"]
+    saved_options = (*saved["options"], saved.get("next_deadline")) if saved is not None else None
+    if saved is not None and "next_deadline" in saved and snapshot_is_fresh(saved, LIVE_MAX_AGE):
+        return saved_options
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         league_request = pool.submit(fetch_league_entries)
@@ -34,7 +36,7 @@ def analytics_options():
         league = league_request.result()
 
     if league is None or catalog is None:
-        return saved["options"] if saved is not None else None
+        return saved_options
 
     league_name, entries = league
     weeks = [
@@ -43,8 +45,9 @@ def analytics_options():
     ]
     names = {player["id"]: player["web_name"] for player in catalog["elements"]}
     options = league_name, entries, weeks, names
-    save_snapshot(key, {"options": options})
-    return options
+    deadline = next_fpl_deadline(catalog["events"])
+    save_snapshot(key, {"options": options, "next_deadline": deadline})
+    return *options, deadline
 
 
 def fetch_picks(entry_id, gameweek):

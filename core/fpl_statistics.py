@@ -8,6 +8,7 @@ from .fpl_api import (
     fetch_fpl,
     fetch_gameweek_feeds,
     fetch_league_entries,
+    next_fpl_deadline,
     save_snapshot,
     saved_fpl_data,
     snapshot_is_fresh,
@@ -105,7 +106,11 @@ def league_statistics(selected=None):
         return legacy
 
     weeks = options["gameweeks"]
-    context = {"league_name": options["league_name"], "gameweeks": weeks}
+    context = {
+        "league_name": options["league_name"],
+        "gameweeks": weeks,
+        "next_deadline": options.get("next_deadline")
+    }
     if not weeks:
         return context
 
@@ -128,7 +133,7 @@ def league_statistics(selected=None):
 
 def statistics_options():
     saved = saved_fpl_data(STATISTICS_OPTIONS_KEY)
-    if snapshot_is_fresh(saved, STATISTICS_MAX_AGE):
+    if saved is not None and "next_deadline" in saved["options"] and snapshot_is_fresh(saved, STATISTICS_MAX_AGE):
         return saved["options"]
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -144,6 +149,7 @@ def statistics_options():
     options = {
         "league_name": league_name,
         "entries": entries,
+        "next_deadline": next_fpl_deadline(catalog["events"]),
         "gameweeks": sorted(
             (week for week in catalog["events"] if week["finished"] or week["is_current"]),
             key=lambda week: week["id"],
