@@ -109,7 +109,7 @@ def league_statistics(selected=None):
     context = {
         "league_name": options["league_name"],
         "gameweeks": weeks,
-        "next_deadline": options.get("next_deadline")
+        "next_deadline": options.get("next_deadline"),
     }
     if not weeks:
         return context

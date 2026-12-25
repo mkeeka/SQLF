@@ -68,11 +68,8 @@
 
         <p class="fpl-meta">
             {% if current_gameweek %}{{ current_gameweek }} • {% endif %}
-            {{  rows|length }} manager{{ rows|length|pluralize }}<br>
-            <small>
-                Next deadline: {{ next_deadline|date:"j M, H:i T"|default:"-" }}<br>
-                Last updated: {{ last_updated|date:"j M, H:i T"|default:"-" }}
-            </small>
+            {{ rows|length }} manager{{ rows|length|pluralize }}
         </p>
+        {% include "core/fpl/snapshot_meta.html" with next_deadline=next_deadline last_updated=last_updated only %}
     </main>
 {% endblock %}
