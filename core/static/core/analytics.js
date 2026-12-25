@@ -48,7 +48,7 @@ if (season) {
         button.disabled = true;
         const pending = weeks.filter((week) => !results.has(week));
         for (const [index, week] of pending.entries()) {
-            status.textContent = `Loading gameweek ${week} (${index + 1} of ${pending.length})...`;
+            status.textContent = `Loading gameweek ${week} (${index + 1} of ${pending.length})…`;
             await loadWeek(week);
         }
 
@@ -56,8 +56,8 @@ if (season) {
         table.hidden = false;
         const missing = weeks.length - results.size;
         status.textContent = missing
-            ? `${missing} gameweek(s) unavailable. Running totals stop at the first missing week.`;
-            : "Season-to-date extra captaincy points versus the average rival."
+            ? `${missing} gameweek(s) unavailable. Running totals stop at the first missing week.`
+            : "Season-to-date extra captaincy points versus the average rival.";
         button.hidden = missing === 0;
         button.disabled = false;
         button.textContent = "Retry missing weeks";

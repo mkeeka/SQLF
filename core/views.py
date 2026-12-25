@@ -1,9 +1,17 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_datetime
 
+from .fpl_analytics import (
+    analytics_options,
+    captaincy,
+    gameweek_data,
+    league_comparison_available,
+    player_swings,
+    weekly_transfers,
+)
 from .fpl_api import (
     CATALOG_PATH,
     STANDINGS_PATH,
@@ -100,3 +108,60 @@ def fpl_statistics(request):
         return render(request, "core/fpl/statistics.html", {"unavailable": True}, status=503)
 
     return render(request, "core/fpl/statistics.html", context)
+
+
+def fpl_analytics(request):
+    template = "core/fpl/analytics.html"
+    options = analytics_options()
+    if options is None:
+        return render(request, template, {"unavailable": True}, status=503)
+
+    league_name, entries, weeks, names = options
+    context = {"league_name": league_name, "entries": entries, "gameweeks": weeks[::-1]}
+    if not weeks or not entries:
+        return render(request, template, context)
+
+    manager = next(
+        (entry for entry in entries if str(entry["entry"]) == request.GET.get("manager")),
+        entries[0],
+    )["entry"]
+    week = next((week for week in weeks if str(week["id"]) == request.GET.get("gw")), weeks[-1])
+    snapshot = gameweek_data(week, [entry["entry"] for entry in entries])
+    squads, points = snapshot["squads"], snapshot["points"]
+    comparison_available = league_comparison_available(snapshot, manager)
+    context.update(
+        manager=manager,
+        gameweek=week,
+        season_weeks=[event["id"] for event in weeks],
+        comparison_available=comparison_available,
+        transfers=weekly_transfers(
+            manager, week, weeks[0]["deadline_time"], squads.get(manager), points, names,
+        ),
+        last_updated=snapshot["last_updated"],
+        settled=snapshot["settled"],
+    )
+    if comparison_available:
+        context["swings"], context["differentials"] = player_swings(squads, points, manager, names)
+        context["captaincy"] = captaincy(squads, points, manager, names)
+
+    return render(request, template, context)
+
+
+def fpl_captaincy(request):
+    options = analytics_options()
+    if options is None:
+        return JsonResponse({"error": "FPL is unavailable."}, status=503)
+
+    _, entries, weeks, _ = options
+    entry_ids = {str(entry["entry"]): entry["entry"] for entry in entries}
+    manager = entry_ids.get(request.GET.get("manager"))
+    week = next((week for week in weeks if str(week["id"]) == request.GET.get("gw")), None)
+    if manager is None or week is None:
+        return JsonResponse({"error": "Choose a league manager and a started gameweek."}, status=400)
+
+    snapshot = gameweek_data(week, list(entry_ids.values()))
+    squads, points = snapshot["squads"], snapshot["points"]
+    if not league_comparison_available(snapshot, manager):
+        return JsonResponse({"error": "Captaincy comparison is unavailable."}, status=503)
+
+    return JsonResponse({"gaps": captaincy(squads, points, manager, {})["delta"]})

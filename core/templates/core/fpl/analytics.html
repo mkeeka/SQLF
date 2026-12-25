@@ -1,7 +1,11 @@
 {% extends "core/fpl/base.html" %}
-{% load l10n %}
+{% load static l10n %}
 
 {% block title %}Analytics • FPL{% endblock %}
+
+{% block fpl_head %}
+    <script src="{% static 'core/analytics.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
     <main class="container fpl-wide">
@@ -71,9 +75,20 @@
                                 <td>{% if captaincy.delta > 0 %}+{% endif %}{{ captaincy.delta|floatformat:1 }}</td>
                             </tr></tbody>
                         </table>
-                        <p class="fpl-panel-note">Extra points from the scoring captain, including a promoted vice-captain and Triple Captain</p>
+                        <p class="fpl-panel-note">Extra points from the scoring captain, including a promoted vice-captain and Triple Captain.</p>
                     {% else %}
                         <p class="fpl-panel-note">A comparison needs scoring data for every squad and at least two managers.</p>
+                    {% endif %}
+                    {% if season_weeks and entries|length > 1 %}
+                        {{ season_weeks|json_script:"captaincy-weeks" }}
+                        <div class="captaincy-season" data-url="{% url 'fpl_captaincy' %}" data-manager="{{ manager|unlocalize }}" hidden>
+                            <button type="button">Load season comparison</button>
+                            <p class="fpl-panel-note" role="status"></p>
+                            <table class="fpl-table fpl-data-table" hidden>
+                                <thead><tr><th scope="col">GW</th><th scope="col">Weekly gap</th><th scope="col">Running gap</th></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
                     {% endif %}
                 </section>
 
