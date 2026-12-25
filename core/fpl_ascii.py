@@ -28,8 +28,8 @@ def ascii_pitch(xi):
 
     def players(position, in_box=False):
         band = bands.get(position, ())
-        names = "".join(name.center(cell) for name, _ in band)
-        scores = "".join(score.center(cell) for _, score in band)
+        names = "".join(player_name.center(cell) for player_name, _ in band)
+        scores = "".join(score_text.center(cell) for _, score_text in band)
         return [row(names, in_box), row(scores, in_box)]
 
     return "\n".join([

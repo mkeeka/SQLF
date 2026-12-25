@@ -83,7 +83,7 @@ a:hover {
   border: 1px solid var(--ctp-mocha-surface1);
   border-block-start: 2px solid var(--ctp-mocha-mauve);
   background: var(--ctp-mocha-mantle);
-  box-shadow: 5px 5px var(--ctp-mocha-crust);
+  box-shadow: 3px 3px var(--ctp-mocha-crust);
 }
 
 .home-heading {

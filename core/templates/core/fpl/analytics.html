@@ -22,14 +22,14 @@
         {% else %}
             <form class="analytics-filters" method="get">
                 <label>Manager
-                    <select name="manager">
+                    <select name="manager" onchange="this.form.requestSubmit()">
                         {% for entry in entries %}
                             <option value="{{ entry.entry|unlocalize }}"{% if entry.entry == manager %} selected{% endif %}>{{ entry.player_name }}</option>
                         {% endfor %}
                     </select>
                 </label>
                 {% include "core/fpl/gameweek_select.html" with weeks=gameweeks selected=gameweek.id only %}
-                <button type="submit">Show</button>
+                <noscript><button type="submit">Show</button></noscript>
             </form>
 
             {% if not settled %}

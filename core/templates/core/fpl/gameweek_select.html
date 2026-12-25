@@ -1,6 +1,6 @@
 {% load l10n %}
-<label>Gameweek
-    <select name="gw" onchange="this.form.requestSubmit()">
+<label>{% if not hide_label %}Gameweek{% endif %}
+    <select name="gw" aria-label="Gameweek" onchange="this.form.requestSubmit()">
         {% for week in weeks %}
             <option value="{{ week.id|unlocalize }}"{% if week.id == selected %} selected{% endif %}>{{ week.name }}</option>
         {% endfor %}

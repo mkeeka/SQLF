@@ -110,7 +110,7 @@ def league_statistics():
 def fetch_league_statistics():
     with ThreadPoolExecutor(max_workers=6) as pool:
         league_request = pool.submit(fetch_league_entries)
-        catalog_request = pool.submit(fetch_fpl, CATALOG_PATH, "events", "elements", "teams")
+        catalog_request = pool.submit(lambda: fetch_fpl(CATALOG_PATH, "events", "elements", "teams"))
         league = league_request.result()
         catalog = catalog_request.result()
         if league is None or catalog is None:

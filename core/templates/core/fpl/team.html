@@ -18,7 +18,7 @@
 
         {% if weeks %}
             <form class="analytics-filters" method="get">
-                {% include "core/fpl/gameweek_select.html" with weeks=weeks selected=gw only %}
+                {% include "core/fpl/gameweek_select.html" with weeks=weeks selected=gw hide_label=True only %}
                 <noscript><button type="submit">Show</button></noscript>
             </form>
         {% endif %}

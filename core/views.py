@@ -68,8 +68,8 @@ def fpl_team(request, entry_id):
 
 def fpl(request):
     with ThreadPoolExecutor(max_workers=2) as pool:
-        standings = pool.submit(fetch_fpl, STANDINGS_PATH, "league", "standings")
-        schedule = pool.submit(fetch_fpl, CATALOG_PATH, "events")
+        standings = pool.submit(lambda: fetch_fpl(STANDINGS_PATH, "league", "standings"))
+        schedule = pool.submit(lambda: fetch_fpl(CATALOG_PATH, "events"))
 
     data = save_or_restore(STANDINGS_PATH, standings.result())
     gameweeks = schedule.result()
