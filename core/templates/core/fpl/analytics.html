@@ -38,7 +38,7 @@
                     {% if comparison_available %}
                         <table class="fpl-table fpl-data-table">
                             <thead><tr>
-                                <th scope="col">Player</th><th scope="col">Rival avg.</th><th scope="col">Gap</th>
+                                <th scope="col">Player</th><th scope="col">You</th><th scope="col">Rival avg.</th><th scope="col">Gap</th>
                             </tr></thead>
                             <tbody>
                                 {% for player in swings %}
@@ -59,7 +59,7 @@
                     {% endif %}
                 </section>
 
-                <section class="fpl_panel" aria-labelledby="captaincy-title">
+                <section class="fpl-panel" aria-labelledby="captaincy-title">
                     <h2 id="captaincy-title">Captaincy performance</h2>
                     {% if captaincy %}
                         <table class="fpl-table fpl-data-table">
@@ -71,9 +71,9 @@
                                 <td>{% if captaincy.delta > 0 %}+{% endif %}{{ captaincy.delta|floatformat:1 }}</td>
                             </tr></tbody>
                         </table>
-                        <p class="fpl-panel-note">Extra points form the scoring captain, including a promoted vice-captain and Triple Captain</p>
+                        <p class="fpl-panel-note">Extra points from the scoring captain, including a promoted vice-captain and Triple Captain</p>
                     {% else %}
-                        <p class="fpl-panel-note">A comparison need scoring data for every squad and at least two managers.</p>
+                        <p class="fpl-panel-note">A comparison needs scoring data for every squad and at least two managers.</p>
                     {% endif %}
                 </section>
 
@@ -101,7 +101,7 @@
                     <table class="fpl-table fpl-data-table">
                         <thead><tr><th scope="col">Bought</th><th scope="col">Sold</th><th scope="col">Point gap</th></tr></thead>
                         <tbody>
-                            {% for move in transfers %}
+                            {% for move in transfers.rows %}
                                 <tr><td>{{ move.bought }}</td><td>{{ move.sold }}</td><td>{% if move.delta > 0 %}+{% endif %}{{ move.delta|default_if_none:"-" }}</td></tr>
                             {% empty %}
                                 <tr><td colspan="3">{{ transfers.message }}</td></tr>
@@ -123,7 +123,7 @@
 
         {% if last_updated %}
             <p class="fpl-meta">
-                <small>Last updated {{ last_updated|date:"j M, H:i T" }}.</small>
+                <small>Last updated: {{ last_updated|date:"j M, H:i T" }}.</small>
             </p>
         {% endif %}
     </main>

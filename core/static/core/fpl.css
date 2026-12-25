@@ -216,7 +216,8 @@
 }
 
 .analytics-filters select,
-.analytics-filters button {
+.analytics-filters button,
+.captaincy-season button {
     box-sizing: border-box;
     max-width: 100%;
     padding: 0.375rem 0.625rem;
@@ -245,15 +246,21 @@
     }
 }
 
-.analytics-filters button {
+.analytics-filters button,
+.captaincy-season button {
     color: var(--ctp-mocha-mauve);
     cursor: pointer;
 }
 
 .standings-order input:focus-visible + span,
-.analytics-filters :focus-visible {
+.analytics-filters :focus-visible,
+.captaincy-season button:focus-visible {
     outline: 2px solid var(--ctp-mocha-mauve);
     outline-offset: 2px;
+}
+
+.captaincy-season {
+    margin-top: 0.75rem;
 }
 
 @media (max-width: 400px) {
