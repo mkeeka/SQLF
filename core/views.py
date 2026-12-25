@@ -164,4 +164,4 @@ def fpl_captaincy(request):
     if not league_comparison_available(snapshot, manager):
         return JsonResponse({"error": "Captaincy comparison is unavailable."}, status=503)
 
-    return JsonResponse({"gaps": captaincy(squads, points, manager, {})["delta"]})
+    return JsonResponse({"gap": captaincy(squads, points, manager, {})["delta"]})

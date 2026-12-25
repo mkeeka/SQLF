@@ -85,7 +85,7 @@
                             <button type="button">Load season comparison</button>
                             <p class="fpl-panel-note" role="status"></p>
                             <table class="fpl-table fpl-data-table" hidden>
-                                <thead><tr><th scope="col">GW</th><th scope="col">Weekly gap</th><th scope="col">Running gap</th></thead>
+                                <thead><tr><th scope="col">GW</th><th scope="col">Weekly gap</th><th scope="col">Running gap</th></tr></thead>
                                 <tbody></tbody>
                             </table>
                         </div>
@@ -138,7 +138,7 @@
 
         {% if last_updated %}
             <p class="fpl-meta">
-                <small>Last updated: {{ last_updated|date:"j M, H:i T" }}.</small>
+                <small>Last updated: {{ last_updated|date:"j M, H:i T" }}</small>
             </p>
         {% endif %}
     </main>

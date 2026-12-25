@@ -1,16 +1,49 @@
 {% extends "core/base.html" %}
 
-{% block content %}
-    <main class="container">
-        <header class="page-heading">
-            <h1>SQLF</h1>
-        </header>
+{% block title %}Southampton{% endblock %}
 
-        <nav aria-label="FPL">
-            <ul class="links">
-                <li class="title">FPL</li>
-                <li><a href="{% url 'fpl_standings' %}">Standings</a></li>
-            </ul>
-        </nav>
+{% block content %}
+    <main class="container home-page">
+        <div class="home-index">
+            <header class="home-heading">
+                <div>
+                    <h1>Southampton</h1>
+                    <p>Fantasy Premier League</p>
+                </div>
+                <pre class="home-pitch" aria-hidden="true">+--------+--------+
+|        |        |
+|--+     |     +--|
+|  |     |     |  |
+|--+     |     +--|
+|        |        |
++--------+--------+</pre>
+            </header>
+
+            <nav aria-label="Fantasy Premier League">
+                <ul class="home-links">
+                    <li>
+                        <a href="{% url 'fpl_standings' %}">
+                            <strong>Standings</strong>
+                            <span>League ranks and gameweek scores</span>
+                            <span class="home-link-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'fpl_statistics' %}">
+                            <strong>Statistics</strong>
+                            <span>Ownership, squad values and club points</span>
+                            <span class="home-link-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'fpl_analytics' %}">
+                            <strong>Analytics</strong>
+                            <span>Captaincy, transfers and weekly points swings</span>
+                            <span class="home-link-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </main>
 {% endblock %}
