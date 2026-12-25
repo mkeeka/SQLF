@@ -7,10 +7,14 @@
         <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
         <header class="page-heading">
             <h1>Statistics</h1>
-            {% if league_name %}
-                <p>{{ league_name }}{% if gameweek %} • {{ gameweek.name }}{% endif %}</p>
-            {% endif %}
         </header>
+
+        {% if gameweeks %}
+            <form class="analytics-filters" method="get">
+                {% include "core/fpl/gameweek_select.html" with weeks=gameweeks selected=gameweek.id hide_label=True only %}
+                <noscript><button type="submit">Show</button></noscript>
+            </form>
+        {% endif %}
 
         {% if unavailable %}
             <p>FPL statistics are temporarily unavailable.</p>
@@ -25,13 +29,13 @@
                 <section class="fpl-panel" aria-labelledby="unique-title">
                     <h2 id="unique-title">Unique picks</h2>
                     {% include "core/fpl/team_stat_table.html" with teams=team_uniques heading="Unique players" only %}
-                    <p class="fpl-panel-note">Players owned by just one manager among the squads shown.</p>
+                    <p class="fpl-panel-note">How many players do you have that no other manager has?</p>
                 </section>
 
                 <section class="fpl-panel" aria-labelledby="value-title">
                     <h2 id="value-title">Squad value</h2>
                     {% include "core/fpl/team_stat_table.html" with teams=team_values heading="Value" show_value=True only %}
-                    <p class="fpl-panel-note">Current FPL prices for all 15 picks, including the bench.</p>
+                    <p class="fpl-panel-note">Current FPL prices for all players, including the bench.</p>
                 </section>
 
                 <section class="fpl-panel" aria-labelledby="ownership-title">
@@ -48,7 +52,7 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                    <p class="fpl-panel-note">The 20 players picked by the most managers in the squads shown, including the bench.</p>
+                    <p class="fpl-panel-note">The 20 players picked by the most managers, including the bench.</p>
                 </section>
 
                 <section class="fpl-panel" aria-labelledby="club-title">

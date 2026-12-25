@@ -129,7 +129,7 @@ def player_swings(squads, points, selected_id, names):
     differentials = [
         {"name": names.get(player_id, f"Player {player_id}"), "points": scored}
         for player_id, scored in selected.items()
-        if ownership[player_id] == 1
+        if ownership[player_id] == 1 and scored > 0
     ]
     differentials.sort(key=lambda row: (-row["points"], row["name"]))
     return gains[:5] + losses[:5], differentials

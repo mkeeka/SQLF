@@ -15,6 +15,7 @@ from .fpl_api import (
 
 
 STATISTICS_CACHE_KEY = f"statistics:{STANDINGS_PATH}"
+STATISTICS_OPTIONS_KEY = f"statistics_options:{STANDINGS_PATH}"
 STATISTICS_MAX_AGE = timedelta(minutes=5)
 
 
@@ -95,39 +96,78 @@ def points_per_club(squads, players, clubs, points):
     )
 
 
-def league_statistics():
-    snapshot = saved_fpl_data(STATISTICS_CACHE_KEY)
+def league_statistics(selected=None):
+    options = statistics_options()
+    if options is None:
+        legacy = saved_fpl_data(STATISTICS_CACHE_KEY)
+        if legacy is None or (selected is not None and str(legacy.get("gameweek", {}).get("id")) != selected):
+            return None
+        return legacy
+
+    weeks = options["gameweeks"]
+    context = {"league_name": options["league_name"], "gameweeks": weeks}
+    if not weeks:
+        return context
+
+    week = next((week for week in weeks if str(week["id"]) == selected), weeks[0])
+    context["gameweek"] = week
+    key = f"{STATISTICS_CACHE_KEY}:{week['deadline_time']}"
+    snapshot = saved_fpl_data(key)
+    if snapshot is None:
+        legacy = saved_fpl_data(STATISTICS_CACHE_KEY)
+        if legacy is not None and legacy.get("gameweek", {}).get("deadline_time") == week["deadline_time"]:
+            snapshot = legacy
     if snapshot_is_fresh(snapshot, STATISTICS_MAX_AGE):
-        return snapshot
+        return {**snapshot, **context}
 
-    context, complete = fetch_league_statistics()
-    if not complete:
-        return snapshot if snapshot is not None else context
+    tables, complete = fetch_gameweek_statistics(week, options)
+    if complete:
+        snapshot = save_snapshot(key, tables)
+    return {**(tables if snapshot is None else snapshot), **context}
 
-    return save_snapshot(STATISTICS_CACHE_KEY, context)
 
+def statistics_options():
+    saved = saved_fpl_data(STATISTICS_OPTIONS_KEY)
+    if snapshot_is_fresh(saved, STATISTICS_MAX_AGE):
+        return saved["options"]
 
-def fetch_league_statistics():
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         league_request = pool.submit(fetch_league_entries)
         catalog_request = pool.submit(lambda: fetch_fpl(CATALOG_PATH, "events", "elements", "teams"))
         league = league_request.result()
         catalog = catalog_request.result()
-        if league is None or catalog is None:
-            return None, False
 
-        league_name, entries = league
-        gameweek = max(
-            (event for event in catalog["events"] if event["finished"] or event["is_current"]),
-            key=lambda event: event["id"],
-            default=None,
-        )
-        if gameweek is None:
-            return {"league_name": league_name}, True
+    if league is None or catalog is None:
+        return saved["options"] if saved is not None else None
 
-        squads, live = fetch_gameweek_feeds(pool, gameweek["id"], (entry["entry"] for entry in entries), fetch_squad)
+    league_name, entries = league
+    options = {
+        "league_name": league_name,
+        "entries": entries,
+        "gameweeks": sorted(
+            (week for week in catalog["events"] if week["finished"] or week["is_current"]),
+            key=lambda week: week["id"],
+            reverse=True
+        ),
+        "players": {
+            player["id"]: {
+                "web_name": player.get("web_name"),
+                "now_cost": player.get("now_cost"),
+                "team": player.get("team"),
+            }
+            for player in catalog["elements"]
+        },
+        "clubs": [{"id": club["id"], "name": club["name"]} for club in catalog["teams"]],
+    }
+    save_snapshot(STATISTICS_OPTIONS_KEY, {"options": options})
+    return options
 
-    players = {player["id"]: player for player in catalog["elements"]}
+
+def fetch_gameweek_statistics(week, options):
+    entries = options["entries"]
+    players = options["players"]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        squads, live = fetch_gameweek_feeds(pool, week["id"], (entry["entry"] for entry in entries), fetch_squad)
     points = {
         player["id"]: player["stats"]["total_points"] for player in live["elements"]
     } if live is not None else {}
@@ -139,8 +179,6 @@ def fetch_league_statistics():
         and all(squad.keys() <= points.keys() for squad in squads if squad is not None)
     )
     return {
-        "league_name": league_name,
-        "gameweek": gameweek,
         **summary,
-        "club_points": points_per_club(squads, players, catalog["teams"], points),
+        "club_points": points_per_club(squads, players, options["clubs"], points),
     }, complete

@@ -103,7 +103,7 @@ def fpl(request):
 
 
 def fpl_statistics(request):
-    context = league_statistics()
+    context = league_statistics(request.GET.get("gw"))
     if context is None:
         return render(request, "core/fpl/statistics.html", {"unavailable": True}, status=503)
 

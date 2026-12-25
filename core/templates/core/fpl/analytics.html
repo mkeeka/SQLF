@@ -12,13 +12,12 @@
         <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
         <header class="page-heading">
             <h1>Analytics</h1>
-            {% if league_name %}<p>{{ league_name }}</p>{% endif %}
         </header>
 
         {% if unavailable %}
             <p>FPL analytics are temporarily unavailable.</p>
         {% elif not gameweeks or not entries %}
-            <p>Analytics will appear once there are league squads to compare.</p>
+            <p>Analytics will appear once there are squads to compare.</p>
         {% else %}
             <form class="analytics-filters" method="get">
                 <label>Manager
@@ -101,11 +100,13 @@
                                 {% for player in differentials %}
                                     <tr><td>{{ player.name }}</td><td>{{ player.points }}</td></tr>
                                 {% empty %}
-                                    <tr><td colspan="2">No players were unique to your squad.</td></tr>
+                                    <tr><td colspan="2">None of your unique picks earned points this gameweek.</td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>
-                        <p class="fpl-panel-note">Players only you owned in this league. A benched player scores zero here unless FPL counted their points.</p>
+                        {% if differentials %}
+                            <p class="fpl-panel-note">Players only you owned in this league who scored you points this week.</p>
+                        {% endif %}
                     {% else %}
                         <p class="fpl-panel-note">A comparison needs scoring data for every squad and at least two managers.</p>
                     {% endif %}
