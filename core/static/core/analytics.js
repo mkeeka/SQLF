@@ -48,7 +48,7 @@ if (season) {
         button.disabled = true;
         const pending = weeks.filter((week) => !results.has(week));
         for (const [index, week] of pending.entries()) {
-            status.textContent = `Loading gameweek ${week} (${index + 1} of ${pending.length})…`;
+            status.textContent = `Loading gameweeks (${index + 1} of ${pending.length})…`;
             await loadWeek(week);
         }
 

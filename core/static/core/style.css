@@ -120,7 +120,7 @@ a:hover {
 }
 
 .home-links li + li {
-    border-block-start: 1px dashed var(--ctp-mocha-surface1);
+  border-block-start: 1px dashed var(--ctp-mocha-surface1);
 }
 
 .home-links a {
@@ -142,7 +142,7 @@ a:hover {
 }
 
 .home-links a:hover strong,
-.home-links a:focus-visible strong{
+.home-links a:focus-visible strong {
   text-decoration: underline;
 }
 
