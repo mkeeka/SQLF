@@ -1,5 +1,7 @@
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from statistics import mean
 
 from .fpl_api import (
     CATALOG_PATH,
@@ -46,10 +48,10 @@ def analytics_options():
 
 
 def fetch_picks(entry_id, gameweek):
-    data = fetch_fpl(f"entry/{entry_id}/event/{gameweek}/picks/", "picks", "event_history")
+    data = fetch_fpl(f"entry/{entry_id}/event/{gameweek}/picks/", "picks", "entry_history")
     if data is None:
         return None
-    picks, history = data["picks"], data["event_history"]
+    picks, history = data["picks"], data["entry_history"]
     if (
         not valid_squad_picks(picks)
         or not isinstance(history, dict)
@@ -89,8 +91,143 @@ def gameweek_data(week, entry_ids):
 
     return save_snapshot(key, snapshot)
 
+
+def player_swings(squads, points, selected_id, names):
+    contributions = Counter()
+    ownership = Counter()
+    selected = {}
+    for entry_id, squad in squads.items():
+        for pick in squad["picks"]:
+            player_id = pick["element"]
+            scored = points[player_id] * pick["multiplier"]
+            ownership[player_id] += 1
+            if entry_id == selected_id:
+                selected[player_id] = scored
+            else:
+                contributions[player_id] += scored
+
+    swings = []
+    rival_count = len(squads) - 1
+    for player_id in ownership:
+        own = selected.get(player_id, 0)
+        average = contributions[player_id] / rival_count
+        swings.append({
+            "name": names.get(player_id, f"Player {player_id}"),
+            "own": own,
+            "average": average,
+            "delta": round(own - average, 1)
+        })
+
+    gains = sorted(
+        (row for row in swings if row["delta"] > 0),
+        key=lambda row: (-row["delta"], row["name"])
+    )
+    losses = sorted(
+        (row for row in swings if row["delta"] < 0),
+        key=lambda row: (row["delta"], row["name"])
+    )
+    differentials = [
+        {"name": names.get(player_id, f"Player {player_id}"), "points": scored}
+        for player_id, scored in selected.items()
+        if ownership[player_id] == 1
+    ]
+    differentials.sort(key=lambda row: (-row["points"], row["name"]))
+    return gains[:5] + losses[:5], differentials
+
+
+def captaincy(squads, points, selected_id, names):
+    bonuses = {}
+    captains = []
+    for entry_id, squad in squads.items():
+        bonus = 0
+        for pick in squad["picks"]:
+            copies = pick["multiplier"] -1
+            if copies > 0:
+                player_id = pick["element"]
+                bonus += points[player_id] * copies
+                if entry_id == selected_id:
+                    captains.append(names.get(player_id, f"Player {player_id}"))
+        bonuses[entry_id] = bonus
+
+    own = bonuses.pop(selected_id)
+    average = mean(bonuses.values())
+    return {
+        "captain": ", ".join(captains),
+        "own": own,
+        "average": average,
+        "delta": own - average
+    }
+
+
+def weekly_transfers(entry_id, week, season, squad, points, names):
+    if squad is None:
+        return {"message": "Transfer details are unavailable for this gameweek."}
+    if squad.get("active_chip") == "freehit":
+        return {"message": "Free Hit was played. This comparison covers permanent transfers."}
+
+    history = squad["entry_history"]
+    if history["event_transfers"] == 0:
+        return {"message": "No transfers this gameweek."}
+
+    moves = cached_transfers(entry_id, week, season, history["event_transfers"])
+    if moves is None:
+        return {"message": "FPL did not return the full transfer history for this gameweek."}
+
+    rows = []
+    for move in moves:
+        bought, sold = move["element_in"], move["element_out"]
+        rows.append({
+            "bought": names.get(bought, f"Player {bought}"),
+            "sold": names.get(sold, f"Player {sold}"),
+            "delta": points[bought] - points[sold] if bought in points and sold in points else None,
+        })
+
+    hit = history["event_transfers_cost"]
+    net = None
+    if all(row["delta"] is not None for row in rows):
+        net = sum(row["delta"] for row in rows) - hit
+    return {"rows": rows, "hit": hit, "net": net}
+
+
+def cached_transfers(entry_id, week, season, expected_count):
+    key = f"analytics:transfers:{season}:{entry_id}"
+    saved = saved_fpl_data(key)
+    gameweek = week["id"]
+    max_age = SETTLED_MAX_AGE if week.get("data_checked") else LIVE_MAX_AGE
+    previous = saved["moves"].get(gameweek, []) if saved is not None else []
+    if len(previous) == expected_count and snapshot_is_fresh(saved, max_age):
+        return previous
+
+    transfers = fetch_fpl(f"entry/{entry_id}/transfers/", expected_type=list)
+    if transfers is not None:
+        moves = {}
+        for move in transfers:
+            if isinstance(move, dict) and {"event", "element_in", "element_out"} <= move.keys():
+                moves.setdefault(move["event"], []).append({
+                    "element_in": move["element_in"],
+                    "element_out": move["element_out"],
+                })
+
+        current = moves.get(gameweek, [])
+        if len(current) == expected_count:
+            # Keep previously fetched weeks if the refreshed feed has fewer moves for them.
+            if saved is not None:
+                for event, event_moves in saved["moves"].items():
+                    if len(moves.get(event, [])) < len(event_moves):
+                        moves[event] = event_moves
+            save_snapshot(key, {"moves": moves})
+            return current
+
+        return previous if len(previous) == expected_count else None
+
+
 def squads_have_points(squads, points):
     return all(
         squad is not None and all(pick["element"] in points for pick in squad["picks"])
         for squad in squads.values()
     )
+
+
+def league_comparison_available(snapshot, manager):
+    squads = snapshot["squads"]
+    return snapshot["last_updated"] is not None and manager in squads and len(squads) > 1
