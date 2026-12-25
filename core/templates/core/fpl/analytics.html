@@ -1,0 +1,130 @@
+{% extends "core/fpl/base.html" %}
+{% load l10n %}
+
+{% block title %}Analytics • FPL{% endblock %}
+
+{% block content %}
+    <main class="container fpl-wide">
+        <a class="page-back" href="{% url 'home' %}">&larr; Home</a>
+        <header class="page-heading">
+            <h1>Analytics</h1>
+            {% if league_name %}<p>{{ league_name }}</p>{% endif %}
+        </header>
+
+        {% if unavailable %}
+            <p>FPL analytics are temporarily unavailable.</p>
+        {% elif not gameweeks or not entries %}
+            <p>Analytics will appear once there are league squads to compare.</p>
+        {% else %}
+            <form class="analytics-filters" method="get">
+                <label>Manager
+                    <select name="manager">
+                        {% for entry in entries %}
+                            <option value="{{ entry.entry|unlocalize }}"{% if entry.entry == manager %} selected{% endif %}>{{ entry.player_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% include "core/fpl/gameweek_select.html" with weeks=gameweeks selected=gameweek.id only %}
+                <button type="submit">Show</button>
+            </form>
+
+            {% if not settled %}
+                <p class="fpl-meta"><small>Gameweek points and substitutions may still change.</small></p>
+            {% endif %}
+
+            <div class="fpl-grid">
+                <section class="fpl-panel" aria-labelledby="swings-title">
+                    <h2 id="swings-title">Biggest rank swings</h2>
+                    {% if comparison_available %}
+                        <table class="fpl-table fpl-data-table">
+                            <thead><tr>
+                                <th scope="col">Player</th><th scope="col">Rival avg.</th><th scope="col">Gap</th>
+                            </tr></thead>
+                            <tbody>
+                                {% for player in swings %}
+                                    <tr>
+                                        <td>{{ player.name }}</td>
+                                        <td>{{ player.own }}</td>
+                                        <td>{{ player.average|floatformat:1 }}</td>
+                                        <td><span class="{% if player.delta > 0 %}rank-up{% else %}rank-down{% endif %}">{% if player.delta > 0 %}+{% endif %}{{ player.delta|floatformat:1 }}</span></td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="4">No player points separated you from the average rival.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <p class="fpl-panel-note">Up to five gains and five losses in counted points against the average of the other managers. Includes captaincy and bench multipliers.</p>
+                    {% else %}
+                        <p class="fpl-panel-note">A comparison needs scoring data for every squad and at least two managers.</p>
+                    {% endif %}
+                </section>
+
+                <section class="fpl_panel" aria-labelledby="captaincy-title">
+                    <h2 id="captaincy-title">Captaincy performance</h2>
+                    {% if captaincy %}
+                        <table class="fpl-table fpl-data-table">
+                            <thead><tr><th scope="col">Captain</th><th scope="col">Your bonus</th><th scope="col">Rival avg.</th><th scope="col">Gap</th></tr></thead>
+                            <tbody><tr>
+                                <td>{{ captaincy.captain|default:"No bonus" }}</td>
+                                <td>{{ captaincy.own }}</td>
+                                <td>{{ captaincy.average|floatformat:1 }}</td>
+                                <td>{% if captaincy.delta > 0 %}+{% endif %}{{ captaincy.delta|floatformat:1 }}</td>
+                            </tr></tbody>
+                        </table>
+                        <p class="fpl-panel-note">Extra points form the scoring captain, including a promoted vice-captain and Triple Captain</p>
+                    {% else %}
+                        <p class="fpl-panel-note">A comparison need scoring data for every squad and at least two managers.</p>
+                    {% endif %}
+                </section>
+
+                <section class="fpl-panel" aria-labelledby="differentials-title">
+                    <h2 id="differentials-title">Differentials that paid off</h2>
+                    {% if comparison_available %}
+                        <table class="fpl-table fpl-data-table">
+                            <thead><tr><th scope="col">Player</th><th scope="col">Counted points</th></tr></thead>
+                            <tbody>
+                                {% for player in differentials %}
+                                    <tr><td>{{ player.name }}</td><td>{{ player.points }}</td></tr>
+                                {% empty %}
+                                    <tr><td colspan="2">No players were unique to your squad.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <p class="fpl-panel-note">Players only you owned in this league. A benched player scores zero here unless FPL counted their points.</p>
+                    {% else %}
+                        <p class="fpl-panel-note">A comparison needs scoring data for every squad and at least two managers.</p>
+                    {% endif %}
+                </section>
+
+                <section class="fpl-panel" aria-labelledby="transfers-title">
+                    <h2 id="transfers-title">Transfer impact</h2>
+                    <table class="fpl-table fpl-data-table">
+                        <thead><tr><th scope="col">Bought</th><th scope="col">Sold</th><th scope="col">Point gap</th></tr></thead>
+                        <tbody>
+                            {% for move in transfers %}
+                                <tr><td>{{ move.bought }}</td><td>{{ move.sold }}</td><td>{% if move.delta > 0 %}+{% endif %}{{ move.delta|default_if_none:"-" }}</td></tr>
+                            {% empty %}
+                                <tr><td colspan="3">{{ transfers.message }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                        {% if transfers.rows %}
+                            <tfoot>
+                                <tr><th scope="row" colspan="2">Transfer hit</th><td>{% if transfers.hit %}&minus;{% endif %}{{ transfers.hit }}</td></tr>
+                                <tr><th scope="row" colspan="2">Net impact</th><td>{% if transfers.net > 0 %}+{% endif %}{{ transfers.net|default_if_none:"-" }}</td></tr>
+                            </tfoot>
+                        {% endif %}
+                    </table>
+                    {% if transfers.rows %}
+                        <p class="fpl-panel-note">Points scored by players bought minus points scored by players sold and any transfer hit. Bench and captaincy decisions are excluded.</p>
+                    {% endif %}
+                </section>
+            </div>
+        {% endif %}
+
+        {% if last_updated %}
+            <p class="fpl-meta">
+                <small>Last updated {{ last_updated|date:"j M, H:i T" }}.</small>
+            </p>
+        {% endif %}
+    </main>
+{% endblock %}

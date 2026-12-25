@@ -115,16 +115,16 @@ def player_swings(squads, points, selected_id, names):
             "name": names.get(player_id, f"Player {player_id}"),
             "own": own,
             "average": average,
-            "delta": round(own - average, 1)
+            "delta": round(own - average, 1),
         })
 
     gains = sorted(
         (row for row in swings if row["delta"] > 0),
-        key=lambda row: (-row["delta"], row["name"])
+        key=lambda row: (-row["delta"], row["name"]),
     )
     losses = sorted(
         (row for row in swings if row["delta"] < 0),
-        key=lambda row: (row["delta"], row["name"])
+        key=lambda row: (row["delta"], row["name"]),
     )
     differentials = [
         {"name": names.get(player_id, f"Player {player_id}"), "points": scored}
@@ -141,7 +141,7 @@ def captaincy(squads, points, selected_id, names):
     for entry_id, squad in squads.items():
         bonus = 0
         for pick in squad["picks"]:
-            copies = pick["multiplier"] -1
+            copies = pick["multiplier"] - 1
             if copies > 0:
                 player_id = pick["element"]
                 bonus += points[player_id] * copies
@@ -155,7 +155,7 @@ def captaincy(squads, points, selected_id, names):
         "captain": ", ".join(captains),
         "own": own,
         "average": average,
-        "delta": own - average
+        "delta": own - average,
     }
 
 
@@ -218,7 +218,7 @@ def cached_transfers(entry_id, week, season, expected_count):
             save_snapshot(key, {"moves": moves})
             return current
 
-        return previous if len(previous) == expected_count else None
+    return previous if len(previous) == expected_count else None
 
 
 def squads_have_points(squads, points):
